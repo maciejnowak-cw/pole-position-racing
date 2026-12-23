@@ -2,8 +2,8 @@
 
 :root {
   color-scheme: dark;
-  --bg: #070708;
-  --bg-2: #0b0b0d;
+  --bg: #060504;
+  --bg-2: #0a0908;
   --surface: #121216;
   --surface-2: #18181e;
   --surface-3: #202027;
@@ -26,7 +26,6 @@
 
   /* Chart series (validated for the dark surface). */
   --series-a: #b98a2a;
-  --series-b: #4a90e0;
 
   --radius: 12px;
   --radius-sm: 6px;
@@ -50,10 +49,8 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(1200px 500px at 85% -10%, rgb(242 193 78 / 0.07), transparent 60%),
-    radial-gradient(900px 400px at -10% 10%, rgb(242 193 78 / 0.04), transparent 60%),
-    var(--bg);
+  background: var(--bg);
+  overflow-x: clip; /* the home page's heading and strips run to the window's edges */
   color: var(--text);
   font: 400 1rem/1.5 var(--font-body);
   font-variant-numeric: tabular-nums;
@@ -87,14 +84,16 @@ abbr[title] { text-decoration: none; cursor: help; }
 /* ---------- Header ---------- */
 .site-header {
   position: sticky; top: 0; z-index: 30;
-  background: rgb(7 7 8 / 0.82);
-  backdrop-filter: blur(14px) saturate(140%);
-  border-bottom: 1px solid var(--line);
+  /* See-through and blurred: the colours of the page pass softly underneath. */
+  background: linear-gradient(rgb(6 5 4 / 0.94), rgb(6 5 4 / 0.72));
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
 }
-.site-header::after {
-  content: ''; position: absolute; inset: auto 0 -1px 0; height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(242 193 78 / 0.55) 30%, rgb(242 193 78 / 0.55) 70%, transparent);
+/* A gold line along its bottom edge shows how far down the page you are. */
+.site-header::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: var(--gold-grad); transform-origin: 0 50%; scale: 0 1; }
+@supports (animation-timeline: scroll()) {
+  .site-header::after { animation: scrolled linear both; animation-timeline: scroll(root); }
 }
+@keyframes scrolled { from { scale: 0 1; } to { scale: 1 1; } }
 .header-inner {
   max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter);
   min-height: var(--header-h); display: flex; align-items: center; gap: 1rem;
@@ -124,7 +123,7 @@ abbr[title] { text-decoration: none; cursor: help; }
 /* Smallest phones: icon-only menu button (its label stays for screen readers). */
 @media (width < 380px) {
   .header-inner { gap: 0.6rem; }
-  .menu-button { width: 44px; padding: 0; justify-content: center; }
+  .menu-button { width: 44px; justify-content: center; }
   .menu-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
@@ -144,9 +143,7 @@ abbr[title] { text-decoration: none; cursor: help; }
 @media (hover: hover) { .search-button:hover { border-color: var(--gold); color: var(--gold-hi); } }
 .back-link {
   display: inline-grid; place-items: center; width: 40px; height: 40px; margin-block-end: 0.75rem;
-  background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 999px;
 }
-@media (hover: hover) { .back-link:hover { border-color: var(--gold); color: var(--gold-hi); } }
 .ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
 .site-menu {
@@ -200,40 +197,28 @@ abbr[title] { text-decoration: none; cursor: help; }
 .site-header.is-wide .site-menu a[aria-current='page']::before { inset: auto 0.6rem 0.25rem; width: auto; height: 3px; }
 .site-header.is-measuring * { transition: none !important; }
 
-.lang { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-2); border-radius: 999px; padding: 3px; gap: 2px; }
+.lang { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; }
 /* The gold pill is one shape that slides under the chosen language. */
 .lang::before {
-  content: ''; position: absolute; inset: 3px auto 3px 3px; width: calc(50% - 4px);
-  border-radius: 999px; background: var(--gold-grad);
+  content: ''; position: absolute;
 }
-.lang:has([data-lang='en'][aria-pressed='true'])::before { translate: calc(100% + 2px) 0; }
+
 .lang button {
-  position: relative; min-width: 40px; min-height: 36px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+  position: relative; border: 0; border-radius: 999px; background: transparent;
   font: 700 0.85rem var(--font-display); letter-spacing: 0.08em; cursor: pointer;
 }
-.lang button[aria-pressed='true'] { color: #111; }
+
 @media (prefers-reduced-motion: no-preference) {
   .lang::before { transition: translate 0.28s cubic-bezier(.6, .1, .2, 1); }
   .lang button { transition: color 0.28s; }
 }
 @media (hover: hover) { .lang button:hover:not([aria-pressed='true']) { color: var(--text); } }
-/* While a finger slides across the switch (see slideSelect in app.js) the pill and the dark text follow it. */
-.lang[data-drag='pl']::before { translate: 0 0; }
-.lang[data-drag='en']::before { translate: calc(100% + 2px) 0; }
-.lang[data-drag] button { color: var(--muted); }
-.lang[data-drag='pl'] [data-lang='pl'], .lang[data-drag='en'] [data-lang='en'] { color: #111; }
 /* Header controls (language switch, search, menu) in the phone dock's style, at every width: dark glass with a light rim,
-   and the chosen language in a soft gold pill with gold text instead of a solid gold button. */
-.lang, .site-header :is(.search-button, .menu-button) {
-  background: rgb(22 22 26 / 0.78); border: 1px solid rgb(255 255 255 / 0.1);
-  box-shadow: 0 6px 18px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.06);
-}
-.lang::before { background: rgb(242 193 78 / 0.14); }
+   and the chosen language in a gold pill with dark text. */
+
 .lang button, .lang[data-drag] button { color: rgb(245 242 234 / 0.72); }
-.lang button[aria-pressed='true'], .lang[data-drag='pl'] [data-lang='pl'], .lang[data-drag='en'] [data-lang='en'] { color: var(--gold); }
-.site-header :is(.search-button, .menu-button) { color: rgb(245 242 234 / 0.72); }
+
 @media (hover: hover) { .lang:not([data-drag]) button:hover:not([aria-pressed='true']), .site-header :is(.search-button, .menu-button):hover { color: var(--text); } }
-@media (hover: hover) { .site-header :is(.search-button, .menu-button):hover { border-color: rgb(242 193 78 / 0.5); } }
 
 /* ---------- Layout ---------- */
 main {
@@ -243,11 +228,11 @@ main {
 main:focus { outline: none; }
 .block { margin-block: clamp(1.75rem, 4vw, 2.75rem); container-type: inline-size; min-width: 0; }
 .block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-block-end: 0.9rem; flex-wrap: wrap; }
-.block-head h2, .board h2 {
+.block-head h2 {
   font-size: clamp(1.3rem, 2.4vw, 1.6rem); font-style: italic; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em;
   display: flex; align-items: center; gap: 0.6rem;
 }
-.block-head h2::before, .board h2::before {
+.block-head h2::before {
   content: ''; width: 0.9rem; height: 0.9em; background: var(--gold-grad); clip-path: var(--slant); flex-shrink: 0;
 }
 .more { font: 600 0.9rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); text-decoration: none; white-space: nowrap; }
@@ -269,7 +254,7 @@ main:focus { outline: none; }
 }
 .block-head > .more:active { background: rgb(242 193 78 / 0.14); }
 @media (hover: hover) { .block-head > .more:hover { color: var(--gold-hi); text-decoration: none; border-color: rgb(242 193 78 / 0.5); } }
-/* Home on desktop stacks the link under the title; the arrow sits beside it instead. */
+/* Home: the arrow sits beside the title. */
 .grid-home .block-head:has(> .more) { flex-direction: row; align-items: center; justify-content: space-between; }
 .grid-2 { display: grid; gap: 0 clamp(1rem, 3vw, 2rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
 .grid-2 > .block { margin-block: clamp(1.25rem, 3vw, 2rem); }
@@ -345,20 +330,15 @@ main > .sr-only:first-child + .block { margin-block-start: 0; }
 @media (hover: hover) { a.tag-gold:hover { background: var(--gold-grad); color: #141006; } }
 @media (hover: hover) { a.tag-gold:hover { filter: brightness(1.08); } }
 .chip {
-  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0.65rem; border-radius: 999px;
-  font: 700 0.78rem var(--font-display); letter-spacing: 0.1em; text-transform: uppercase;
-  border: 1px solid var(--line-2); color: var(--text-2);
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font: 700 0.78rem var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2);
 }
-.chip-gold { border-color: rgb(242 193 78 / 0.5); color: var(--gold); background: var(--gold-soft); }
+.chip-gold { color: var(--gold); background: var(--gold-soft); }
 /* Driver profile achievements row */
 .badges { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.7rem; }
 a.chip { text-decoration: none; }
 /* A country flag inside a chip (best / worst track) is sized to the chip's text. */
 .chip .flag { width: 1.3em; height: 0.97em; border-radius: 2px; margin-inline-end: -0.15rem; }
-@media (hover: hover) { a.chip:hover { border-color: var(--gold); color: var(--gold-hi); } }
-.chip-live { border-color: rgb(255 107 107 / 0.45); color: #ffc2c2; }
-.chip-live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
-@media (prefers-reduced-motion: no-preference) { .chip-live::before { animation: pulse 1.6s infinite; } }
 @keyframes pulse { 50% { opacity: 0.25; } }
 .badge {
   display: inline-block; padding: 0 0.35rem; border-radius: 4px; font: 700 0.7rem var(--font-display); letter-spacing: 0.06em;
@@ -375,8 +355,7 @@ a.chip { text-decoration: none; }
 /* Sprint round in a table: a blue dot on the top right corner of the track's flag (instead of a "Sprint" badge). */
 .sprint-flag { position: relative; display: inline-flex; flex: none; vertical-align: middle; }
 .sprint-dot {
-  position: absolute; top: -0.2rem; right: -0.22rem; width: 0.45rem; height: 0.45rem; border-radius: 50%;
-  background: #5cc8ff; box-shadow: 0 0 0 1.5px var(--surface), 0 0 6px rgb(80 200 255 / 0.6);
+  position: absolute; top: -0.2rem; right: -0.22rem; box-shadow: 0 0 0 1.5px var(--surface), 0 0 6px rgb(80 200 255 / 0.6);
 }
 .note-sprint { margin-block-end: 1rem; border-inline-start-color: #6fcfff; background: rgb(80 200 255 / 0.08); }
 .sprint-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #6fcfff; vertical-align: 0.1em; }
@@ -414,10 +393,8 @@ td .pair, th .pair { flex-wrap: nowrap; }
 .empty { color: var(--muted); padding: 1rem 0; }
 
 /* ---------- Tiles ---------- */
-.tiles, .counters { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); margin: 0 0 1rem; }
-.tiles-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.tiles, .counters { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); margin: 0 0 1rem; }
 .tile {
-  background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 0.85rem 1rem; min-width: 0; margin: 0;
   position: relative; /* keeps the hidden screen-reader number inside: loose, it would widen the page past a sideways-scrolling row */
 }
@@ -430,24 +407,24 @@ td .pair, th .pair { flex-wrap: nowrap; }
 .tile-value .flag { width: 1.1em; height: 0.82em; }
 .tile-sub { color: var(--muted); font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; align-items: center; }
 .tile-sub .team { font-size: 0.95rem; }
+.tile-sub .who a { color: var(--text); } /* who holds the pole and lap record */
 .tile-sub .who { min-width: 0; max-width: 100%; }
 .tile-sub .who a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .tile-sub .tag { height: 1.3rem; min-width: 2.4rem; font-size: 0.75rem; }.tile-accent { border-color: rgb(242 193 78 / 0.35); background: linear-gradient(180deg, rgb(242 193 78 / 0.09), var(--surface)); }
 .tile-accent .tile-value:not(:has(a)) { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.counters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); margin-block: 1.5rem; }
+
 .counters .tile { text-align: center; }
-.counters .tile-value { font-size: clamp(2rem, 5vw, 2.8rem); font-variant-numeric: tabular-nums; }
+.counters .tile-value { font-variant-numeric: tabular-nums; }
 /* Phones: the winners counter is left out and the other three share one row. */
 @media (width < 760px) {
-  .counters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+
   .counters .tile:nth-child(4) { display: none; }
-  .counters .tile { padding-inline: 0.5rem; }
+
 }
 
 /* ---------- Tables ---------- */
 .table-wrap {
-  overflow: auto; max-inline-size: 100%; border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--surface); overscroll-behavior-x: contain;
+  overflow: auto; max-inline-size: 100%; overscroll-behavior-x: contain;
 }
 .tall .table-wrap { max-block-size: min(640px, 75vh); }
 /* A table with more columns to the right: its right edge fades out (a mask on the box itself, so it stays
@@ -472,8 +449,7 @@ main > .table-tools { display: none; } /* no table search outside a titled block
 @media (width < 760px) {
   .table-wrap:not(.cols-all) .c-opt, .head-pin:has(+ .table-wrap:not(.cols-all)) .c-opt { display: none; }
   .table-cols {
-    display: flex; align-items: center; gap: 0.4rem; width: fit-content; margin: 0 0 0 auto; padding: 0.35rem 0.8rem;
-    border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface-2); color: var(--text-2); cursor: pointer;
+    display: flex; align-items: center; gap: 0.4rem; width: fit-content; margin: 0 0 0 auto; padding: 0.35rem 0.8rem; color: var(--text-2); cursor: pointer;
     font: 600 0.76rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase;
   }
   .table-cols .ico { width: 15px; height: 15px; }
@@ -488,7 +464,7 @@ main > .table-tools { display: none; } /* no table search outside a titled block
   /* Compact tables never scroll sideways, so the pinned first column can be narrower. */
   .table-wrap:not(.cols-all) .stick-1 { width: auto; min-width: 2.75rem; }
   .table-wrap:not(.cols-all) thead th.num { padding-inline: 0.4rem; }
-  thead th, tbody th, tbody td { padding-inline: 0.5rem; }
+
   .table-cols[aria-pressed='true'] { border-color: rgb(242 193 78 / 0.5); color: var(--gold); }
 }
 table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.95rem; }
@@ -505,20 +481,20 @@ tbody tr:first-child > * { border-top: 0; }
 /* Header letter-spacing adds trailing space; balance it so labels centre over the numbers. */
 /* Long tables: a copy of the head sticks under the site header while the real one is scrolled away (initStickyHeads in ui.js). */
 .head-pin { position: sticky; top: var(--site-header-h, 64px); height: 0; z-index: 5; pointer-events: none; }
-.head-pin-box { overflow: hidden; margin: 1px 1px 0; border-radius: var(--radius) var(--radius) 0 0; visibility: hidden; }
+.head-pin-box { overflow: hidden; visibility: hidden; }
 .head-pin.on .head-pin-box { visibility: visible; box-shadow: 0 8px 14px -8px rgb(0 0 0 / 0.7); }
 .head-pin table { table-layout: fixed; }
 thead th.num { padding-inline-start: calc(0.75rem + 0.09em); }
 td.c-pts, th.c-pts { font-family: var(--font-display); font-weight: 700; color: var(--text); }
-td.c-pts { font-size: 1.08rem; }
+
 .stick { position: sticky; background: var(--surface); z-index: 1; }
 thead .stick { z-index: 3; background: var(--surface-2); }
 .stick-1 { left: 0; width: 3.6rem; min-width: 3.6rem; }
-.stick-2 { left: 3.6rem; box-shadow: inset -1px 0 0 var(--line); }
+.stick-2 { left: 3.6rem; }
 .stick-2:first-child { left: 0; }
 /* Phones: the points column (last column) is pinned to the right edge, so it's visible without scrolling the table. */
 @media (width < 760px) {
-  td.c-pts:last-child, th.c-pts:last-child { position: sticky; right: 0; z-index: 1; background: var(--surface); box-shadow: inset 1px 0 0 var(--line); }
+  td.c-pts:last-child, th.c-pts:last-child { position: sticky; right: 0; z-index: 1; background: var(--surface); }
   thead th.c-pts:last-child { z-index: 3; background: var(--surface-2); }
   @media (hover: hover) { tbody tr:hover > .c-pts:last-child { background: var(--surface-2); } }
   /* Fixed widths for number columns so the table is equally wide in Polish and English
@@ -629,15 +605,14 @@ td > .pos-cell { display: grid; width: fit-content; margin-inline: auto; }
   }
   .tablist [role='tab'] {
     flex: none; padding: 0.6rem 1.1rem; text-align: center; font-size: 0.95rem; white-space: nowrap;
-    border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface);
   }
-  .tab-ink { z-index: 1; border: 1px solid rgb(242 193 78 / 0.55); border-radius: var(--radius); background: var(--gold-soft); }
+  .tab-ink { z-index: 1; }
   .tab-ink::after { content: none; }
-  /* Every row that scrolls sideways (tabs, stat boxes, milestones; see scrollHints in views.js):
+  /* Every row that scrolls sideways (tabs, stat boxes; see scrollHints in views.js):
      with more cards past an edge, the left edge fades out; the right edge gets a fade with a gold arrow
      that stays pinned to the screen edge (sticky, over the last visible card) until the row reaches its end. */
-  :is(.tablist, .tiles-rail, .milestones, .track-results, .badges).more-start { mask-image: linear-gradient(to right, rgb(0 0 0 / 0.25), #000 2.5rem); }
-  :is(.tablist, .tiles-rail, .milestones, .track-results, .badges).more-end::after {
+  :is(.tablist, .tiles-rail, .track-results, .badges).more-start { mask-image: linear-gradient(to right, rgb(0 0 0 / 0.25), #000 2.5rem); }
+  :is(.tablist, .tiles-rail, .track-results, .badges).more-end::after {
     content: ''; position: sticky; right: calc(var(--gutter) * -1); z-index: 1; flex: none; width: 3.5rem; margin-left: -3.5rem; margin-right: calc(var(--gutter) * -1);
     pointer-events: none;
     /* Kept quiet: a soft fade and a small, half-transparent arrow. */
@@ -649,45 +624,38 @@ td > .pos-cell { display: grid; width: fit-content; margin-inline: auto; }
 
 /* Season picker: one row (previous season, current season, next season); the current one opens all seasons as a grid. */
 .season-pick { width: 100%; max-width: 30rem; margin-inline: auto; }
-.season-step { display: grid; grid-template-columns: 3rem 1fr 3rem; gap: 0.4rem; align-items: stretch; }
+.season-step { display: grid; grid-template-columns: 3rem 1fr 3rem; align-items: stretch; }
 .ss-arrow {
-  display: grid; place-items: center; height: 3rem; color: var(--gold); background: var(--surface-2);
-  border: 1px solid var(--line-2); border-radius: var(--radius); -webkit-tap-highlight-color: transparent;
+  display: grid; place-items: center; height: 3rem; color: var(--gold); -webkit-tap-highlight-color: transparent;
   transition: background 0.15s, border-color 0.15s;
 }
 .ss-arrow .ico { width: 22px; height: 22px; }
-span.ss-arrow { color: var(--line-2); background: transparent; border-color: var(--line); }
+span.ss-arrow { color: var(--line-2); }
 @media (hover: hover) { a.ss-arrow:hover { border-color: var(--gold); background: var(--surface-3); } }
 a.ss-arrow:active { background: var(--surface-3); }
 .ss-cur {
-  display: flex; align-items: center; justify-content: center; gap: 0.55rem; height: 3rem; padding: 0 1rem; cursor: pointer;
-  background: var(--surface-2); border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--text);
+  display: flex; align-items: center; justify-content: center; gap: 0.55rem; height: 3rem; padding: 0 1rem; cursor: pointer; color: var(--text);
   -webkit-tap-highlight-color: transparent; transition: background 0.15s, border-color 0.15s;
 }
 @media (hover: hover) { .ss-cur:hover { background: var(--surface-3); } }
 .ss-label { font: 700 0.75rem var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .ss-num { font: italic 800 1.6rem/1 var(--font-display); color: var(--gold); }
 .ss-chev { width: 18px; height: 18px; color: var(--muted); transition: rotate 0.25s ease; }
-.season-pick.open .ss-cur { border-color: var(--gold); }
+
 .season-pick.open .ss-chev { rotate: 180deg; color: var(--gold); }
 .season-pick { position: relative; z-index: 20; }
 .season-nav {
   display: none; position: absolute; inset: calc(100% + 6px) 0 auto; max-height: min(60vh, 27rem); overflow-y: auto; overscroll-behavior: contain;
-  background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--radius);
-  box-shadow: 0 22px 44px -14px rgb(0 0 0 / 0.85); scrollbar-width: thin;
-}
-/* Gold hairline along the top, like the header's. */
-.season-nav::before {
-  content: ''; position: sticky; top: 0; display: block; height: 2px; z-index: 1;
-  background: linear-gradient(90deg, transparent, var(--gold) 50%, transparent);
+  background: var(--bg-2); scrollbar-width: thin;
 }
 .season-pick.open .season-nav { display: block; animation: ss-open 0.2s ease; }
 .season-nav a {
-  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.75rem;
-  padding: 0.6rem 0.8rem; text-decoration: none; color: var(--text);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.75rem;
+  padding: 0.75rem 1.15rem; text-decoration: none; color: var(--text);
 }
 .season-nav a + a { border-top: 1px solid var(--line); }
-@media (hover: hover) { .season-nav a:hover { background: var(--surface-2); } }
+/* The open season (gold) and the one under the mouse (grey) fill the whole row; the panel's round corners shape the first and the last. */
+@media (hover: hover) { .season-nav a:hover { background: rgb(200 206 220 / 0.09); } }
 .sn-badge {
   display: grid; place-items: center; width: 3.1rem; height: 2rem; clip-path: var(--slant);
   background: var(--surface-3); color: var(--text-2); font: italic 800 1rem var(--font-display);
@@ -699,18 +667,21 @@ a.ss-arrow:active { background: var(--surface-3); }
 .sn-who > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sn-who .flag { flex-shrink: 0; }
 .season-nav .sn-logo { flex-shrink: 0; width: 20px; height: 20px; }
-.season-nav a[aria-current='page'] { background: linear-gradient(90deg, rgb(242 193 78 / 0.14), transparent 70%); }
-.season-nav a[aria-current='page']::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--gold); }
+.season-nav a[aria-current='page'] { position: relative; background: linear-gradient(rgb(242 193 78 / 0.18), rgb(242 193 78 / 0.04)); }
+/* Gold frame of the open season; in the first and the last row it follows the panel's round corners. */
+.season-nav a[aria-current='page']::after { content: ''; position: absolute; inset: 0; border: 1px solid rgb(242 193 78 / 0.38); pointer-events: none; }
+.season-nav a + a[aria-current='page']::after { top: -1px; }
+.season-nav a:first-child::after { border-radius: 21px 21px 0 0; }
+.season-nav a:last-child::after { border-radius: 0 0 21px 21px; }
 .season-nav a[aria-current='page'] .sn-badge { background: var(--gold-grad); color: #141006; }
 @keyframes ss-open { from { opacity: 0; translate: 0 -6px; } }
 
-.toolbar { display: flex; gap: 1rem; flex-wrap: wrap; margin-block-end: 1rem; }
-input[type='search'], select {
+input[type='search'] {
   min-height: 46px; padding: 0 0.95rem; background: var(--surface); color: var(--text);
   border: 1px solid var(--line-2); border-radius: var(--radius-sm); font: inherit; font-size: 1rem;
 }
 input[type='search'] { width: min(100%, 360px); }
-input[type='search']:focus, select:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 3px rgb(242 193 78 / 0.2); }
+input[type='search']:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 3px rgb(242 193 78 / 0.2); }
 
 /* ---------- Track maps ---------- */
 .trackmap { display: block; width: 100%; height: auto; overflow: visible; }
@@ -721,9 +692,6 @@ input[type='search']:focus, select:focus { border-color: var(--gold); outline: n
 .trackmap-empty { display: grid; place-items: center; aspect-ratio: 4 / 3; color: var(--muted); font: italic 700 1.4rem var(--font-display); border: 1px dashed var(--line-2); border-radius: var(--radius); }
 @media (prefers-reduced-motion: no-preference) {
   .trackmap-draw .trk-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.4s cubic-bezier(.6, .1, .2, 1) 0.2s forwards; }
-  @media (width < 760px) {
-    .trackmap-draw-mobile .trk-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.4s cubic-bezier(.6, .1, .2, 1) 0.2s forwards; }
-  }
 }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 /* Hovering a track in a race card, track card, the home hero or at the top of a track or race page re-draws its line (restarts on every hover). */
@@ -738,40 +706,27 @@ input[type='search']:focus, select:focus { border-color: var(--gold); outline: n
 /* ---------- Hero ---------- */
 .hero {
   position: relative; display: grid; gap: 1.5rem; align-items: center;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  padding: clamp(1.25rem, 4vw, 3rem); border: 1px solid var(--line); border-radius: calc(var(--radius) * 1.5);
-  background:
-    radial-gradient(600px 300px at 80% 50%, rgb(242 193 78 / 0.12), transparent 70%),
-    linear-gradient(160deg, var(--surface-2), var(--bg-2));
+  /* No box: it runs from edge to edge of the window and is as tall as its content. */
+  --side: max(var(--gutter), calc((100vw - var(--maxw)) / 2 + var(--gutter)));
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.35fr);
+  width: 100vw;
+  margin: calc(clamp(1.25rem, 3vw, 2.5rem) * -1) calc(50% - 50vw) 0; padding: 1.5rem var(--side) 0;
+  background: radial-gradient(60% 65% at 68% 42%, rgb(224 170 70 / 0.19), transparent 75%);
   overflow: hidden; isolation: isolate;
 }
-.hero::before {
-  content: ''; position: absolute; inset: 0 0 auto auto; width: 220px; height: 100%; z-index: -1; opacity: 0.06;
-  background: repeating-conic-gradient(#fff 0 25%, transparent 0 50%) 0 0 / 22px 22px;
-  mask-image: linear-gradient(90deg, transparent, #000);
-}
-.hero h1 { display: grid; gap: 0.6rem; font-size: clamp(2rem, 5.5vw, 3.8rem); font-style: italic; font-weight: 800; text-transform: uppercase; }
+.hero h1 { display: grid; }
 .hero h1:focus { outline: none; }
 /* Logo, league name and social buttons form one block, each centred on the name. */
 .hero-copy { display: grid; justify-items: center; width: fit-content; max-width: 100%; }
 .hero h1 { width: fit-content; max-width: 100%; justify-items: center; }
-.hero-logo { width: min(340px, 75%); height: auto; }
+.hero-logo { width: min(500px, 100%); height: auto; }
 .hero h1 + .hero-cta { margin-top: 1.5rem; }
-.hero-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.hero-track { max-width: 460px; justify-self: center; width: 100%; }
-/* Phones: no track in the hero (the latest-race card below draws its track instead); logo, title, season, buttons centred. */
+.hero-cta { display: flex; flex-wrap: wrap; }
+.hero-track { justify-self: center; width: 100%; }
+/* Phones: logo, name, buttons, then the circuit, all centred. */
 @media (width < 760px) {
-  .hero { grid-template-columns: 1fr; justify-items: center; text-align: center; padding-block: 1.75rem; }
-  .hero-track { display: none; }
-  /* No track map here, so the gold glow moves behind the logo and the chequered strip shrinks to a thin edge. */
-  .hero {
-    background:
-      radial-gradient(70% 45% at 50% 28%, rgb(242 193 78 / 0.1), transparent 75%),
-      linear-gradient(160deg, var(--surface-2), var(--bg-2));
-  }
-  .hero::before { width: 90px; opacity: 0.05; background-size: 16px 16px; }
-  .hero h1 { justify-items: center; font-size: clamp(1.7rem, 8vw, 2.4rem); }
-  .hero-logo { width: min(180px, 50%); }
+  .hero { grid-template: none / minmax(0, 1fr); justify-items: center; min-height: 0; padding-top: 1.75rem; text-align: center; background: radial-gradient(90% 45% at 50% 62%, rgb(224 170 70 / 0.19), transparent 75%); }
+  .hero-logo { width: min(290px, 80%); }
   .hero h1 + .hero-cta { margin-top: 1.25rem; }
   .hero-cta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 360px); margin-inline: auto; }
   .hero-cta .btn { padding-inline: 0.75rem; white-space: nowrap; }
@@ -783,10 +738,6 @@ input[type='search']:focus, select:focus { border-color: var(--gold); outline: n
 .btn-discord .ico-brand { color: #5865f2; }
 .btn-youtube .ico-brand { color: #ff3b3b; }
 .btn-twitch .ico-brand { color: #a970ff; }
-@media (hover: hover) { .btn-discord:hover { background: #5865f2; color: #fff; } }
-@media (hover: hover) { .btn-youtube:hover { background: #e62117; color: #fff; } }
-@media (hover: hover) { .btn-twitch:hover { background: #9146ff; color: #fff; } }
-@media (hover: hover) { .btn-social:hover .ico-brand { color: #fff; } }
 @media (width < 760px) {
   .hero-cta:has(.btn-social:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; width: min(100%, 440px); }
   .hero-cta .btn-social { gap: 0.35rem; padding-inline: 0.45rem; font-size: 0.88rem; letter-spacing: 0.04em; }
@@ -794,45 +745,22 @@ input[type='search']:focus, select:focus { border-color: var(--gold); outline: n
 }
 
 /* ---------- Home ---------- */
-/* Narrow: one column in reading order. Wide: two independent columns (main + sidebar), so a tall
-   sidebar never leaves a hole under the latest race. */
-.grid-home { display: flex; flex-direction: column; margin-top: 1.25rem; } /* with the blocks' own 1.25rem: the same 2.5rem gap above "Latest race" as between the blocks below */
+/* Phones: one column. From 760px two, from 1100px both standings and the GOAT list side by side, the champions below. */
+.grid-home { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 1.25rem; }
 .grid-home .block { margin-block: 1.25rem; }
-.home-main, .home-side, .home-pair { display: contents; }
-@media (width < 1100px) {
-  .o-1 { order: 1; } .o-2 { order: 2; } .o-3 { order: 3; } .o-4 { order: 4; } .o-5 { order: 5; }
-}
-@media (width >= 760px) and (width < 1100px) {
-  .grid-home { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1rem, 3vw, 2rem); }
-  .grid-home .o-1 { grid-column: 1 / -1; }
+@media (width >= 760px) {
+  .grid-home { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1rem, 3vw, 2rem); }
+  /* The titles share a row, so the lists start at the same height even if one title wraps. */
+  .grid-home .block { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; container-type: normal; }
 }
 @media (width >= 1100px) {
-  /* Two rows so the right column lines up with the left: latest race | GOAT, then standings pair | champions. */
-  .grid-home { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: 2rem; align-items: start; }
-  .home-main, .home-side { display: contents; }
-  .grid-home .o-1 { grid-area: 1 / 1; }
-  .grid-home .o-4 { grid-area: 1 / 2; }
-  .grid-home .home-pair { grid-area: 2 / 1; }
-  .grid-home .o-5 { grid-area: 2 / 2; }
-  .home-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; align-items: start; }
-  /* Both standings titles on two lines ("Klasyfikacja / kierowców"), so the pair reads the same side by side. */
-  .home-pair .block-head h2 { width: min-content; }
-  /* "Ostatni mistrzowie" stays on one line, centred in a header as tall as the two-line titles beside it,
-     so its card starts level with theirs. */
-  .grid-home .o-5 .block-head h2 { min-height: 2lh; display: flex; align-items: center; }
-  .home-pair > .block, .grid-home .o-5 { margin-block: 1.25rem; }
-  /* Every home block on desktop: link sits under its title, so all headers line up the same way. */
-  .grid-home .block-head { flex-direction: column; align-items: flex-start; gap: 0.35rem; }
-  /* Share the header row across both blocks so their content starts at the same height even if one title wraps. */
-  @supports (grid-template-rows: subgrid) {
-    .home-pair > .block { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; container-type: normal; }
-    .home-pair > .block > .block-head { align-self: start; }
-  }
+  .grid-home { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-home .block:last-child:nth-child(4) { grid-column: 1 / -1; }
 }
 
-.mini { list-style: none; margin: 0; padding: 0.35rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-.mini li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; padding: 0.45rem 0.5rem; border-radius: var(--radius-sm); }
-.mini li + li { border-top: 1px solid var(--line); }
+.mini { list-style: none; margin: 0; }
+.mini li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; }
+
 .mini-who { display: flex; align-items: center; gap: 0.5rem; min-width: 0; overflow: hidden; }
 .mini-who .who { overflow: hidden; }
 .mini-who .who a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -840,13 +768,11 @@ input[type='search']:focus, select:focus { border-color: var(--gold); outline: n
 .mini-pts { font: italic 700 1.15rem var(--font-display); }
 
 .race-card {
-  display: grid; grid-template-columns: minmax(110px, 160px) minmax(0, 1fr); gap: 1rem; align-items: center;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem;
+  display: grid; grid-template-columns: minmax(110px, 160px) minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1rem;
 }
 /* Calendar cards open the race on a click anywhere (see app.js). */
 .race-card-click { cursor: pointer; transition: border-color 0.2s, scale 0.18s ease-out; }
 @media (hover: hover) { .race-card-click:hover { border-color: rgb(242 193 78 / 0.5); } }
-.race-card-big { grid-template-columns: minmax(150px, 280px) minmax(0, 1fr); margin-block-end: 1rem; }
 .race-card-map { display: block; padding: 0.5rem; }
 .race-card h3 { font-size: clamp(1.3rem, 3vw, 1.9rem); font-style: italic; text-transform: uppercase; margin-block: 0.25rem 0.75rem; }
 .race-card h3 a { display: inline-flex; align-items: center; gap: 0.55rem; text-decoration: none; }
@@ -865,14 +791,14 @@ input[type='search']:focus, select:focus { border-color: var(--gold); outline: n
 .race-card-body { container-type: inline-size; min-width: 0; }
 @container (width < 400px) { .race-facts div { grid-template-columns: 1fr; gap: 0.1rem; } }
 @container (width < 520px) {
-  .race-card, .race-card-big { grid-template-columns: 1fr; }
+  .race-card { grid-template-columns: 1fr; }
   .race-card-map { max-width: 220px; }
   .race-facts div { grid-template-columns: 1fr; gap: 0.1rem; }
 }
 /* Phones: race cards centred (map, round, track name and each winner/pole/fastest lap line). */
 @media (width < 760px) {
   /* Map above the text on every race card (the container query above does not reach the calendar grid). */
-  .race-card, .race-card-big { grid-template-columns: minmax(0, 1fr); }
+  .race-card { grid-template-columns: minmax(0, 1fr); }
   .race-card-map { max-width: 220px; }
   .race-facts div { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
   .race-card { justify-items: center; text-align: center; }
@@ -883,12 +809,12 @@ input[type='search']:focus, select:focus { border-color: var(--gold); outline: n
   .race-facts dd, .race-facts .pair { justify-content: center; }
 }
 
-.podium { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.5rem; }
+.podium { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; }
 .podium li {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.9rem; align-items: center;
-  padding: 0.7rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 0.7rem 1rem;
 }
-.podium .podium-1 { border-color: rgb(242 193 78 / 0.45); background: linear-gradient(90deg, rgb(242 193 78 / 0.1), var(--surface) 60%); }
+
 .podium-who { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; min-width: 0; }
 .podium-who .who a { font-size: 1.05rem; }
 .podium-pts { font: italic 700 1.3rem var(--font-display); white-space: nowrap; }
@@ -903,9 +829,7 @@ input[type='search']:focus, select:focus { border-color: var(--gold); outline: n
 }
 
 .champs, .champ-banner { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-.champ, .champ-banner > div {
-  background: linear-gradient(160deg, rgb(242 193 78 / 0.1), var(--surface) 60%); border: 1px solid rgb(242 193 78 / 0.3);
-  border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: 0.3rem;
+.champ, .champ-banner > div { padding: 1rem 1.1rem; display: grid; gap: 0.3rem;
 }
 .champ-name { font: italic 800 clamp(1.4rem, 3vw, 1.9rem) / 1.1 var(--font-display); text-transform: uppercase; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .champ-name .team { color: var(--text); font-weight: 800; }
@@ -926,10 +850,9 @@ input[type='search']:focus, select:focus { border-color: var(--gold); outline: n
 }
 .race-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
 .track-grid { gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); }
-.track-card { padding: 1.25rem 1.4rem; }
+
 .track-card, .team-card {
   display: grid; gap: 0.35rem; align-content: start; padding: 1.1rem; text-decoration: none;
-  background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line); border-radius: var(--radius);
   transition: border-color 0.2s, translate 0.2s, scale 0.18s ease-out;
 }
 @media (hover: hover) { .track-card:hover, .team-card:hover { border-color: rgb(242 193 78 / 0.5); color: inherit; } }
@@ -966,7 +889,7 @@ input[type='search']:focus, select:focus { border-color: var(--gold); outline: n
     display: grid; grid-template-columns: 4.75rem minmax(0, 1fr); grid-template-areas: 'map name' 'map sub' 'facts facts';
     column-gap: 0.9rem; row-gap: 0.2rem; padding: 0.85rem 1rem 0.2rem;
   }
-  .track-card .trackmap { grid-area: map; width: 4.75rem; height: 4.75rem; aspect-ratio: auto; max-height: none; padding: 0.15rem; align-self: center; }
+  .track-card .trackmap { grid-area: map; width: 4.75rem; height: 4.75rem; aspect-ratio: auto; padding: 0.15rem; align-self: center; }
   .track-card-name { grid-area: name; align-self: end; justify-content: start; text-align: start; font-size: 1.05rem; }
   .track-card > .sub { grid-area: sub; align-self: start; text-align: start; font-size: 0.8rem; }
   .track-card-facts { grid-area: facts; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0.7rem; padding-top: 0; }
@@ -980,15 +903,14 @@ input[type='search']:focus, select:focus { border-color: var(--gold); outline: n
   .tc-fact .tc-time .tag { display: none; } /* no room beside the time; the season shows on the track page */
 }
 
-.team-card { position: relative; overflow: hidden; padding-block-start: 1.3rem; text-align: center; justify-items: center; }
+.team-card { position: relative; overflow: hidden; text-align: center; justify-items: center; }
 /* Team page: earlier names with the logo of that era. */
 .old-names { flex-wrap: wrap; gap: 0.35rem 0.6rem; }
 .old-name { display: inline-flex; align-items: center; gap: 0.4rem; }
 .old-names .old-name .tlogo { width: 24px; height: 24px; }
 /* The team colour as the card's top border, so it follows the rounded corners. */
-.team-card { border-top: 4px solid var(--team); padding-block-start: calc(1.3rem - 3px); }
+.team-card { padding-block-start: calc(1.3rem - 3px); }
 /* Hover edge in the team colour, matching the strip on top. */
-@media (hover: hover) { .team-card:hover { border-color: var(--team); } }
 .team-card-logo { display: flex; height: 52px; align-items: center; justify-content: center; }
 .team-card-pos { position: absolute; top: 0.9rem; right: 1rem; font: italic 800 2.2rem var(--font-display); color: var(--line-2); }
 .team-card-name { font: italic 800 1.6rem var(--font-display); text-transform: uppercase; margin-top: 0.4rem; }
@@ -1008,7 +930,7 @@ a.team-card-name:focus-visible { outline: none; }
 .team-card-legend .who { line-height: 1.2; }
 /* Phones: a compact, left-aligned card – logo, name and full name in one row with the ranking on the right,
    the three numbers in a short row below – and the team colour as a strip on the left. */
-@media (width < 600px) {
+@media (width < 760px) {
   .team-grid { gap: 0.5rem; }
   .team-card {
     grid-template-columns: 2.6rem minmax(0, 1fr) auto; grid-template-areas: 'logo name pos' 'logo sub pos' 'stats stats stats' 'legend legend legend';
@@ -1016,7 +938,7 @@ a.team-card-name:focus-visible { outline: none; }
     padding: 0.8rem 0.9rem 0.75rem 1rem;
   }
   /* The team colour as the card's left border, so it follows the rounded corners (as on the Hall of Fame rows). */
-  .team-card { border-top: 1px solid var(--line); border-left: 3px solid var(--team); padding-left: calc(1rem - 2px); }
+  .team-card { padding-left: calc(1rem - 2px); }
   .team-card-logo { grid-area: logo; height: auto; justify-self: center; }
   .team-card-logo .tlogo { width: 2.3rem; height: 2.3rem; }
   .team-card-name { grid-area: name; margin: 0; font-size: 1.25rem; line-height: 1.1; }
@@ -1030,7 +952,6 @@ a.team-card-name:focus-visible { outline: none; }
   .tcl-label { font-size: 0.62rem; }
   .team-card-legend .tcl-label { flex-basis: auto; } /* in one row, like "PUNKTY 3102" above */
 }
-
 
 /* ---------- Detail heads ---------- */
 .driver-id, .team-id { display: flex; align-items: center; gap: 1.1rem; min-width: 0; }
@@ -1052,7 +973,7 @@ a.team-card-name:focus-visible { outline: none; }
 }
 /* The team logo is taller than the name, so it spans kicker + name to avoid stretching the name row. */
 .team-head .team-id > .tlogo-xl { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
-/* Team page: chart, milestones and a soft glow behind the heading in the team's colour instead of gold. */
+/* Team page: chart and a soft glow behind the heading in the team's colour instead of gold. */
 .team-page { --team-hi: color-mix(in oklab, var(--team) 65%, #fff); }
 :is(.team-page > .team-head, .driver-head.has-team)::before {
   content: ''; position: absolute; z-index: -1; pointer-events: none; inset: -7rem auto auto calc(var(--gutter) * -1);
@@ -1083,8 +1004,8 @@ a.team-card-name:focus-visible { outline: none; }
 .track-seasons { display: grid; gap: 0.5rem; }
 .ts-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr)); gap: 0.4rem; }
 .ts-list .chip {
-  justify-content: center; min-height: 2.5rem; padding: 0; border-radius: var(--radius-sm);
-  background: var(--surface); border-color: var(--line); font: italic 700 0.95rem var(--font-display); letter-spacing: 0.02em;
+  justify-content: center; min-height: 2.5rem; padding: 0;
+  background: var(--surface); font: italic 700 0.95rem var(--font-display); letter-spacing: 0.02em;
 }
 .ts-list .chip:active { border-color: var(--gold); color: var(--gold); }
 @media (min-width: 760px) {
@@ -1116,7 +1037,7 @@ a.team-card-name:focus-visible { outline: none; }
 .track-card .trackmap { max-height: 200px; }
 
 /* ---------- Charts ---------- */
-.chart { margin: 0; padding: 1rem 1rem 0.75rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.chart { margin: 0; }
 .bars {
   display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; height: 210px;
   border-bottom: 1px solid var(--line-2); padding-top: 1.4rem;
@@ -1140,9 +1061,7 @@ a.team-card-name:focus-visible { outline: none; }
 .bar-peak .bar-val { font-weight: 800; font-size: 0.82rem; color: var(--gold); }
 .bar-x { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; font: 600 0.72rem var(--font-display); color: var(--muted); white-space: nowrap; }
 .chart .bars { margin-bottom: 1.6rem; }
-.legend { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; font-size: 0.9rem; color: var(--text-2); }
-.legend li { display: inline-flex; align-items: center; gap: 0.45rem; }
-.sw { width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+.legend { list-style: none; margin: 0 0 0.5rem; flex-wrap: wrap; font-size: 0.9rem; color: var(--text-2); }
 @container (width < 480px) { .bar-x { font-size: 0.6rem; } .bars { gap: 2px; } }
 /* Bars grow one after another when the chart comes into view (initCharts in ui.js). */
 .chart-wait .bar { height: 0; min-height: 0; }
@@ -1171,41 +1090,20 @@ a.team-card-name:focus-visible { outline: none; }
 .tooltip[data-tone='fl'] { border-color: rgb(186 120 255 / 0.6); }
 
 /* ---------- Stats page ---------- */
-/* All-time leaders: four headline cards. */
-.spots { display: grid; gap: 0.75rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.spot {
-  position: relative; overflow: hidden; display: grid; gap: 0.2rem; align-content: start; justify-items: center; text-align: center; min-width: 0;
-  padding: 1rem 1.1rem 1.05rem; border: 1px solid var(--line); border-radius: var(--radius);
-  background: radial-gradient(120% 90% at 100% 0%, rgb(242 193 78 / 0.1), transparent 60%), linear-gradient(180deg, var(--surface-2), var(--surface));
-}
-/* Gold top edge as the card's own border, so it follows the rounded corners. */
-.spot { border-top: 2px solid var(--gold); padding-top: calc(1rem - 1px); }
-.spot-label { margin: 0; font: 700 0.75rem var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.spot-value { margin: 0.1rem 0 0; padding-inline: 0.12em; /* room for the italic overhang, which the gold text fill would clip */ font: italic 800 3rem/0.95 var(--font-display); background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.spot-who { margin: 0.2rem 0 0; font: italic 700 1.2rem var(--font-display); min-width: 0; max-width: 100%; }
-.spot-who .who { justify-content: center; }
-.spot-who .who a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.spot-next { margin: 0.45rem 0 0; padding-top: 0.5rem; border-top: 1px solid var(--line); display: grid; justify-items: center; justify-self: stretch; gap: 0.15rem; font-size: 0.85rem; color: var(--text-2); }
-.spot-next b { color: var(--muted); font-weight: 600; }
-.spot-next .flag { width: 1.15em; height: 0.85em; margin-inline: 0.1em 0.05em; }
-@media (width < 900px) { .spots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (width < 420px) { .spot { padding: calc(0.8rem - 1px) 0.8rem 0.85rem; } .spot-value { font-size: 2.4rem; } .spot-who { font-size: 1.05rem; } }
-
 /* Rankings: boards of horizontal bars, a few at a time behind category tabs. */
-.boards { display: grid; gap: 1rem; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); margin-top: 1rem; }
+.boards { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); margin-top: 1rem; }
 @media (width < 1000px) { .boards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (width < 640px) { .boards { grid-template-columns: minmax(0, 1fr); } .bar-board li:nth-child(n + 6) { display: none; } } /* phones: top 5 per board */
-.board { padding: 0.9rem 0.9rem 0.6rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
+@media (width < 640px) { .boards { grid-template-columns: minmax(0, 1fr); } }
+.board { min-width: 0; }
 .board h3 { margin: 0 0 0.6rem; font: italic 700 1.1rem var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem; }
 .board h3 .sub { font: 400 0.78rem var(--font-body); text-transform: none; letter-spacing: 0; }
-.bar-board { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.bar-board { list-style: none; margin: 0; padding: 0; display: grid; }
 .bar-board li {
-  position: relative; display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; align-items: center; gap: 0.5rem;
-  min-height: 2rem; padding: 0 0.55rem; border-radius: var(--radius-sm); isolation: isolate;
+  position: relative; display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: 0 0.55rem; border-radius: var(--radius-sm); isolation: isolate;
 }
 /* The bar sits behind the row, its length relative to the leader. */
 .bar-board li::before {
-  content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); z-index: -1; border-radius: inherit;
+  content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); z-index: -1;
   background: linear-gradient(90deg, rgb(255 255 255 / 0.03), rgb(255 255 255 / 0.07));
 }
 .bar-board li.is-top::before { background: linear-gradient(90deg, rgb(242 193 78 / 0.08), rgb(242 193 78 / 0.26)); }
@@ -1218,7 +1116,7 @@ a.team-card-name:focus-visible { outline: none; }
 
 /* Season and all-time records: a card of rows, like the rankings. The record's name on top, the holder below it,
    the figure large on the right. */
-.rec-list { list-style: none; margin: 0; padding: 0.3rem 0.9rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.rec-list { list-style: none; margin: 0; }
 .rec {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'label val' 'who val';
   align-items: center; gap: 0.3rem 0.75rem; padding: 0.7rem 0;
@@ -1248,9 +1146,8 @@ a.team-card-name:focus-visible { outline: none; }
 .goat-podium li {
   --gap: 0.7rem; /* the same space between the goat or number, flag, name and points */
   display: grid; align-content: center; gap: var(--gap); justify-items: center; text-align: center; padding: 0.75rem;
-  background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line); border-radius: var(--radius);
 }
-.goat-podium .gp-1 { order: 2; border-color: rgb(242 193 78 / 0.5); background: linear-gradient(180deg, rgb(242 193 78 / 0.16), var(--surface)); }
+.goat-podium .gp-1 { order: 2; border-color: rgb(242 193 78 / 0.5); }
 .goat-podium .gp-2 { order: 1; }
 .goat-podium .gp-3 { order: 3; }
 .gp-rank { font: italic 800 2.2rem / 1 var(--font-display); color: var(--muted); }
@@ -1300,13 +1197,19 @@ a.team-card-name:focus-visible { outline: none; }
   .goat-podium li:active { border-color: var(--gold); }
 }
 
-/* ---------- Compare ---------- */
 
 /* ---------- Race ---------- */
 .race-chip { display: inline-flex; gap: 0.5rem; align-items: center; }
 .race-nav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 2rem; }
-.race-nav a { text-decoration: none; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-weight: 600; }
-@media (hover: hover) { .race-nav a:hover { border-color: var(--gold); } }
+/* Plain links, no button around them; the name is set like the circuits on the home page. */
+.race-nav a { color: var(--text-2); text-decoration: none; padding: 0.6rem 0; transition: color 0.2s; }
+.race-nav .rn-track { font: italic 700 1.15rem var(--font-display); text-transform: uppercase; }
+.race-nav .sub { margin-inline: 0.2rem; font-size: 0.82rem; }
+.race-nav .rn-arrow { display: inline-block; color: var(--muted); transition: color 0.2s, translate 0.2s; }
+@media (hover: hover) {
+  .race-nav a:hover, .race-nav a:hover .rn-arrow { color: var(--gold-hi); }
+  .rn-next:hover .rn-arrow { translate: 4px 0; } .rn-prev:hover .rn-arrow { translate: -4px 0; }
+}
 /* Track page: the country flag in front of the track's name, sized to the big letters. */
 .track-title { display: flex; align-items: center; gap: 0.25em; }
 .track-title .flag { width: 0.8em; height: 0.6em; border-radius: 0.06em; }
@@ -1314,10 +1217,10 @@ a.team-card-name:focus-visible { outline: none; }
 /* Phones: previous race on the left, next on the right, side by side – short track name over the season and round. */
 @media (width < 600px) {
   .race-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
-  .race-nav a { display: grid; align-items: center; column-gap: 0.55rem; row-gap: 0.1rem; min-width: 0; padding: 0.65rem 0.85rem; }
+  .race-nav a { display: grid; align-items: center; column-gap: 0.55rem; row-gap: 0.1rem; min-width: 0; }
   .race-nav .rn-track { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .race-nav .sub { font-size: 0.8rem; }
-  .race-nav .rn-arrow { grid-row: 1 / span 2; color: var(--gold); }
+  .race-nav .sub { margin: 0; font-size: 0.8rem; }
+  .race-nav .rn-arrow { grid-row: 1 / span 2; }
   .rn-prev { grid-template-columns: auto minmax(0, 1fr); }
   .rn-prev .rn-arrow { grid-column: 1; }
   .rn-prev :is(.rn-track, .sub) { grid-column: 2; }
@@ -1333,8 +1236,7 @@ a.team-card-name:focus-visible { outline: none; }
 .hof-legends { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.9rem; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
 .legend {
   display: grid; justify-items: center; gap: 0.55rem; text-align: center; min-width: 0;
-  padding: 1.4rem 1rem 1.2rem; border-radius: var(--radius); border: 1px solid var(--line);
-  background: linear-gradient(180deg, rgb(242 193 78 / 0.07), var(--surface) 60%);
+  padding: 1.4rem 1rem 1.2rem;
 }
 .legend-1 { order: 2; padding-block: 2rem 1.6rem; border-color: rgb(242 193 78 / 0.55); background: linear-gradient(180deg, rgb(242 193 78 / 0.2), var(--surface) 70%); }
 .legend-2 { order: 1; }
@@ -1354,12 +1256,11 @@ a.team-card-name:focus-visible { outline: none; }
 .legend-seasons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem; }
 
 /* Other champions and constructors: one row of chips with stars. */
-.hof-chips { list-style: none; padding: 0; margin: 0.9rem 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.hof-chips { list-style: none; padding: 0; margin: 0.9rem 0 0; display: flex; flex-wrap: wrap; justify-content: center; }
 .hof-chips > li {
-  display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.85rem;
-  border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface);
+  display: inline-flex; align-items: center; gap: 0.6rem;
 }
-.hof-teams > li { border-inline-start: 3px solid var(--team); }
+
 .hof-teams a { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: none; }
 
 /* Season wall: one card per finished season, top edge in the champion's team colour. */
@@ -1372,8 +1273,7 @@ a.team-card-name:focus-visible { outline: none; }
 @media (width >= 1100px) { .hof-wall { --cols: 4; } }
 .hof-season {
   display: grid; align-content: start; justify-items: center; gap: 0.3rem; text-align: center; min-width: 0;
-  padding: 1rem 0.9rem 1.1rem; border-radius: var(--radius); border: 1px solid var(--line);
-  border-top: 3px solid var(--team); background: var(--surface);
+  padding: 1rem 0.9rem 1.1rem;
 }
 .hof-season-n {
   font: italic 800 2.4rem / 1 var(--font-display); text-decoration: none; padding-inline: 0.1em; /* italic overhang */
@@ -1399,7 +1299,7 @@ a.team-card-name:focus-visible { outline: none; }
   .hof-wall { gap: 0.5rem; }
   .hof-season {
     grid-template-columns: 3.1rem minmax(0, 1fr) minmax(0, 1fr); align-items: start; justify-items: start; gap: 0 0.75rem;
-    text-align: left; padding: 0.75rem 0.8rem 0.8rem 0.6rem; border-top: 1px solid var(--line); border-left: 3px solid var(--team);
+    text-align: left; padding: 0.75rem 0.8rem 0.8rem 0.6rem;
   }
   .hof-season-n { align-self: center; justify-self: center; font-size: 1.75rem; }
   .hof-drv, .hof-cons { justify-items: start; align-content: start; gap: 0.2rem; }
@@ -1420,7 +1320,7 @@ a.team-card-name:focus-visible { outline: none; }
 /* Phones: the podium becomes a ranked list – one row per driver or team, 1st on top:
    place, flag or logo, name with the stars under it, and the title seasons on the right. */
 @media (width < 600px) {
-  .hof-legends { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; align-items: stretch; }
+  .hof-legends { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   .legend-1, .legend-2, .legend-3 { order: 0; }
   .legend, .legend-1 {
     grid-template-columns: 1.1rem 2.5rem auto minmax(0, 1fr); grid-template-areas: 'pos pic name seasons' 'pos pic stars seasons';
@@ -1439,8 +1339,8 @@ a.team-card-name:focus-visible { outline: none; }
   .legend-seasons { grid-area: seasons; justify-self: end; justify-content: end; max-width: 9.9rem; gap: 0.25rem; }
   /* The other champions under the list: a two-column grid of small cards in the same style as the rows above
      (name on the left, stars on the right), instead of centred pills. */
-  .hof-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.5rem; }
-  .hof-chips > li { justify-content: space-between; gap: 0.5rem; min-width: 0; padding: 0.6rem 0.75rem; border-radius: var(--radius); border-color: var(--line); }
+  .hof-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0.5rem; }
+  .hof-chips > li { justify-content: space-between; gap: 0.5rem; min-width: 0; }
   .hof-chips > li > :first-child { min-width: 0; }
   .hof-teams > li { border-inline-start-color: var(--team); }
   .hof-chips :is(.who, .hof-teams a) { min-width: 0; }
@@ -1453,7 +1353,7 @@ a.team-card-name:focus-visible { outline: none; }
 @media (prefers-reduced-motion: no-preference) { .loader { animation: pulse 1.2s ease-in-out infinite; } }
 
 .tn-short { display: none; }
-.site-footer { position: relative; margin-top: 3rem; border-top: 1px solid var(--line); background: var(--bg-2); }
+.site-footer { position: relative; margin-top: 3rem; border-top: 1px solid var(--line); }
 /* Gold line along the top edge, the same as under the header. */
 .site-footer::before {
   content: ''; position: absolute; inset: -1px 0 auto; height: 1px;
@@ -1522,14 +1422,14 @@ a.team-card-name:focus-visible { outline: none; }
 
 /* ---------- Loading skeleton ---------- */
 .skel { display: block; border-radius: 6px; background: var(--surface-3); }
-.skel-card { border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(180deg, var(--surface-2), var(--surface)); }
+
 @media (prefers-reduced-motion: no-preference) {
   .skeleton .skel { background: linear-gradient(100deg, var(--surface-3) 30%, #2b2b34 50%, var(--surface-3) 70%) 0 0 / 300% 100%; animation: skel 1.6s ease-in-out infinite; }
 }
 @keyframes skel { from { background-position: 100% 0; } to { background-position: 0 0; } }
-.skel-hero { display: grid; align-items: center; gap: 1.5rem; min-height: 445px; padding: clamp(1.25rem, 4vw, 3rem); border-radius: calc(var(--radius) * 1.5); }
+.skel-hero { display: grid; align-items: center; gap: 1.5rem; min-height: 514px; padding: clamp(1.25rem, 4vw, 3rem); border-radius: calc(var(--radius) * 1.5); }
 .skel-hero-copy { display: grid; justify-items: center; gap: 1.1rem; }
-.skel-logo { width: min(340px, 75%); aspect-ratio: 2; border-radius: 14px; }
+.skel-logo { width: min(500px, 80%); aspect-ratio: 2.06; border-radius: 14px; }
 .skel-title { width: min(440px, 90%); height: 2.6rem; }
 .skel-btns { display: flex; gap: 0.6rem; }
 .skel-btn { width: 112px; height: 42px; }
@@ -1541,42 +1441,38 @@ a.team-card-name:focus-visible { outline: none; }
 }
 @keyframes skel-pulse { 50% { stroke: #2b2b34; } }
 .skel-counters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-block: 1.5rem; }
-.skel-tile { height: 97px; border-radius: var(--radius); }
+.skel-tile { height: 97px; }
 .skel-fact { display: grid; justify-items: center; gap: 0.7rem; min-height: 118px; padding: 1.1rem; margin-block-end: 1.25rem; }
 .skel-kicker { width: 90px; height: 12px; }
 .skel-line { width: min(380px, 80%); height: 22px; }
 .skel-who { width: min(220px, 60%); height: 16px; }
-.skel-home { display: grid; gap: 0 2rem; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-.skel-pair { display: grid; gap: 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.skel-home { display: grid; gap: 0 2rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .skel-block { margin-block: 1.25rem 1.5rem; }
 .skel-head { width: 200px; max-width: 70%; height: 24px; margin-block-end: 1rem; }
-.skel-race { height: 460px; }
 .skel-table { padding: 0.35rem 1rem; }
 .skel-row { display: flex; align-items: center; gap: 0.8rem; padding-block: 0.7rem; border-bottom: 1px solid var(--line); }
 .skel-row:last-child { border-bottom: 0; }
 .skel-pos { width: 28px; height: 22px; flex-shrink: 0; }
 .skel-name { width: 55%; max-width: 180px; height: 14px; }
 .skel-num { width: 40px; height: 16px; margin-inline-start: auto; flex-shrink: 0; }
-.skel-tabs { width: min(560px, 100%); height: 44px; margin-block: 0.5rem 1.5rem; }
 @media (width >= 760px) {
   .skel-hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 }
-/* Same breakpoints as .grid-home: race + GOAT side by side from 1100px, two tables side by side from 760px. */
+/* Same breakpoints as .grid-home. */
 @media (width < 1100px) {
-  .skel-home { grid-template-columns: minmax(0, 1fr); }
-  .skel-side { display: none; }
+  .skel-home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .skel-home > :nth-child(3) { display: none; }
 }
 @media (width < 760px) {
-  .skel-hero { min-height: 220px; padding-block: 1.75rem; }
+  .skel-hero { padding-block: 1.75rem; }
   .skel-track { display: none; }
   .skel-btn { width: 90px; height: 36px; }
   .skel-counters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
   .skel-tile { height: 83px; }
   .skel-tile:nth-child(4) { display: none; }
   .skel-fact { min-height: 112px; margin-block-end: 2.7rem; }
-  .skel-race { height: 382px; }
-  .skel-pair { grid-template-columns: minmax(0, 1fr); }
-  .skel-pair > :last-child { display: none; }
+  .skel-home { grid-template-columns: minmax(0, 1fr); }
+  .skel-home > :nth-child(2) { display: none; }
 }
 
 /* ---------- Dock (phones): section links at the bottom instead of the top menu ---------- */
@@ -1707,21 +1603,10 @@ a.team-card-name:focus-visible { outline: none; }
 @media (prefers-reduced-motion: reduce) { .ptr-spin.busy svg { animation-duration: 2s; } }
 
 /* ---------- View transitions ---------- */
-/* Going deeper (a link) slides the new page in from the right; going back (arrow, browser back) from the left.
-   The header stays put. Other changes (language, menu pages at the same level) only fade. */
+/* One page fades into the next. The header stays put. */
 @media (prefers-reduced-motion: no-preference) {
-  /* The old page fades quickly and only drifts a little, while the new one glides in on a long, soft ease-out,
-     so the two overlap as a gentle cross-fade instead of a jump. */
-  ::view-transition-old(root) { animation: 200ms cubic-bezier(.4, 0, .6, 1) both vt-out; }
-  ::view-transition-new(root) { animation: 420ms cubic-bezier(.22, 1, .36, 1) 40ms both vt-in; }
-  :root[data-nav='back']::view-transition-old(root) { animation-name: vt-out-back; }
-  :root[data-nav='back']::view-transition-new(root) { animation-name: vt-in-back; }
-  /* Dock taps and slides: the sections sit side by side, so the old page slips out one way and the new one
-     glides in from the other, on the same curve and timing as the gold pill moving along the dock. */
-  :root:is([data-nav='tab-right'], [data-nav='tab-left'])::view-transition-old(root) { animation: 220ms cubic-bezier(.4, 0, 1, 1) both vt-tab-out; }
-  :root:is([data-nav='tab-right'], [data-nav='tab-left'])::view-transition-new(root) { animation: 340ms cubic-bezier(.3, .7, .2, 1) 30ms both vt-tab-in; }
-  :root[data-nav='tab-right'] { --tab-dir: 1; }
-  :root[data-nav='tab-left'] { --tab-dir: -1; }
+  ::view-transition-old(root) { animation: 120ms ease-out both vt-off; }
+  ::view-transition-new(root) { animation: 200ms ease-out both fade-in; }
   /* Header and dock stay perfectly still. */
   ::view-transition-group(site-header), ::view-transition-group(dock),
   ::view-transition-old(site-header), ::view-transition-new(site-header),
@@ -1730,39 +1615,21 @@ a.team-card-name:focus-visible { outline: none; }
      would otherwise show under the new one until the page transition ends. */
   ::view-transition-old(site-header), ::view-transition-old(dock) { display: none; }
 }
-/* A track outline travelling between a race card and its race page (see liftMap in app.js). */
-.trackmap-lifted .trk-line { animation: none !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
-::view-transition-group(track-map) { animation-duration: 520ms; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
-::view-transition-old(track-map), ::view-transition-new(track-map) { animation-duration: 260ms; }
-/* A driver's flag and name travelling between a list and the driver's page (see liftName in app.js). */
-::view-transition-group(driver-name), ::view-transition-group(driver-flag) { animation-duration: 460ms; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
-::view-transition-old(driver-name), ::view-transition-new(driver-name) { animation-duration: 220ms; height: 100%; width: auto; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
-@keyframes vt-out { to { opacity: 0; translate: -10px 0; } }
-@keyframes vt-in { from { opacity: 0; translate: 18px 0; } }
-@keyframes vt-out-back { to { opacity: 0; translate: 10px 0; } }
-@keyframes vt-in-back { from { opacity: 0; translate: -18px 0; } }
-@keyframes vt-tab-out { to { opacity: 0; translate: calc(var(--tab-dir, 1) * -24px) 0; } }
-@keyframes vt-tab-in { from { opacity: 0; translate: calc(var(--tab-dir, 1) * 32px) 0; } }
+@keyframes vt-off { to { opacity: 0; } }
 .dock { view-transition-name: dock; }
 .site-header { view-transition-name: site-header; }
 
 /* ---------- Movement (motion.js) ---------- */
-/* Hero on desktop: the track changes to the season's next one; its name below links to the race. */
 .hero-track .trackmap { height: min(300px, 45vh); }
-.hero-cap { margin: 0.9rem 0 0; text-align: center; min-height: 1.5rem; }
-.hero-cap a { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.2rem 1rem; text-decoration: none; color: var(--text); font-size: 0.95rem; }
-.hero-cap a > span { display: inline-flex; align-items: center; gap: 0.45rem; }
-.hero-cap .hero-cap-track { gap: 0.6rem; font: italic 800 1.7rem/1.2 var(--font-display); text-transform: uppercase; }
-@media (hover: hover) { .hero-cap a:hover { color: var(--gold-hi); } }
 
-/* Strip with the latest race's result, running slowly to the left. */
-.ticker { display: flex; align-items: stretch; margin-top: 0.75rem; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+/* Strip with the result of the round picked above, running slowly to the left. */
+.ticker { display: flex; align-items: stretch; width: 100vw; min-height: 42px; margin-inline: calc(50% - 50vw); padding-inline-start: calc(max(var(--gutter), (100vw - var(--maxw)) / 2 + var(--gutter)) - 0.9rem); overflow: hidden; border-block: 1px solid var(--line); }
 .tick-label {
-  flex: none; display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.9rem; text-decoration: none; color: var(--gold);
-  background: var(--surface-2); border-right: 1px solid var(--line); font: italic 700 0.95rem var(--font-display); text-transform: uppercase; white-space: nowrap;
+  flex: none; display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.9rem; text-decoration: none; color: var(--text);
+  border-right: 1px solid var(--line); font: italic 700 0.95rem var(--font-display); text-transform: uppercase; white-space: nowrap;
 }
 @media (hover: hover) { .tick-label:hover { color: var(--gold-hi); } }
 .tick-view { flex: 1; min-width: 0; overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 1.25rem calc(100% - 1.25rem), transparent); }
@@ -1815,26 +1682,6 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 @keyframes star-on { from { opacity: 0.15; scale: 0.5; } 60% { filter: drop-shadow(0 0 8px var(--gold)); } }
 .hof-stars i { display: inline-block; font-style: normal; }
 
-/* Milestones: a line through the dots that draws itself card by card. */
-@media (min-width: 600px) { .milestones { overflow-x: clip; } } /* phones: the row scrolls sideways instead */
-.milestones > li::after {
-  content: ''; position: absolute; z-index: 1; top: -1px; left: calc(-0.375rem - 1px); right: calc(-0.375rem - 1px); height: 2px; transform-origin: left; pointer-events: none;
-  background: rgb(242 193 78 / 0.55);
-}
-:is(.team-page, .driver-page.has-team) .milestones > li::after { background: color-mix(in srgb, var(--team) 70%, transparent); }
-.milestones > li:first-child::after { left: 50%; }
-.milestones > li:last-child::after { right: 50%; }
-.milestones > li:only-child::after { content: none; }
-.milestones li::before { z-index: 2; }
-@media (prefers-reduced-motion: no-preference) {
-  .milestones > .wait-view::after { transform: scaleX(0); }
-  .milestones > .wait-view::before { scale: 0; }
-  .milestones > .in-view::after { animation: ms-line 0.3s linear calc(var(--i) * 0.16s) backwards; }
-  .milestones > .in-view::before { animation: ms-dot 0.35s cubic-bezier(.3, 1.6, .5, 1) calc(var(--i) * 0.16s + 0.12s) backwards; }
-}
-@keyframes ms-line { from { transform: scaleX(0); } }
-@keyframes ms-dot { from { scale: 0; } }
-
 /* Driver page: each season's bar in the colour of that season's team. */
 .chart-teams .bar { background: color-mix(in oklab, var(--team) 78%, var(--surface)); }
 .chart-teams .bar-peak { background: linear-gradient(to top, var(--team), color-mix(in oklab, var(--team) 65%, #fff)); box-shadow: 0 0 16px color-mix(in srgb, var(--team) 35%, transparent); }
@@ -1846,10 +1693,12 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 
 /* Race page: from the grid to the flag. */
 .grid-flow {
-  --row: 2rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; padding: 0.75rem 1rem;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  --row: 2rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
 }
-.gf-head { grid-column: 1 / -1; display: flex; justify-content: space-between; margin: 0 0 0.35rem; color: var(--muted); font: 600 0.78rem var(--font-display); letter-spacing: 0.09em; text-transform: uppercase; }
+.gf-head { display: contents; color: var(--muted); font: 600 0.78rem var(--font-display); letter-spacing: 0.09em; text-transform: uppercase; }
+/* Each word sits centred over its column of positions, as wide as the numbers below (.gf-side b). */
+.gf-head span { grid-column: 1; justify-self: end; display: flex; justify-content: center; width: 1.5rem; margin-bottom: 0.35rem; white-space: nowrap; }
+.gf-head span + span { grid-column: 3; justify-self: start; width: 2.2rem; }
 .gf-side { list-style: none; margin: 0; padding: 0; }
 .gf-side li { height: var(--row); display: flex; align-items: center; }
 .gf-side button { all: unset; box-sizing: border-box; height: 100%; cursor: pointer; border-radius: var(--radius-sm); -webkit-tap-highlight-color: transparent; }
@@ -1867,8 +1716,7 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .grid-flow.picked :is(.gf-start li, .gf-side button).on { opacity: 1; }
 .grid-flow.picked .gf-lines path.on { opacity: 1; stroke-width: 4; }
 .grid-flow .on b { color: var(--gold); }
-.gf-hint { margin: 0.6rem 0 0; text-align: center; }
-@media (width < 600px) { .grid-flow { padding-inline: 0.75rem; } .gf-start .gf-who { display: none; } .gf-who { font-size: 0.88rem; } }
+@media (width < 600px) { .gf-start .gf-who { display: none; } .gf-start b, .gf-head span:first-child { width: 2.1rem; } .gf-who { font-size: 0.88rem; } }
 @media (prefers-reduced-motion: no-preference) {
   .grid-flow.wait-view path { stroke-dasharray: 1; stroke-dashoffset: 1; }
   .grid-flow.in-view path { animation: gf-draw 0.9s cubic-bezier(.6, .1, .2, 1) calc(var(--i) * 70ms) backwards; }
@@ -1881,19 +1729,6 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
   :is(.track-card, .team-card, .race-card-click, .race-nav a):active { scale: 0.975; transition-duration: 0.08s; }
   :is(.track-card, .team-card, .race-card-click):has(:is(.who, .team) a:active, a.team:active) { scale: none; }
 }
-
-/* A profile's name in the top bar once its heading has scrolled away (initHeadName in motion.js). */
-.head-name { display: none; align-items: center; gap: 0.5rem; min-width: 0; font: italic 800 1.1rem var(--font-display); text-transform: uppercase; }
-.head-name > span:last-child { overflow: hidden; text-overflow: ellipsis; padding-right: 0.1em; }
-.head-name .tlogo { width: 1.5rem; height: 1.5rem; flex: none; }
-.has-name .head-name { display: flex; }
-.has-name .site-logo { min-width: 0; }
-.site-header.has-name .site-name { display: none; }
-@media (width < 760px) { .has-name .site-logo img:not(.tlogo) { display: none; } .has-name .site-logo { max-width: calc(100vw - 15.5rem); } }
-@media (prefers-reduced-motion: no-preference) {
-  .has-name .head-name { animation: head-name 0.28s cubic-bezier(.22, 1, .36, 1); }
-}
-@keyframes head-name { from { opacity: 0; translate: 0 8px; } }
 
 @media (forced-colors: active) {
   .pos, .tag, .m, .bar, .btn { forced-color-adjust: none; border: 1px solid CanvasText; }
@@ -1937,22 +1772,20 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 
 /* ---------- Quick search dialog ---------- */
 .search-dialog {
-  width: min(560px, calc(100vw - 2rem)); max-height: min(70dvh, 560px); margin: 12dvh auto auto; padding: 0;
-  background: var(--surface); color: var(--text); border: 1px solid var(--line-2); border-radius: var(--radius);
-  box-shadow: 0 30px 80px rgb(0 0 0 / 0.7); overflow: hidden;
+  width: min(560px, calc(100vw - 2rem)); max-height: min(70dvh, 560px); margin: 12dvh auto auto; padding: 0; color: var(--text); overflow: hidden;
 }
 .search-dialog[open] { display: flex; flex-direction: column; }
 .search-dialog::backdrop { background: rgb(0 0 0 / 0.6); backdrop-filter: blur(3px); }
-.search-box { display: flex; align-items: center; gap: 0.7rem; padding: 0.4rem 1rem; border-bottom: 1px solid var(--line); }
+.search-box { display: flex; align-items: center; gap: 0.7rem; border-bottom: 1px solid var(--line); }
 .search-box .ico { color: var(--muted); flex-shrink: 0; }
 .search-box input {
   flex: 1; min-width: 0; min-height: 48px; border: 0; outline: 0; background: transparent; color: var(--text);
   padding: 0; font: 500 1.1rem var(--font-body, inherit);
 }
 .search-box input:focus { box-shadow: none; } /* the window's own frame shows the focus */
-.search-dialog:focus-within { border-color: rgb(242 193 78 / 0.5); }
+
 .search-box input::-webkit-search-cancel-button { display: none; }
-.search-list { list-style: none; margin: 0; padding: 0.4rem; overflow-y: auto; }
+.search-list { list-style: none; margin: 0; overflow-y: auto; }
 .search-list:empty { display: none; }
 .search-recent { display: flex; align-items: center; justify-content: space-between; padding: 0.35rem 0.6rem 0 1.15rem; color: var(--muted); font: 600 0.72rem var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; }
 .search-recent[hidden] { display: none; }
@@ -1961,10 +1794,10 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .search-recent + .search-list { padding-top: 0; }
 .search-recent[hidden] + .search-list { padding-top: 0.4rem; }
 .search-list a {
-  display: flex; align-items: center; gap: 0.75rem; min-height: 44px; padding: 0 0.75rem; border-radius: var(--radius-sm);
+  display: flex; align-items: center; gap: 0.75rem; min-height: 44px; padding: 0 0.75rem;
   color: var(--text-2); text-decoration: none;
 }
-.search-list [aria-selected='true'] a { background: var(--gold-soft); color: var(--text); box-shadow: inset 3px 0 0 var(--gold); }
+.search-list [aria-selected='true'] a { color: var(--text); }
 .search-ico { display: inline-flex; width: 28px; justify-content: center; flex-shrink: 0; }
 .search-ico .flag { width: 1.4em; height: 1.05em; }
 .search-season { font: italic 800 0.85rem var(--font-display); color: var(--gold); }
@@ -1972,11 +1805,9 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .search-kind { color: var(--muted); font: 600 0.72rem var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; }
 .search-empty { padding: 1rem 0.75rem; color: var(--muted); }
 
-
 /* Home: random league fact */
 .fact {
-  position: relative; overflow: hidden; margin-block: 1.25rem 0; padding: 1rem 1.25rem; -webkit-tap-highlight-color: transparent;
-  background: linear-gradient(160deg, rgb(242 193 78 / 0.07), var(--surface) 55%); border: 1px solid rgb(242 193 78 / 0.3); border-radius: var(--radius);
+  position: relative; overflow: hidden; padding: 1rem 1.25rem; -webkit-tap-highlight-color: transparent;
 }
 .fact-body, .fact-probe > div { display: grid; justify-items: center; align-content: center; gap: 0.35rem; text-align: center; }
 .fact p { margin: 0; }
@@ -2013,47 +1844,28 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 }
 .stale-banner .btn { min-height: 36px; padding-block: 0.3rem; }
 
-/* Driver profile: career milestones as a timeline of small cards */
-.milestones {
-  list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
-}
-.milestones li {
-  position: relative; display: grid; align-content: center; justify-items: center; gap: 0.2rem; text-align: center;
-  padding: 1rem 0.75rem 0.8rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-}
-.milestones li::before {
-  content: ''; position: absolute; top: -5px; left: 50%; translate: -50% 0; width: 10px; height: 10px; border-radius: 50%;
-  background: var(--line-2); box-shadow: 0 0 0 3px var(--bg, #070708);
-}
-.milestones li.ms-gold { border-color: rgb(242 193 78 / 0.45); background: linear-gradient(160deg, rgb(242 193 78 / 0.08), var(--surface) 60%); }
-.milestones li.ms-gold::before { background: var(--gold); }
-:is(.team-page, .driver-page.has-team) .milestones li.ms-gold { border-color: color-mix(in srgb, var(--team) 60%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--team) 14%, transparent), var(--surface) 60%); }
-:is(.team-page, .driver-page.has-team) .milestones li.ms-gold::before { background: var(--team); }
-.milestones p { margin: 0; }
-.milestones li { min-width: 0; }
-.milestones .kicker { display: grid; justify-items: center; row-gap: 0.1rem; line-height: 1.35; } /* several at once: one per line */
-.milestones .who { justify-content: center; max-width: 100%; min-width: 0; font-weight: 600; text-decoration: none; color: var(--text); }
-.milestones .who span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Driver and team profile: career milestones as rows like the records on the statistics page, in two columns when there is room. */
+.milestones { display: grid; column-gap: clamp(1.5rem, 3vw, 2.5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.milestones .rec { border-top: 0; border-bottom: 1px solid var(--line); }
+.milestones .rec-label span { white-space: nowrap; }
+.milestones a.who { font-weight: 600; color: var(--text); text-decoration: none; }
+@media (hover: hover) { .milestones a.who:hover { color: var(--gold-hi); } }
 
-/* Phones: the driver/team stat boxes and the milestones each become one row that scrolls sideways.
+/* Phones: the driver/team stat boxes become one row that scrolls sideways.
    The row runs to the screen edges and the cards are sized so the next one always peeks in at the right. */
 @media (max-width: 599px) {
-  .tiles-rail, .milestones {
-    display: grid; grid-auto-flow: column; grid-template-columns: none;
+  .tiles-rail { grid-auto-flow: column; grid-template-columns: none;
     overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none;
     scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
     margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter);
   }
-  .tiles-rail::-webkit-scrollbar, .milestones::-webkit-scrollbar { display: none; }
-  .tiles-rail > *, .milestones > li { scroll-snap-align: start; }
+  .tiles-rail::-webkit-scrollbar { display: none; }
+  .tiles-rail > * { scroll-snap-align: start; }
   .tiles-rail { display: flex; padding-block: 1px; }
   /* Boxes keep one height (the tallest, with a name and count); shorter content sits in the middle, not at the top. */
   .tiles-rail > * { flex: 0 0 calc((100% - 1rem) / 2.4); display: grid; align-content: center; }
   /* A box with a driver name grows to fit the whole name. */
   .tiles-rail > :has(.who) { flex: 0 0 auto; min-width: calc((100% - 1rem) / 2.4); max-width: 80%; }
-  .milestones { display: flex; padding-block: 6px 1px; }
-  .milestones > li { flex: 0 0 calc((100% - 0.75rem) / 1.6); }
 }
 
 /* Search box above long tables */
@@ -2061,8 +1873,7 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .table-filter-field { position: relative; flex: 1 1 14rem; max-width: 22rem; display: flex; align-items: center; }
 .table-filter-field .ico { position: absolute; left: 0.85rem; color: var(--muted); pointer-events: none; }
 .table-filter input {
-  width: 100%; min-height: 44px; padding: 0 0.9rem 0 2.5rem;
-  background: var(--surface); color: var(--text); border: 1px solid var(--line-2); border-radius: 999px; font: inherit;
+  width: 100%; min-height: 44px; padding: 0 0.9rem 0 2.5rem; color: var(--text); font: inherit;
 }
 .table-filter input::placeholder { color: var(--muted); }
 .table-filter-count:empty { display: none; }
@@ -2078,8 +1889,7 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .table-filter.is-compact:not(.block-head > *) { width: fit-content; margin: 0; }
 .table-filter.is-compact:not(.block-head > *) .table-filter-count { order: 0; }
 .is-compact .table-filter-toggle {
-  display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; cursor: pointer;
-  background: var(--surface-2); color: var(--muted); border: 1px solid var(--line-2); border-radius: 999px;
+  display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; cursor: pointer; color: var(--muted);
 }
 @media (hover: hover) { .is-compact .table-filter-toggle:hover { border-color: var(--gold); color: var(--gold-hi); } }
 .is-compact .table-filter-toggle .ico { width: 18px; height: 18px; }
@@ -2104,10 +1914,7 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 
 /* Driver preview card on hover (mouse only) */
 .driver-preview {
-  position: fixed; left: 0; top: 0; z-index: 70; width: 290px; pointer-events: none; opacity: 0; visibility: hidden;
-  padding: 0.85rem 0.95rem; background: var(--surface); color: var(--text);
-  border: 1px solid var(--line-2); border-top: 3px solid var(--pv-accent, var(--gold)); border-radius: var(--radius);
-  box-shadow: 0 18px 50px rgb(0 0 0 / 0.65);
+  position: fixed; left: 0; top: 0; z-index: 70; width: 290px; pointer-events: none; opacity: 0; visibility: hidden; color: var(--text);
 }
 .driver-preview.on { opacity: 1; visibility: visible; }
 @media (prefers-reduced-motion: no-preference) { .driver-preview { transition: opacity 0.15s, visibility 0.15s; } }
@@ -2117,11 +1924,11 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .pv-head .flag { width: 2.1rem; height: 1.55rem; border-radius: 3px; }
 .pv-name { font: italic 800 1.35rem/1.05 var(--font-display); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pv-sub { color: var(--muted); font-size: 0.8rem; }
-.pv-goat { font: 700 0.72rem var(--font-display); letter-spacing: 0.08em; padding: 0.15rem 0.5rem; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-2); white-space: nowrap; }
-.pv-goat-top { border-color: rgb(242 193 78 / 0.5); color: var(--gold); background: var(--gold-soft); }
+.pv-goat { font: 700 0.72rem var(--font-display); letter-spacing: 0.08em; border-radius: 999px; color: var(--text-2); white-space: nowrap; }
+.pv-goat-top { border-color: rgb(242 193 78 / 0.5); color: var(--gold); }
 .pv-team { margin-top: 0.55rem !important; font-size: 0.9rem; }
 .pv-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.25rem; margin: 0.7rem 0 0; padding-top: 0.6rem; border-top: 1px solid var(--line); text-align: center; }
-.pv-stats dt { color: var(--muted); font: 600 0.6rem var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-stats dt { font: 600 0.6rem var(--font-display); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pv-stats dd { margin: 0; font: italic 700 1.05rem var(--font-display); }
 
 /* Driver and team pages: the all-time rank, large and faint, in the free room beside the name (teams: wide screens only). */
@@ -2134,12 +1941,11 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 }
 .team-head .goat-no { bottom: 2.6rem; } /* few chips here, so it can sit in the middle of the heading */
 
-/* Driver and team pages: the circuits, coloured by the best result there. */
-.tr-win { --c: var(--gold); } .tr-podium { --c: #a67c2b; } .tr-points { --c: #8f8a80; } .tr-none { --c: #4b4b55; }
+/* Driver and team pages: the circuits, most points first. */
+.tr-item { --c: var(--gold); }
 .track-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 0.5rem; }
 .tr-item {
-  display: grid; grid-template-rows: 3.4rem auto auto; justify-items: center; align-items: center; gap: 0.15rem; min-width: 0; padding: 0.7rem 0.3rem 0.5rem;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text-2); font: 600 0.8rem var(--font-body); cursor: pointer;
+  display: grid; grid-template-rows: 3.4rem auto auto; justify-items: center; align-items: center; gap: 0.15rem; min-width: 0; padding: 0.7rem 0.3rem 0.5rem; color: var(--text-2); font: 600 0.8rem var(--font-body); cursor: pointer;
 }
 .tr-item svg { width: 3.8rem; height: 3.4rem; overflow: visible; }
 .tr-item path { fill: none; stroke: var(--c); stroke-width: 2.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -2149,18 +1955,17 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .tr-item small { color: var(--muted); font: 600 0.75em var(--font-body); }
 .tr-item b { color: var(--text); font: italic 700 1.05rem/1 var(--font-display); }
 .tr-none b { color: var(--muted); }
-.tr-item[aria-expanded='true'] { border-color: var(--c); background: var(--surface-3); }
+.tr-item[aria-expanded='true'] { border-color: var(--c); }
 @media (hover: hover) { .tr-item:hover { background: var(--surface-3); color: var(--text); } }
 .tr-more {
   grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem 2rem; padding: 0.8rem 1rem;
-  background: var(--surface-2); border: 1px solid var(--line-2); border-radius: var(--radius);
 }
 .tr-more[hidden] { display: none; }
 .tr-more dl { display: flex; gap: 0 1.5rem; margin: 0; text-align: center; }
 .tr-more dt { color: var(--muted); font: 600 0.7rem var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
 .tr-more dd { margin: 0; font: italic 700 1.2rem/1.2 var(--font-display); }
 @media (width < 600px) {
-  /* One row that scrolls sideways to the screen edges, like the stat boxes and milestones. */
+  /* One row that scrolls sideways to the screen edges, like the stat boxes. */
   .track-results {
     display: flex; padding-block: 1px; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter);
     overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none;
@@ -2169,7 +1974,7 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
   .track-results::-webkit-scrollbar { display: none; }
   .track-results > .tr-item { flex: 0 0 calc((100% - 1rem) / 2.8); scroll-snap-align: start; }
   .track-results + .tr-more { margin-top: 0.5rem; }
-  .tr-item { grid-template-rows: 2.5rem auto auto; padding: 0.55rem 0.2rem 0.4rem; font-size: 0.75rem; border-radius: 10px; }
+  .tr-item { grid-template-rows: 2.5rem auto auto; padding: 0.55rem 0.2rem 0.4rem; font-size: 0.75rem; }
   .tr-item svg { width: 2.9rem; height: 2.5rem; }
   .tr-item path { stroke-width: 2px; }
   .tr-more { padding: 0.7rem 0.5rem; }
@@ -2188,7 +1993,7 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .skel-tabbar { width: min(560px, 100%); border-radius: var(--radius); }
 .skel-ticker { height: 42px; margin-top: 0.75rem; }
 .skel-cards { display: grid; gap: 0.75rem; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
-.skel-teams { gap: 0.9rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.skel-teams { gap: 0.5rem; }
 .skel-tracks { gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); }
 .skel-podium { display: grid; gap: 0.75rem; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; height: var(--h); }
 .skel-podium > * { height: 82%; }
@@ -2217,3 +2022,376 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
   .skel-trackhead > div { justify-items: center; width: 100%; }
   .skel-trackhead .skel-track { display: block; max-width: 260px; max-height: 190px; }
 }
+
+/* ---------- 3D circuits (stage.js, live.js) ---------- */
+/* The canvas lies behind the whole heading, wider than the heading itself, so its floor fades out before any edge.
+   The flat map keeps its place and size: the circuit is drawn over it. */
+.page-head { isolation: isolate; }
+.c3d { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: fade-in 0.8s both; }
+.page-head > .c3d { inset: -5.5rem calc(var(--gutter) * -1) 0; width: calc(100% + var(--gutter) * 2); height: calc(100% + 5.5rem); }
+.has-3d :is(.map3d, .track-hero) .trackmap { opacity: 0; }
+.hero-track { position: relative; max-width: 720px; }
+.map3d .trackmap { height: clamp(260px, 46svh, 430px); }
+.track-hero { position: relative; }
+
+/* Track page: the circuit takes half of the heading and its whole height. */
+@media (width >= 760px) { .track-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } }
+
+/* Race page: name, circuit, and the order on the road (live.js tower). */
+.tower { --rh: 27px; min-width: 0; overflow: hidden; }
+.tower ol { position: relative; list-style: none; margin: 0; padding: 0; height: calc(var(--n) * var(--rh)); overflow: hidden; }
+.tower li {
+  position: absolute; inset: 0 0 auto; height: var(--rh); display: grid; grid-template-columns: 1.9rem 33px minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding-right: 0.7rem;
+  translate: 0 calc(var(--at) * var(--rh)); transition: translate 0.55s cubic-bezier(.2, .8, .2, 1), opacity 0.4s; font-size: 0.95rem;
+}
+.tower li b { text-align: end; color: var(--muted); font: italic 700 1rem var(--font-display); }
+.tower .tlogo { width: 20px; height: 20px; }
+.tower .team { gap: 6px; } /* the slash in the team's colour, then the logo */
+.tower .who, .tower .who a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tower li small { color: var(--muted); font: 700 0.9rem var(--font-display); }
+.tower small.gain { color: var(--green); } .tower small.drop { color: #ff9a86; } .tower small.pts { color: var(--gold); font-size: 1rem; }
+.tower li.out { opacity: 0.45; }
+@media (hover: hover) { .tower li:hover { background: color-mix(in srgb, var(--team) 32%, transparent); } }
+@media (prefers-reduced-motion: no-preference) { .tower li.up { animation: tower-up 0.9s; } .tower li.down { animation: tower-down 0.9s; } }
+@keyframes tower-up { from { background: rgb(79 209 139 / 0.3); } }
+@keyframes tower-down { from { background: rgb(255 154 134 / 0.2); } }
+@media (width >= 760px) {
+  .race-head { grid-template: 'copy tower' auto 'map tower' minmax(260px, 1fr) / minmax(0, 1fr) 17rem; gap: 0.5rem 1.5rem; }
+  .race-head > div:first-child { grid-area: copy; }
+  .race-head .track-hero { grid-area: map; }
+  .race-head .tower { grid-area: tower; }
+}
+@media (width >= 1100px) {
+  .race-head { grid-template: 'copy map tower' auto / minmax(0, 1.15fr) minmax(0, 1.6fr) 18.5rem; }
+}
+@media (width < 760px) {
+  .tower { --rh: 32px; width: 100%; }
+  .tower ol { height: calc(5 * var(--rh)); } /* the first five; everyone is in the table below */
+}
+
+/* Home: the season's rounds along the bottom of the hero; a click puts that race on the circuit. */
+.hero-rail {
+  grid-column: 1 / -1; display: flex; min-width: 0; margin-inline: calc(var(--side) * -1); padding-inline: var(--side); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  border-top: 1px solid var(--line);
+}
+.hero-rail::-webkit-scrollbar { display: none; }
+.hero-rail button {
+  position: relative; flex: 1 0 10.5rem; display: flex; align-items: center; justify-content: center; gap: 0.8rem; min-height: 68px; padding: 0.6rem 0.9rem;
+  border: 0; background: none; color: var(--text-2); font: italic 700 1.1rem/1.15 var(--font-display); text-transform: uppercase; text-align: start; white-space: nowrap; cursor: pointer; transition: color 0.2s, background-color 0.2s;
+}
+.hero-rail button::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--gold-grad); scale: 0 1; transform-origin: 0 50%; transition: scale 0.4s cubic-bezier(.2, .8, .2, 1); }
+.hero-rail button[aria-pressed='true'] { color: var(--text); background: linear-gradient(rgb(242 193 78 / 0.16), transparent); }
+.hero-rail button[aria-pressed='true']::before { scale: 1; }
+.hero-rail button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: -4px; }
+@media (hover: hover) { .hero-rail button:hover { color: var(--gold-hi); } }
+.hero-rail .flag { width: 0.96em; height: 0.72em; margin-inline-end: 0.35em; vertical-align: -0.19em; } /* as tall as the capitals beside it */
+.hero-rail small { display: block; color: var(--muted); font: 600 0.75rem var(--font-display); letter-spacing: 0.08em; }
+.hero-rail .trackmap { flex: none; width: 48px; height: 38px; }
+.hero-rail .trk-glow, .hero-rail .trk-start { display: none; }
+.hero-rail .trk-line { stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
+.hero-rail button:not([aria-pressed='true']) .trk-line { stroke: var(--gold-lo); }
+@media (width < 760px) {
+  .map3d .trackmap { height: 180px; }
+  .hero-rail { justify-self: stretch; padding-inline: 0; }
+  .hero-rail button { flex-basis: 10.8rem; min-height: 60px; gap: 0.6rem; padding-inline: 0.7rem; font-size: 1rem; }
+  .hero-rail .trackmap { width: 38px; height: 32px; }
+}
+
+/* ---------- Sections glide in, cards tilt towards the mouse (live.js) ---------- */
+.rise { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active { scale: 0.97; }
+  @media (hover: hover) {
+    :is(.team-card, .track-card, .race-card-click) { transition: border-color 0.2s, scale 0.18s ease-out, transform 0.25s ease-out; }
+    :is(.team-card, .track-card, .race-card-click):hover { translate: none; transform: perspective(900px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)); }
+  }
+}
+
+/* ---------- Open layout: content lies straight on the black page ---------- */
+/* No boxes around content: thin lines separate rows, and a gold or team-coloured line marks what matters.
+   Only things you press or type in (buttons, tabs, search) and floating windows keep a frame. */
+main {
+  --surface: var(--bg); --surface-2: #17161b; --line: #3a3842; --line-2: #55525f;
+  --muted: #b3ada1; --text-2: #dcd7cc; /* small print is lighter than elsewhere: it has no box to stand on */
+}
+.tile, .mini, .rec-list, .board, .chart, .grid-flow, .podium li, .champ, .champ-banner > div, .goat-podium li, .legend, .hof-season, .hof-chips > li,
+.track-card, .team-card, .race-card, .tr-item, .tr-more, .table-wrap, .fact, .skel-card, .skel-tile {
+  background: none; border: 0 solid var(--line); border-radius: 0;
+}
+.table-wrap { background: var(--bg); }
+.mini, .rec-list, .board, .chart, .grid-flow { padding: 0; }
+
+/* What used to be a tile: a clear line on top (--edge), sides that grow fainter downwards (--foot) and some light (--glow). */
+.tile, .champ, .champ-banner > div, .goat-podium li, .legend, .hof-season, .race-card-click {
+  --edge: #7d7a87; --foot: color-mix(in srgb, var(--edge) 30%, transparent); --glow: rgb(255 255 255 / 0.1);
+  border-top: 2px solid var(--edge);
+  background:
+    linear-gradient(var(--edge), var(--foot)) 0 0 / 1px 100% no-repeat, linear-gradient(var(--edge), var(--foot)) 100% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--glow), transparent 85%);
+}
+.tile-accent, .champ, .champ-banner > div, .goat-podium .gp-1, .legend-1 { --edge: var(--gold); --glow: rgb(242 193 78 / 0.2); }
+
+/* Home: the league in numbers, under the circuit. */
+.counters { gap: 0; margin: 1.25rem auto 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.counters .tile { padding: 0.15rem 0.5rem; }
+
+.skel-hero-track { display: grid; justify-items: center; width: 100%; }
+.skel-hero-track .skel-counters { width: min(560px, 100%); margin-block: 0.9rem 0; }
+.skel-hero-track .skel-tile { height: 60px; }
+.counters .tile { border: 0 solid var(--line); background: none; }
+.fact { margin-block: 0; padding-block: clamp(1.25rem, 3vw, 2rem); background: radial-gradient(45% 100% at 50% 0, rgb(242 193 78 / 0.08), transparent); border-bottom-width: 1px; }
+
+/* Podiums and champions */
+.podium { gap: 0; }
+.podium li { padding-inline: 0.25rem; border-bottom-width: 1px; }
+.podium .podium-1 { background: linear-gradient(90deg, rgb(242 193 78 / 0.12), transparent 60%); border-color: var(--line); }
+:is(.goat-podium, .hof-legends) { column-gap: clamp(0.75rem, 2vw, 1.5rem); }
+:is(.champs, .champ-banner) { gap: clamp(1rem, 2vw, 1.5rem); }
+.legend-1::after { mask-image: linear-gradient(#000, transparent 80%); } /* the passing gleam fades with the light */
+.hof-wall { row-gap: 1.5rem; }
+.hof-chips { gap: 0.6rem 1.75rem; }
+.hof-chips > li { padding: 0.35rem 0; }
+.hof-teams > li { padding-inline-start: 0.7rem; border-inline-start: 3px solid var(--team); }
+
+/* Teams, circuits and races: the light comes on under the mouse. */
+:is(.track-grid, .team-grid, .race-grid) { gap: clamp(1.25rem, 3vw, 2rem) clamp(1rem, 2.5vw, 1.75rem); }
+
+.boards { gap: 1.75rem clamp(1rem, 3vw, 2.25rem); }
+
+.tr-item[aria-expanded='true'] { background: linear-gradient(transparent, var(--surface-3)); box-shadow: inset 0 -2px 0 var(--c); }
+.tr-more { border-block-width: 1px; }
+/* Previous and next race: buttons, so they are framed. */
+.track-page .ts-list .chip { background: none; }
+
+/* Tables and lists: every other row is a shade lighter, and the head stands on a gold line. */
+thead tr > :is(th, .stick, .c-pts:last-child) { background: var(--bg); border-bottom: 1px solid var(--line); }
+tbody :is(th, td) { border-top: 0; border-bottom: 1px solid var(--line); }
+
+.mini { border-top: 1px solid var(--line); }
+.mini li { border-radius: 0; padding: 0.5rem 0.75rem; }
+.mini li + li { border-top: 0; }
+.mini li { border-bottom: 1px solid var(--line); }
+.tower { border-radius: 0; }
+.head-pin-box { margin: 0; border-radius: 0; }
+.site-footer { background: var(--bg); }
+.skel-hero { min-height: calc(clamp(260px, 46svh, 430px) + 215px); padding-inline: 0; }
+
+@media (width >= 760px) and (width < 1100px) {
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .hero-cta { justify-content: center; }
+  .hero-cta .btn-social { gap: 0.35rem; padding-inline: 0.8rem; font-size: 0.9rem; }
+}
+@media (width < 760px) {
+  .skel-hero { min-height: 705px; }
+  .counters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (width < 600px) {
+  .hof-season { border-left: 3px solid var(--team); }
+  .hof-wall { row-gap: 1rem; }
+  .hof-chips { gap: 0.25rem 1.25rem; }
+  .hof-chips > li { padding: 0.5rem 0; border-bottom-width: 1px; }
+  .hof-chips.hof-teams > li { padding-inline-start: 0.6rem; }
+  .hof-legends { gap: 0.75rem; }
+  .tiles-compact .tile { border-radius: 0; }
+  .track-card { padding-inline: 0.75rem; }
+}
+@media (width >= 760px) {
+  .tile dt, thead th, .race-facts dt { font-size: 0.86rem; }
+  .team-card-stats dt { font-size: 0.8rem; }
+}
+
+/* ---------- One style: every page is built from the parts of the home page's first screen ---------- */
+main { position: relative; }
+/* The page shows through the tables; pinned columns are solid only where a table really scrolls sideways. */
+.table-wrap, thead tr > :is(th, .stick, .c-pts:last-child), tbody tr > :is(*, .stick, .c-pts:last-child) { background-color: transparent; }
+.scrolls-x tr:nth-child(n) > :is(.stick, .c-pts:last-child), .tall thead tr > :is(th, .stick, .c-pts:last-child) { background-color: var(--bg); }
+/* Rows like a race's podium: thin lines between them, gold light on whoever is first, slanted figures for the points. */
+.stick-2, td.c-pts:last-child, th.c-pts:last-child { box-shadow: none; }
+.scrolls-x .stick-2 { box-shadow: inset -1px 0 0 var(--line); } .scrolls-x .c-pts:last-child { box-shadow: inset 1px 0 0 var(--line); }
+:is(tbody tr, .mini li):has(> .c-pos :is(.pos-1, .goat), > .pos-1) { background: linear-gradient(90deg, rgb(242 193 78 / 0.12), transparent 60%); }
+.scrolls-x tbody tr:has(> .c-pos :is(.pos-1, .goat)) > .stick-1 { background-color: color-mix(in srgb, var(--gold) 12%, var(--bg)); }
+.scrolls-x tbody tr:has(> .c-pos :is(.pos-1, .goat)) > .stick-2 { background: linear-gradient(90deg, rgb(242 193 78 / 0.12), rgb(242 193 78 / 0.06)) var(--bg); }
+td.c-pts { font: italic 700 1.2rem var(--font-display); }
+@media (width >= 760px) { tbody th, tbody td { padding-block: 0.7rem; } }
+@media (hover: hover) { tbody tr:not([hidden]):nth-child(n):hover > :is(*, .stick, .c-pts:last-child) { background-color: #232733; } }
+
+/* Numbers: like the league's numbers under the logo, without boxes or lines. */
+.tiles { gap: 1.1rem 0; margin-block: 0.25rem 1.25rem; overflow: hidden; }
+.tiles .tile { border: 0; background: none; padding-block: 0.2rem; }
+
+/* What stands out: like the chosen round, a gold line on top and light fading downwards; the rest gets a plain thin line. */
+.champ, .champ-banner > div, .goat-podium li, .legend, .hof-season, .race-card-click {
+  --edge: var(--line); --glow: transparent;
+  border-top: 1px solid var(--edge); background: linear-gradient(var(--glow), transparent);
+}
+.champ, .champ-banner > div, .goat-podium .gp-1, .legend-1 { --edge: var(--gold); --glow: rgb(242 193 78 / 0.16); border-top-width: 3px; }
+.champ-banner-live > div { --edge: var(--gold-lo); --glow: rgb(242 193 78 / 0.1); }
+:is(.goat-podium .gp-2, .legend-2) { --edge: #aeb4bd; --glow: rgb(200 206 216 / 0.09); border-top-width: 3px; }
+:is(.goat-podium .gp-3, .legend-3) { --edge: #b46c3a; --glow: rgb(200 206 216 / 0.07); border-top-width: 3px; }
+.hof-season { --edge: var(--team); --glow: color-mix(in srgb, var(--team) 18%, transparent); border-top-width: 3px; }
+/* Teams: the same dark card as the preview on hover; the team's colour only edges the top. */
+.team-card, .track-card { border: 1px solid rgb(200 206 220 / 0.2); border-top: 3px solid var(--team, var(--gold)); border-radius: 12px; background: #08080a; } /* circuits: all in the gold of the open page's name in the menu */
+@media (hover: hover) { :is(.team-card, .track-card):hover { border-color: var(--team, var(--gold)) rgb(200 206 220 / 0.45) rgb(200 206 220 / 0.45); } }
+/* Races, like the rounds in the strip: the gold line runs in under the mouse. */
+.race-card-click { position: relative; }
+.race-card-click::before { content: ''; position: absolute; inset: -1px 0 auto; height: 3px; background: var(--gold-grad); scale: 0 1; transform-origin: 0 50%; transition: scale 0.4s cubic-bezier(.2, .8, .2, 1); }
+@media (hover: hover) {
+  .race-card-click:hover { --glow: rgb(242 193 78 / 0.13); --edge: var(--line); border-color: var(--line); }
+  .race-card-click:hover::before { scale: 1; }
+}
+
+/* Labels and season links: round and see-through, like the season picker. */
+.chip { padding: 0.25rem 0.85rem; border: 1px solid rgb(200 206 220 / 0.2); border-radius: 999px; background-color: rgb(200 206 220 / 0.03); }
+.ts-list .chip, .track-page .ts-list .chip { border-color: rgb(200 206 220 / 0.2); border-radius: 999px; background-color: rgb(200 206 220 / 0.03); }
+.chip-gold { border-color: rgb(242 193 78 / 0.3); background-color: rgb(242 193 78 / 0.12); }
+
+@media (hover: hover) { a.chip:hover { border-color: rgb(200 206 220 / 0.45); background-color: rgb(200 206 220 / 0.09); color: var(--gold-hi); } }
+.tower { border: 0; background: none; }
+
+@media (width < 760px) {
+  .tablist [role='tab'] { border: 1px solid rgb(200 206 220 / 0.2); border-radius: 999px; background: rgb(200 206 220 / 0.03); }
+  .tab-ink { border: 0; border-radius: 999px; background: rgb(242 193 78 / 0.16); }
+}
+@media (width < 600px) {
+  .tiles-rail { overflow-x: auto; }
+  .tiles-rail .tile:first-child::before { content: none; }
+  .hof-season { border-top: 0; background: linear-gradient(90deg, var(--glow), transparent 70%); }
+}
+.goat-podium .gp-1 { background: linear-gradient(var(--glow), transparent); box-shadow: none; }
+.head-pin-box { background: var(--bg); } /* the pinned head covers the rows that slide under it */
+@media (width >= 760px) { .season-sum { column-gap: clamp(1rem, 3vw, 2rem); } }
+
+/* A reserve driver has no team, so a grey slanted line stands where the logo would be (not where the name already has one). */
+.tlogo-empty { position: relative; }
+.tlogo-empty::before { content: ''; position: absolute; inset: 14% 0; width: 4px; margin-inline: auto; background: #8b8792; transform: skewX(-16deg); }
+.team .tlogo-empty { display: none; }
+
+/* ---------- Statistics ---------- */
+/* All-time leaders: a card per category */
+.spots { display: grid; gap: 0.75rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.spot {
+  position: relative; overflow: hidden; display: grid; gap: 0.2rem; align-content: start; justify-items: center; text-align: center; min-width: 0;
+  /* Like the season's leaders: a gold line on top and gold light fading into the black page. */
+  padding: 1rem 1.1rem 1.05rem; border-top: 3px solid var(--gold); background: linear-gradient(rgb(242 193 78 / 0.16), transparent);
+}
+.spot-label { margin: 0; font: 700 0.75rem var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.spot-value { margin: 0.1rem 0 0; padding-inline: 0.12em; /* room for the italic overhang, which the gold text fill would clip */ font: italic 800 3rem/0.95 var(--font-display); background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.spot-who { margin: 0.2rem 0 0; font: italic 700 1.2rem var(--font-display); min-width: 0; max-width: 100%; }
+.spot-who .who { justify-content: center; }
+.spot-who .who a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spot-next { margin: 0.45rem 0 0; padding-top: 0.5rem; border-top: 1px solid var(--line); display: grid; justify-items: center; justify-self: stretch; gap: 0.15rem; font-size: 0.85rem; color: var(--text-2); }
+.spot-next b { color: var(--muted); font-weight: 600; }
+.spot-next .flag { width: 1.15em; height: 0.85em; margin-inline: 0.1em 0.05em; }
+@media (width < 900px) { .spots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (width < 420px) { .spot { padding: calc(0.8rem - 1px) 0.8rem 0.85rem; } .spot-value { font-size: 2.4rem; } .spot-who { font-size: 1.05rem; } }
+
+/* Rankings */
+.boards { align-items: start; }
+.bar-board { gap: 0; }
+.bar-board li { height: 2.1rem; min-height: 0; margin-top: 0.25rem; }
+.bar-board li::before { transform: skewX(-12deg); transform-origin: 0 100%; border-radius: 0; }
+@media (width < 640px) { .bb-extra { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .board.wait-view li::before { width: 0; }
+  .board.in-view li::before { animation: bb-run 0.8s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 60ms) backwards; }
+  .st-records .wait-view > .rec { opacity: 0; }
+  .st-records .in-view > .rec { animation: rec-in 0.5s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .st-records .rec:nth-child(2) { animation-delay: 0.08s; } .st-records .rec:nth-child(3) { animation-delay: 0.16s; } .st-records .rec:nth-child(4) { animation-delay: 0.24s; }
+  .st-records .rec:nth-child(5) { animation-delay: 0.32s; } .st-records .rec:nth-child(6) { animation-delay: 0.4s; }
+}
+@keyframes bb-run { from { width: 0; } }
+@keyframes rec-in { from { opacity: 0; translate: -18px 0; } }
+
+/* ---------- Buttons: round and see-through, with a thin grey frame ---------- */
+.lang, .site-header :is(.search-button, .menu-button), .back-link {
+  background: rgb(200 206 220 / 0.03); border: 1px solid rgb(200 206 220 / 0.2); border-radius: 999px; box-shadow: none;
+}
+.site-header :is(.search-button, .menu-button), .back-link { color: var(--text); }
+.lang { gap: 0; padding: 0; } .lang button { min-width: 44px; min-height: 42px; }
+.lang::before { inset: 0 auto 0 0; width: 50%; border-radius: 999px; background: var(--gold-grad); } /* the gold of the line under the open page in the menu */
+.lang:has([data-lang='en'][aria-pressed='true'])::before, .lang[data-drag='en']::before { translate: 100% 0; } .lang[data-drag='pl']::before { translate: 0 0; }
+.lang button[aria-pressed='true'], .lang[data-drag='pl'] [data-lang='pl'], .lang[data-drag='en'] [data-lang='en'] { color: #141006; }
+.lang[data-drag] button:not([data-lang='pl']), .lang[data-drag='en'] [data-lang='pl'] { color: rgb(245 242 234 / 0.72); } .lang[data-drag='en'] [data-lang='en'] { color: #141006; }
+.btn-social, .table-filter input, .table-cols, .is-compact .table-filter-toggle {
+  clip-path: none; border: 1px solid rgb(200 206 220 / 0.2); border-radius: 999px; background: rgb(200 206 220 / 0.03);
+}
+.table-cols[aria-pressed='true'] { background: rgb(242 193 78 / 0.16); }
+.hero-cta { gap: 0.9rem; }
+@media (hover: hover) {
+  .site-header :is(.search-button, .menu-button):hover, .back-link:hover { border-color: rgb(200 206 220 / 0.45); color: var(--gold-hi); background-color: rgb(200 206 220 / 0.09); }
+  .table-filter-toggle:hover { border-color: rgb(200 206 220 / 0.45); background: rgb(200 206 220 / 0.09); }
+}
+@media (width < 1100px) { .hero-cta, .hero-cta:has(.btn-social:nth-child(3)) { gap: 0.7rem; } }
+@media (1100px <= width < 1260px) { .hero-cta { gap: 0.7rem; } .hero-cta .btn-social { padding-inline: 1.05rem; } } /* all three in one row */
+/* The season switch: the same round, see-through buttons as in the bar. */
+.season-step { gap: 0.6rem; }
+.ss-arrow, .ss-cur { border: 1px solid rgb(200 206 220 / 0.2); border-radius: 999px; background: rgb(200 206 220 / 0.03); }
+span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
+@media (hover: hover) { :is(a.ss-arrow, .ss-cur):hover { border-color: rgb(200 206 220 / 0.45); background: rgb(200 206 220 / 0.09); } }
+/* Open: the same gold light fading down as on the champions' panels, and the same as the chosen row in the list. */
+.season-pick.open .ss-cur { border-color: rgb(242 193 78 / 0.38); background: linear-gradient(rgb(242 193 78 / 0.18), rgb(242 193 78 / 0.04)); }
+
+/* Panels that open over the page: black, with the buttons' thin grey frame. */
+.season-nav, .site-header:not(.is-wide) .site-menu { border: 1px solid rgb(200 206 220 / 0.2); border-radius: 22px; background-color: #0a0a0c; box-shadow: 0 20px 50px rgb(0 0 0 / 0.75); }
+.site-header:not(.is-wide) .site-menu { padding: 0.5rem; }
+.site-header:not(.is-wide) .site-menu a { min-height: 46px; padding-inline: 1.1rem; border-radius: 999px; font: italic 700 1.15rem var(--font-display); color: var(--text); }
+.site-header:not(.is-wide) .site-menu a[aria-current='page'] { color: var(--gold-hi); background: rgb(242 193 78 / 0.16); }
+.site-menu a:active { background: rgb(200 206 220 / 0.09); }
+
+/* Quick search: the same panel; the chosen result in a soft gold pill, like the menu's current page. */
+.search-dialog, .search-dialog:focus-within { border: 1px solid rgb(200 206 220 / 0.2); border-radius: 22px; background: #0a0a0c; box-shadow: 0 20px 50px rgb(0 0 0 / 0.75); }
+.search-box { padding: 0.5rem 1.25rem; border-bottom-color: rgb(200 206 220 / 0.14); }
+.search-list { padding: 0.5rem; }
+.search-list a { border-radius: 999px; padding-inline: 1rem; }
+.search-list [aria-selected='true'] a { background: rgb(242 193 78 / 0.16); box-shadow: none; }
+.search-list [aria-selected='true'] .search-name { color: var(--gold-hi); }
+.search-recent { padding-inline: 1.5rem 0.9rem; }
+
+/* Driver and team preview: a plain dark card; the team's colour only edges the top. */
+.driver-preview {
+  --accent: var(--pv-accent, #8d8a97); /* grey for a driver without a team */
+  padding: 0.9rem 1.1rem 1rem; border: 1px solid rgb(200 206 220 / 0.2); border-top: 3px solid var(--accent); border-radius: 12px;
+  background: #08080a; box-shadow: 0 20px 50px rgb(0 0 0 / 0.75);
+}
+.pv-goat { padding: 0.2rem 0.7rem; border: 0; background: rgb(200 206 220 / 0.1); font-style: italic; }
+.pv-goat-top { background: rgb(242 193 78 / 0.16); }
+.pv-stats { border-top-color: #3a3842; }
+.pv-stats dt { color: #b3ada1; font-size: 0.68rem; letter-spacing: 0.03em; }
+.pv-stats dd { font-size: 1.15rem; }
+
+/* The league's numbers belong to the circuit above them: gold figures like its line, each with its name beside it. */
+.counters { width: 100%; }
+.counters .tile { display: flex; flex-direction: column-reverse; align-items: center; gap: 0.1rem; }
+.counters .tile :is(dt, dd) { margin: 0; }
+.counters .tile-value { display: block; padding-inline: 0.1em; font-size: clamp(2rem, 3vw, 2.5rem); line-height: 1; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (width >= 1100px) {
+  .counters { display: flex; justify-content: space-between; max-width: 570px; margin-top: 1.75rem; }
+  .counters .tile { flex-direction: row-reverse; align-items: baseline; gap: 0.35rem; padding-inline: 0; }
+}
+
+/* The league's social links stay in the background: no fill and quiet lettering; only the signs keep their colour. */
+.btn-social { min-height: 40px; border-color: rgb(200 206 220 / 0.1); background: none; color: var(--muted); font-size: 0.98rem; }
+.btn-social .ico-brand { width: 18px; height: 18px; }
+@media (hover: hover) {
+  .btn-social:hover { border-color: rgb(200 206 220 / 0.3); background: none; color: var(--text); }
+}
+/* Beside each other, the social links and the league's numbers stand on one line at the foot of the hero. */
+@media (width >= 760px) {
+  .hero { --foot: 60px; align-items: end; row-gap: 1.75rem; padding-top: 2.25rem; }
+  .hero .hero-cta, .hero .counters { min-height: var(--foot); align-items: center; align-content: center; }
+  .hero h1 + .hero-cta, .hero .counters { margin-top: 1.25rem; }
+  .hero .hero-cta { margin-bottom: 0; }
+}
+@media (width >= 1100px) { .hero { --foot: 44px; } }
+@media (width < 760px) { .btn-social { min-height: 44px; } } /* easy to hit with a finger */
+/* The lines around the choice of races and the strip of results only hint at the edge. */
+.hero-rail, .ticker, .tick-label { border-color: rgb(200 206 220 / 0.1); }
+/* The season the rounds belong to, at the head of their row. It shares one column with the circuit's name in the strip
+   below, as wide as the longest name, so both stay centred on each other whatever the round. */
+.rail-season, .tick-label { box-sizing: border-box; width: 8.5rem; justify-content: center; }
+.rail-season { flex: none; display: grid; align-content: center; justify-items: center; margin-inline-start: -0.9rem; color: var(--text); text-decoration: none; text-transform: uppercase; }
+.rail-season b { font: italic 800 1.75rem/1 var(--font-display); background: var(--gold-grad); background-clip: text; -webkit-background-clip: text; color: transparent; padding-inline: 0.1em; }
+.rail-season:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: -4px; }
+@media (hover: hover) { .rail-season small { transition: color 0.2s; } .rail-season:hover small { color: var(--gold-hi); } }
+@media (width < 760px) { .rail-season { margin-inline-start: calc(var(--gutter) - 0.9rem); } .rail-season b { font-size: 1.5rem; } }

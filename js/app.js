@@ -7,7 +7,8 @@ import * as V from './views.js';
 import { skeletonHtml } from './skeleton.js';
 import { initSearch, openSearch } from './search.js';
 import { initDriverPreview } from './preview.js';
-import { initReveals, initHeadName, onSwipe } from './motion.js';
+import { initReveals, onSwipe } from './motion.js';
+import { initLive } from './live.js';
 
 const DEFAULT_CFG = { sheetId: '1ZKXUxp4XcILifPl248RttwhjkGJ9x0QCeURABEcNGnI', refreshMinutes: 5, links: {} };
 
@@ -328,57 +329,6 @@ function logosReady() {
   return Promise.race([Promise.allSettled(late.map((img) => img.decode())), new Promise((r) => setTimeout(r, 300))]);
 }
 
-/* From a race card to its race page and back: the track outline itself moves and grows between the two (its own
-   view transition, "track-map" in style.css). Only when the outline is on screen on both sides. */
-let shownRace = null; // the race page on screen, if any
-const raceId = () => /^race\/(\d+)$/.exec(path())?.[1] ?? null;
-function mapOnScreen(sel) {
-  return [...main.querySelectorAll(sel)].find((el) => {
-    const r = el.getBoundingClientRect();
-    return r.width > 0 && r.bottom > header.offsetHeight && r.top < innerHeight;
-  });
-}
-const cardMap = (id) => mapOnScreen(`.race-card-map[href="#/race/${id}"] svg.trackmap`);
-const pageMap = () => mapOnScreen('.track-hero svg.trackmap');
-function liftMap(svg) {
-  // The outline's box is often wider or taller than the outline: trim it to the outline's own shape, so both ends
-  // of the move have the same proportions, without shifting anything around it.
-  const { width: bw, height: bh } = svg.viewBox.baseVal;
-  const r = svg.getBoundingClientRect();
-  const k = Math.min(r.width / bw, r.height / bh);
-  const mx = (r.width - bw * k) / 2, my = (r.height - bh * k) / 2;
-  Object.assign(svg.style, { width: `${bw * k}px`, height: `${bh * k}px`, margin: `${my}px ${mx}px`, viewTransitionName: 'track-map' });
-  svg.classList.add('trackmap-lifted'); // the whole line, not halfway through drawing itself
-}
-function dropMap(svg) {
-  svg?.classList.remove('trackmap-lifted');
-  for (const k of ['width', 'height', 'margin', 'viewTransitionName']) if (svg) svg.style[k] = '';
-}
-
-/* From a driver's name in a list to the driver's page and back: the flag and the name travel along (view transitions
-   "driver-name" and "driver-flag" in style.css). Only when both ends are on screen. */
-let shownDriver = null; // the driver page on screen, if any
-let lastName = null; // the driver link used last
-const driverId = (h = location.hash) => { const m = /^#\/driver\/(.+)$/.exec(h); try { return m && decodeURIComponent(m[1]); } catch { return null; } };
-document.addEventListener('click', (e) => { lastName = e.target.closest?.('a[href^="#/driver/"]') || null; }, true);
-function nameLink(id) {
-  const seen = (a) => { const r = a.getBoundingClientRect(); return r.width > 0 && r.top >= header.offsetHeight && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; };
-  const same = (a) => driverId(a.getAttribute('href')) === id && a.closest('.who') && seen(a);
-  if (lastName && main.contains(lastName) && same(lastName)) return lastName;
-  return [...main.querySelectorAll('.who > a[href^="#/driver/"]')].find(same) || null;
-}
-function liftName(name, pic) {
-  if (!name) return;
-  name.style.viewTransitionName = 'driver-name';
-  if (name.matches('h1')) name.style.justifySelf = 'start'; // as wide as the name, not the column
-  if (pic) pic.style.viewTransitionName = 'driver-flag';
-}
-function dropName(name, pic) {
-  for (const el of [name, pic]) if (el) { el.style.viewTransitionName = ''; el.style.justifySelf = ''; }
-}
-const linkEnds = (id) => { const a = nameLink(id); return a ? [a, a.closest('.who').querySelector('.flag')] : null; };
-const headEnds = () => { const h = main.querySelector('.driver-head h1'); return h && h.getBoundingClientRect().bottom > header.offsetHeight ? [h, main.querySelector('.driver-head .flag-xl .flag')] : null; };
-
 function render({ animate = false, soft = false, restore = null } = {}) {
   if (!model) return;
   warmImages(model);
@@ -395,7 +345,7 @@ function render({ animate = false, soft = false, restore = null } = {}) {
     initTableSort(main);
     initTableFilters(main);
     if (!soft) { initCharts(main); initReveals(main); } // a quiet data refresh does not play them again
-    initHeadName(main, header);
+    initLive(main, { soft });
     document.title = view.title ? `${view.title} · Pole Position Racing` : 'Pole Position Racing';
     markCurrent();
     if (soft) scrollTo(0, y);
@@ -406,26 +356,7 @@ function render({ animate = false, soft = false, restore = null } = {}) {
   const focus = () => { if (!soft) main.querySelector('h1')?.focus({ preventScroll: true }); };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (animate && !reduce && document.startViewTransition) {
-    const to = raceId(), from = shownRace;
-    const out = to ? cardMap(to) : from ? pageMap() : null;
-    let into = null;
-    const toD = driverId(), fromD = shownDriver;
-    const nameOut = toD && !fromD ? linkEnds(toD) : fromD && !toD ? headEnds() : null;
-    let nameIn = null;
-    if (nameOut) liftName(...nameOut);
-    if (out) liftMap(out);
-    const vt = document.startViewTransition(() => {
-      update();
-      into = out && (to ? pageMap() : cardMap(from));
-      if (into) {
-        if (to) into.classList.replace('trackmap-draw', 'trackmap-hover'); // it arrives drawn already
-        liftMap(into);
-      }
-      nameIn = nameOut && (toD ? headEnds() : linkEnds(fromD));
-      if (nameIn) liftName(...nameIn);
-      return logosReady();
-    });
-    vt.finished.finally(() => { dropMap(into); if (nameIn) dropName(...nameIn); });
+    const vt = document.startViewTransition(() => { update(); return logosReady(); });
     // A newer navigation skips the running transition; that is expected, not an error.
     vt.ready.catch(() => {});
     vt.finished.finally(focus);
@@ -433,8 +364,6 @@ function render({ animate = false, soft = false, restore = null } = {}) {
     update();
     if (animate) focus();
   }
-  shownRace = raceId();
-  shownDriver = driverId();
 }
 
 // The latest race's track, remembered from the previous visit so the loading screen can outline the same circuit.
@@ -681,8 +610,7 @@ async function boot() {
   // Phones: the logo in the middle of the top bar takes you to the top of the current page (home is in the dock).
   const logo = document.querySelector('.site-logo');
   logo.addEventListener('click', (e) => {
-    // On wider screens only the page's name beside the logo does that; the logo itself opens the home page.
-    if (!matchMedia('(width < 760px)').matches && !e.target.closest('.head-name')) return;
+    if (!matchMedia('(width < 760px)').matches) return; // on wider screens it opens the home page
     e.preventDefault();
     logo.classList.remove('hop');
     void logo.offsetWidth; // restart the little bounce on repeated taps

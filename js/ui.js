@@ -138,13 +138,6 @@ export function socialIcon(key) {
   return `<svg class="ico-brand" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${icon}</svg>`;
 }
 
-export function pageHead(title, lead = '', { kicker = '', aside = '' } = {}) {
-  return `<header class="page-head">
-    <div>${kicker ? `<p class="kicker">${kicker}</p>` : ''}<h1 tabindex="-1">${esc(title)}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</div>
-    ${aside}
-  </header>`;
-}
-
 /* ---------- Sortable, responsive tables ---------- */
 let tableSeq = 0;
 const sortable = new Map(); // table id → its columns and rows, until initTableSort() wires the table

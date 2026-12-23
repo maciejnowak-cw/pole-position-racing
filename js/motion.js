@@ -1,7 +1,5 @@
-// Movement on the pages: swipes, the rotating fact, the changing hero track, the name in the top bar and
+// Movement on the pages: swipes, the rotating fact, and
 // everything that plays once when it scrolls into view. All of it stays still with "reduce motion" on.
-import { TRACK_GEO } from './track-geo.js';
-
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** True when the finger is on something that scrolls sideways by itself (a wide table, a row of cards). */
@@ -40,7 +38,7 @@ export function initReveals(root) {
       io.unobserve(target);
     }
   }, { threshold: 0.3 });
-  for (const el of root.querySelectorAll('.podium, .grid-flow, .milestones > li, .hof-legends > li')) { el.classList.add('wait-view'); io.observe(el); }
+  for (const el of root.querySelectorAll('.podium, .grid-flow, .hof-legends > li, .board, .st-records .rec-list')) { el.classList.add('wait-view'); io.observe(el); }
 }
 
 /** Slides an element in from the side the page moved towards (dir 1: from the right). */
@@ -103,69 +101,6 @@ export function rotateFacts(box, cards, at, shown) {
   box.addEventListener('click', (e) => { if (!e.target.closest('a')) box.classList.toggle('paused'); });
 }
 
-/* ---------- Home: the hero track turns into the season's next track ---------- */
-const POINTS = 220;
-const shapes = new Map();
-/** The outline as evenly spaced points that begin at the start line, so any two tracks can blend into each other. */
-function shape(code) {
-  if (shapes.has(code)) return shapes.get(code);
-  const g = TRACK_GEO[code];
-  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  p.setAttribute('d', g.d);
-  const len = p.getTotalLength();
-  let pts = Array.from({ length: POINTS }, (_, i) => { const q = p.getPointAtLength((len * i) / POINTS); return [q.x, q.y]; });
-  const [sx, sy] = g.start;
-  let first = 0, best = Infinity;
-  pts.forEach(([x, y], i) => { const d = (x - sx) ** 2 + (y - sy) ** 2; if (d < best) { best = d; first = i; } });
-  pts = [...pts.slice(first), ...pts.slice(0, first)];
-  const s = { pts, vb: g.vb.split(' ').map(Number), start: g.start };
-  shapes.set(code, s);
-  return s;
-}
-const mix = (a, b, k) => a + (b - a) * k;
-function morph(svg, from, to, done) {
-  const a = shape(from), b = shape(to), g = TRACK_GEO[to];
-  const paths = svg.querySelectorAll('path'), mark = svg.querySelector('g');
-  const turn = ((b.start[2] - a.start[2] + 540) % 360) - 180; // the short way round
-  const t0 = performance.now(), dur = 1100;
-  const step = (now) => {
-    if (!svg.isConnected) return;
-    const x = Math.min(1, Math.max(0, (now - t0) / dur)), k = x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
-    const last = x === 1;
-    const d = last ? g.d : `M${a.pts.map(([px, py], i) => `${mix(px, b.pts[i][0], k).toFixed(1)} ${mix(py, b.pts[i][1], k).toFixed(1)}`).join('L')}Z`;
-    svg.setAttribute('viewBox', last ? g.vb : a.vb.map((v, i) => mix(v, b.vb[i], k).toFixed(1)).join(' '));
-    for (const p of paths) p.setAttribute('d', d);
-    mark.setAttribute('transform', `translate(${mix(a.start[0], b.start[0], k)} ${mix(a.start[1], b.start[1], k)}) rotate(${a.start[2] + turn * k + 90})`);
-    if (last) done(); else requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-/** stops: [{ code, caption }] in the order shown; the first is already on screen. */
-export function heroTour(box, stops) {
-  const svg = box?.querySelector('svg.trackmap'), cap = box?.querySelector('.hero-cap');
-  const list = stops.filter((s) => TRACK_GEO[s.code]);
-  if (!svg || !cap || list.length < 2 || calm()) return;
-  let i = 0, seen = true;
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(svg);
-  const next = () => {
-    if (!box.isConnected) return;
-    // Waits while the pointer is on it, the tab is hidden, the hero is off screen or hidden (phones).
-    if (document.hidden || !seen || !svg.getClientRects().length || box.matches(':hover, :focus-within')) { setTimeout(next, 1500); return; }
-    const from = list[i], to = list[i = (i + 1) % list.length];
-    svg.classList.remove('trackmap-hover', 'trackmap-draw');
-    cap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
-    morph(svg, from.code, to.code, () => {
-      svg.classList.add('trackmap-hover');
-      cap.innerHTML = to.caption;
-      if (to.label) svg.setAttribute('aria-label', to.label);
-      for (const a of cap.getAnimations()) a.cancel();
-      cap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350 });
-      setTimeout(next, 6500);
-    });
-  };
-  setTimeout(next, 8000); // the opening draw, then time to read the caption
-}
-
 /* ---------- Race page: from the grid to the flag ---------- */
 export function initGridFlow(root) {
   for (const box of root.querySelectorAll('.grid-flow')) {
@@ -197,22 +132,4 @@ export function initGridFlow(root) {
       show(kept);
     });
   }
-}
-
-/* ---------- The profile's name in the top bar once its heading has scrolled away ---------- */
-let headIO = null;
-export function initHeadName(main, header) {
-  const slot = header.querySelector('.head-name');
-  headIO?.disconnect();
-  header.classList.remove('has-name');
-  const h1 = main.querySelector(':is(.driver-head, .team-head) h1');
-  if (!h1) return;
-  const pic = main.querySelector('.driver-head .flag-xl .flag, .team-head .tlogo-xl')?.cloneNode(true);
-  if (pic) { pic.classList.remove('tlogo-xl'); pic.removeAttribute('title'); }
-  const name = document.createElement('span');
-  name.textContent = h1.textContent;
-  slot.replaceChildren(...(pic ? [pic] : []), name);
-  headIO = new IntersectionObserver(([e]) => header.classList.toggle('has-name', !e.isIntersecting && e.boundingClientRect.top < header.offsetHeight),
-    { rootMargin: `-${header.offsetHeight}px 0px 0px 0px` });
-  headIO.observe(h1);
 }

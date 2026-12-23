@@ -26,22 +26,18 @@ const podium = (gap) => `<div class="skel-podium" style="${size([244, 198], gap)
 const profileHead = (h, pic) => part('skel-profile', h, [12], `${bar(pic)}<div>${bar('skel-kicker')}${bar('skel-title')}${bar('skel-who')}<p>${bar('skel-chip').repeat(4)}</p></div>`);
 
 const PAGES = {
-  home: (_, last) => `<div class="skel-card skel-hero"><div class="skel-hero-copy">${bar('skel-logo')}${bar('skel-title')}<div class="skel-btns">${bar('skel-btn').repeat(3)}</div></div>${outline(last)}</div>
+  home: (_, last) => `<div class="skel-card skel-hero"><div class="skel-hero-copy">${bar('skel-logo')}<div class="skel-btns">${bar('skel-btn').repeat(3)}</div></div><div class="skel-hero-track">${outline(last)}<div class="skel-counters">${bar('skel-tile').repeat(4)}</div></div></div>
     <div class="skel-card skel-ticker"></div>
-    <div class="skel-counters">${bar('skel-tile').repeat(4)}</div>
     <div class="skel-card skel-fact">${bar('skel-kicker')}${bar('skel-line')}${bar('skel-who')}</div>
-    <div class="skel-home">
-      <div class="skel-main">${block('<div class="skel-card skel-race"></div>')}<div class="skel-pair">${block(table(10))}${block(table(10))}</div></div>
-      <div class="skel-side">${block(table(10))}</div>
-    </div>`,
+    <div class="skel-home">${block(table(10)).repeat(3)}</div>`,
   season: () => `${part('skel skel-pick', [48], [0])}${cards(2, [2, 1], [125, 114], [20])}${part('skel skel-tabbar', [44, 39], [25, 24])}${rows([19, 20], 12)}`,
   goat: () => `${podium([0])}${rows([28, 20], 12)}`,
   teams: () => cards(11, [3, 1], [295, 145], [0], { cls: 'skel-teams' }),
   tracks: () => cards(12, [3, 1], [474, 184], [0], { cls: 'skel-tracks' }),
-  driver: () => `${back()}${profileHead([180, 148], 'skel-flag')}${cards(8, [4, 2.4], [74, 57], [24], { rail: true, cls: 'skel-tiles' })}${title([44, 28])}${cards(6, [6, 2.4], [119, 125], [14], { rail: true })}${title([44, 28])}${cards(2, [2, 1], [333, 325], [14])}`,
-  team: () => `${back()}${profileHead([158, 123], 'skel-crest')}${cards(10, [5, 2.4], [87, 82], [24], { rail: true, cls: 'skel-tiles' })}${title([44, 28])}${cards(6, [6, 2.4], [119, 125], [14], { rail: true })}${title([44, 28])}${cards(1, [1, 1], [278, 248], [14])}`,
-  track: (code) => `${back()}${part('skel-trackhead', [256, 485], [12], `<div>${bar('skel-kicker')}${bar('skel-title')}${bar('skel-line')}</div>${outline(code)}`)}${cards(6, [3, 2.4], [103, 106], [24], { rail: true, cls: 'skel-tiles' })}${title([44, 28])}${rows([14])}`,
-  race: () => `${back()}${part('skel-trackhead', [251, 349], [12], `<div>${bar('skel-kicker')}${bar('skel-title')}${bar('skel-line')}</div>${outline()}`)}${cards(3, [1, 1], [50], [24], { cls: 'skel-tiles' })}${cards(4, [4, 2], [103, 84], [16], { cls: 'skel-tiles' })}${title([44, 28])}${rows([14], 12)}`,
+  driver: () => `${back()}${profileHead([180, 221], 'skel-flag')}${cards(8, [4, 2.4], [74, 57], [24], { rail: true, cls: 'skel-tiles' })}${title([44, 28])}${cards(6, [2, 1], [52, 52], [14])}${title([44, 28])}${cards(2, [2, 1], [333, 325], [14])}`,
+  team: () => `${back()}${profileHead([158, 196], 'skel-crest')}${cards(10, [5, 2.4], [87, 82], [24], { rail: true, cls: 'skel-tiles' })}${title([44, 28])}${cards(6, [2, 1], [52, 52], [14])}${title([44, 28])}${cards(1, [1, 1], [278, 248], [14])}`,
+  track: (code) => `${back()}${part('skel-trackhead', [320, 508], [12], `<div>${bar('skel-kicker')}${bar('skel-title')}${bar('skel-line')}</div>${outline(code)}`)}${cards(6, [3, 2.4], [103, 106], [24], { rail: true, cls: 'skel-tiles' })}${title([44, 28])}${rows([14])}`,
+  race: () => `${back()}${part('skel-trackhead', [404, 561], [12], `<div>${bar('skel-kicker')}${bar('skel-title')}${bar('skel-line')}</div>${outline()}`)}${cards(3, [1, 1], [50], [24], { cls: 'skel-tiles' })}${cards(4, [4, 2], [103, 84], [16], { cls: 'skel-tiles' })}${title([44, 28])}${rows([14], 12)}`,
   fame: () => `${title([0])}${cards(3, [3, 1], [240, 85], [14])}${title([100, 188])}${cards(3, [3, 1], [244, 94], [14])}${title([100, 128])}${cards(6, [3, 1], [180, 120], [14])}`,
   stats: () => `${title([0])}${cards(4, [4, 2], [192, 174], [14])}${title([76, 48])}${cards(2, [2, 1], [408], [14])}${title([44, 28])}${rows([14])}`,
 };

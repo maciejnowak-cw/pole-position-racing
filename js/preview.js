@@ -64,7 +64,7 @@ function show(link) {
   const item = kind === 'driver' ? model?.driverMap.get(key) : model?.teamMap.get(key);
   if (!item) return;
   card.innerHTML = kind === 'driver' ? driverContent(item, model) : teamContent(item);
-  // The team colour on the top edge (a driver's current team; gold for reserve drivers).
+  // The team colour on the top edge (a driver's current team; grey for those without a team, see .driver-preview).
   card.style.setProperty('--pv-accent', kind === 'team' ? item.info.color : driverColor(model, item));
   card.classList.add('on');
   place(link);

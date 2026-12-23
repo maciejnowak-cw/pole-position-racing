@@ -1,15 +1,16 @@
 // Page renderers. Each returns { title, html, init? }.
 import { t, fmt } from './i18n.js';
-import { TEAMS, teamInfo, colorFor, RESERVE } from './teams.js';
+import { teamInfo, colorFor, RESERVE } from './teams.js';
 import { TRACK_COUNTRY } from './countries.js';
 import { TRACK_GEO } from './track-geo.js';
 import { teammateBattles } from './data.js';
 import {
   esc, href, flag, driverColor, driverLink, teamBadge, teamLogo, trackLink, trackFlag, trackMap, posBadge, ordinalPos, seasonTag,
-  statTile, section, moreLink, pageHead, hiddenHead, backLink, SOCIAL, socialIcon, table, barChart, sprintBadge, sprintFlag, fold,
+  statTile, section, moreLink, hiddenHead, backLink, SOCIAL, socialIcon, table, barChart, sprintBadge, sprintFlag, fold,
   PHONE_TRACK_NAME,
 } from './ui.js';
-import { rotateFacts, heroTour, initGridFlow, onSwipe, slideIn } from './motion.js';
+import { rotateFacts, initGridFlow, onSwipe, slideIn, calm } from './motion.js';
+import { canvas3d, tower, initRace3d, initLap3d, placeOf } from './live.js';
 
 /* ---------- shared bits ---------- */
 const pts = (n) => `${fmt.int(n)}`;
@@ -64,11 +65,10 @@ function podium(model, race) {
     </li>`).join('')}</ol>`;
 }
 
-/** `drawMobile`: draw the track line in on phones, where the home hero hides its own animated track. */
-function raceCard(model, race, { big = false, drawMobile = false, clickable = false } = {}) {
+function raceCard(model, race, { clickable = false } = {}) {
   const name = model.trackName[race.track] || race.track;
-  return `<article class="race-card ${big ? 'race-card-big' : ''} ${clickable ? 'race-card-click' : ''}" ${clickable ? `data-card-href="${href.race(race.id)}"` : ''}>
-    <a class="race-card-map" href="${href.race(race.id)}" aria-label="${esc(`${name} — ${t('home.raceDetails')}`)}">${trackMap(race.track, { cls: drawMobile ? 'trackmap-draw-mobile' : '' })}</a>
+  return `<article class="race-card ${clickable ? 'race-card-click' : ''}" ${clickable ? `data-card-href="${href.race(race.id)}"` : ''}>
+    <a class="race-card-map" href="${href.race(race.id)}" aria-label="${esc(`${name} — ${t('home.raceDetails')}`)}">${trackMap(race.track)}</a>
     <div class="race-card-body">
       <p class="kicker">${t('common.season')} ${race.season} · ${t('common.round')} ${race.round}${sprintBadge(race)}</p>
       <h3><a href="${href.race(race.id)}">${trackFlag(race.track)}<span>${esc(name)}</span></a></h3>
@@ -106,7 +106,7 @@ function tabs(list, { selected = 0, base = '', home = list[0].slug } = {}) {
 // Rows that scroll sideways on phones get classes for the edges where more cards are hidden
 // (more-start / more-end), which the CSS turns into a fade and an arrow.
 function scrollHints(root) {
-  for (const row of root.querySelectorAll('[role=tablist], .tiles-rail, .milestones, .track-results, .page-head .badges')) {
+  for (const row of root.querySelectorAll('[role=tablist], .tiles-rail, .track-results, .page-head .badges')) {
     if (row.dataset.hints != null) continue;
     row.dataset.hints = '';
     const edges = () => {
@@ -125,6 +125,7 @@ function scrollHints(root) {
     box.dataset.hints = '';
     const edges = () => {
       box.classList.toggle('more-below', !!box.closest('.tall') && box.scrollTop < box.scrollHeight - box.clientHeight - 2);
+      box.classList.toggle('scrolls-x', box.scrollWidth > box.clientWidth + 2);
       box.classList.toggle('more-right', box.scrollLeft < box.scrollWidth - box.clientWidth - 2);
     };
     box.addEventListener('scroll', edges, { passive: true });
@@ -379,6 +380,7 @@ function factCard(f) {
 
 // Screen readers get the final number; the visible digits count up from 0 (see animateCounters).
 const count = (n) => `<span class="vh">${fmt.int(n)}</span><span class="count" data-count="${n}" aria-hidden="true">${fmt.int(n)}</span>`;
+/** Driver and team pages. */
 const profileInit = (root, { soft } = {}) => { // a quiet data refresh does not count again
   if (!soft) animateCounters(root);
   initTrackResults(root);
@@ -406,14 +408,6 @@ function animateCounters(root) {
   requestAnimationFrame(tick);
 }
 
-/* Once the opening draw of the hero track has finished, hovering the track re-draws it like the race cards do. */
-function heroTrackHover(root) {
-  const svg = root.querySelector('.hero-track .trackmap');
-  if (!svg) return;
-  const ready = () => svg.classList.replace('trackmap-draw', 'trackmap-hover');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return ready();
-  svg.querySelector('.trk-line')?.addEventListener('animationend', ready, { once: true });
-}
 
 /* League social media buttons in the home hero; links come from config.json ("social"), empty ones are hidden. */
 function socialLinks(cfg) {
@@ -421,21 +415,16 @@ function socialLinks(cfg) {
   return links.length ? `<p class="hero-cta">${links.join('')}</p>` : '';
 }
 
-/** Under the hero track: its name, linked to the race. */
-function heroCaption(model, r) {
-  return `<a href="${href.race(r.id)}"><span class="hero-cap-track">${trackFlag(r.track)}${esc(PHONE_TRACK_NAME[r.track] || model.trackName[r.track] || r.track)}</span></a>`;
-}
-
 /** TV-style strip with the latest race's result; the list is there twice so it can run round without a seam
     (the copy is for the mouse only: hidden from screen readers and the keyboard). */
-function ticker(model, race) {
+/** The strip with a race's result; on the home page it follows the round picked above it (tickerBody again). */
+function tickerBody(model, race) {
   const row = (copy) => `<ol class="tick-row" ${copy ? 'aria-hidden="true"' : ''}>${race.entries.map((e) => `<li class="tick-item ${!e.dnf && e.pos <= 3 ? `tick-${e.pos}` : ''}"><b>${e.dnf ? 'DNF' : e.pos}</b><span class="team" style="--team:${colorFor(e.teamKey, e.team)}">${teamLogo(e.teamKey, '', e.team)}</span>${copy ? driverLink(model, e.driver, { flagOn: false }).replace('<a ', '<a tabindex="-1" ') : driverLink(model, e.driver, { flagOn: false })}</li>`).join('')}</ol>`;
-  return `<section class="ticker" aria-label="${esc(t('home.ticker'))}">
-    <a class="tick-label" href="${href.race(race.id)}">${trackFlag(race.track)}<span>${esc(PHONE_TRACK_NAME[race.track] || model.trackName[race.track] || race.track)}</span></a>
-    <div class="tick-view"><div class="tick-run" style="--n:${race.entries.length}">${row(false)}${row(true)}</div></div>
-  </section>`;
+  return `<a class="tick-label" href="${href.race(race.id)}">${trackFlag(race.track)}<span>${esc(PHONE_TRACK_NAME[race.track] || model.trackName[race.track] || race.track)}</span></a>
+    <div class="tick-view"><div class="tick-run" style="--n:${race.entries.length}">${row(false)}${row(true)}</div></div>`;
 }
 
+let heroRace = null; // the round on the home page's circuit
 export function home(model, cfg) {
   const s = model.seasons.get(model.currentSeason);
   const last = model.raceList.at(-1);
@@ -452,40 +441,48 @@ export function home(model, cfg) {
   if (pick === lastFact && facts.length > 1 && factSeed !== lastSeed) pick = (pick + 1 + Math.floor(factSeed * 997) % (facts.length - 1)) % facts.length;
   lastFact = pick; lastSeed = factSeed;
   const fact = facts[pick];
-  // Hero (desktop): the latest race's track, then the season's other rounds one after another.
-  const li = s.races.indexOf(last);
-  const stops = (li < 0 ? [last] : [...s.races.slice(li), ...s.races.slice(0, li)]).map((r) => ({ code: r.track, label: t('common.mapAlt', { name: model.trackName[r.track] || r.track }), caption: heroCaption(model, r) }));
+  // Hero: the latest race on its circuit in 3D; the strip below it picks another round, and they follow one another by themselves.
+  const races = s.races.includes(last) ? s.races.filter((r) => TRACK_GEO[r.track]) : [last];
+  const heroAt = (id) => Math.max(0, races.findIndex((r) => r.id === id));
+  const rail = `<div class="hero-rail" role="group" aria-label="${esc(t('live.pickRace'))}"><a class="rail-season" href="#/season/${s.n}"><small>${t('common.season')}</small> <b>${s.n}</b></a>${races.map((r) => `<button type="button" aria-pressed="${r === last}">${trackMap(r.track)}<span><small>${t('common.round')} ${r.round}</small>${trackFlag(r.track)}${esc(PHONE_TRACK_NAME[r.track] || model.trackName[r.track] || r.track)}</span></button>`).join('')}</div>`;
   const html = `
   <section class="hero" aria-labelledby="hero-h">
     <div class="hero-copy">
-      <h1 id="hero-h" tabindex="-1"><img src="assets/logo.webp" alt="" class="hero-logo" width="680" height="340"><span>Pole Position Racing</span></h1>
+      <h1 id="hero-h" tabindex="-1"><img src="assets/logo-full.webp" alt="Pole Position Racing" class="hero-logo" width="1046" height="508"></h1>
       ${socialLinks(cfg)}
     </div>
-    <div class="hero-track">${trackMap(last.track, { draw: true, label: model.trackName[last.track] })}<p class="hero-cap">${stops[0].caption}</p></div>
+    <div class="hero-track"><div class="map3d">${trackMap(last.track, { draw: true, label: model.trackName[last.track] })}</div>${counters}</div>
+    ${rail}
+    ${canvas3d()}
   </section>
-  ${ticker(model, last)}
-  ${counters}
+  <section class="ticker" aria-label="${esc(t('home.ticker'))}">${tickerBody(model, last)}</section>
   ${fact ? `<aside class="fact" ><div class="fact-body">${factCard(fact)}</div><span class="fact-bar" aria-hidden="true"></span></aside>` : ''}
   <div class="grid-home">
-    <div class="home-main">
-      ${section(t('home.lastRace'), `${raceCard(model, last, { big: true, drawMobile: true })}${podium(model, last)}`, { id: 'h-last', action: moreLink(href.race(last.id), t('home.raceDetails')), cls: 'o-1' })}
-      <div class="home-pair">
-        ${section(t('home.driverStandings'), miniStandings(model, s.drivers), { id: 'h-drv', action: moreLink('#/standings', t('home.fullStandings')), cls: 'o-2' })}
-        ${section(t('home.constructorStandings'), miniStandings(model, s.constructors, { constructors: true }), { id: 'h-con', action: moreLink('#/standings', t('home.fullStandings')), cls: 'o-3' })}
-      </div>
-    </div>
-    <div class="home-side">
-      ${section(t('home.goatTop'), `<ol class="mini">${model.drivers.slice(0, 10).map((d) => `<li>${posBadge(d.goat)}<span class="mini-who">${driverLink(model, d.name)}</span><span class="mini-pts">${pts(d.points)}</span></li>`).join('')}</ol>`, { id: 'h-goat', action: moreLink('#/goat', t('home.fullRanking')), cls: 'o-4' })}
-      ${lastFinished ? section(t('home.lastChampions'), `<div class="champs">
-          <div class="champ"><p class="kicker">${t('common.champion')} · ${t('common.season')} ${lastFinished.n}</p><p class="champ-name">${driverLink(model, lastFinished.champion.name)}</p><p class="sub champ-meta">${teamBadge(lastFinished.champion.lastTeamKey, lastFinished.champion.lastTeam)}</p></div>
-          <div class="champ"><p class="kicker">${t('common.constructorChampion')}</p><p class="champ-name">${teamBadge(lastFinished.constructorChampion.key, lastFinished.constructorChampion.name)}</p>${lineup(model, lastFinished.constructorChampion)}</div>
-        </div>`, { id: 'h-champ', action: moreLink('#/hall-of-fame', t('nav.hof')), cls: 'o-5' }) : ''}
-    </div>
+    ${section(t('home.driverStandings'), miniStandings(model, s.drivers), { id: 'h-drv', action: moreLink('#/standings', t('home.fullStandings')) })}
+    ${section(t('home.constructorStandings'), miniStandings(model, s.constructors, { constructors: true }), { id: 'h-con', action: moreLink('#/standings', t('home.fullStandings')) })}
+    ${section(t('home.goatTop'), `<ol class="mini">${model.drivers.slice(0, 10).map((d) => `<li>${posBadge(d.goat)}<span class="mini-who">${driverLink(model, d.name)}</span><span class="mini-pts">${pts(d.points)}</span></li>`).join('')}</ol>`, { id: 'h-goat', action: moreLink('#/goat', t('home.fullRanking')) })}
+    ${lastFinished ? section(t('home.lastChampions'), `<div class="champs">
+        <div class="champ"><p class="kicker">${t('common.champion')} · ${t('common.season')} ${lastFinished.n}</p><p class="champ-name">${driverLink(model, lastFinished.champion.name)}</p><p class="sub champ-meta">${teamBadge(lastFinished.champion.lastTeamKey, lastFinished.champion.lastTeam)}</p></div>
+        <div class="champ"><p class="kicker">${t('common.constructorChampion')}</p><p class="champ-name">${teamBadge(lastFinished.constructorChampion.key, lastFinished.constructorChampion.name)}</p>${lineup(model, lastFinished.constructorChampion)}</div>
+      </div>`, { id: 'h-champ', action: moreLink('#/hall-of-fame', t('nav.hof')) }) : ''}
   </div>`;
-  return { title: '', html, init: (root) => {
-    animateCounters(root); heroTrackHover(root);
+  return { title: '', html, init: (root, { soft } = {}) => {
+    if (!soft) animateCounters(root);
     rotateFacts(root.querySelector('.fact'), facts.map(factCard), pick, (i) => { lastFact = i; });
-    heroTour(root.querySelector('.hero-track'), stops);
+    const hero = root.querySelector('.hero'), strip = hero.querySelector('.hero-rail'), tick = root.querySelector('.ticker');
+    const rounds = [...strip.querySelectorAll('button')];
+    let ticked = last;
+    const mark = (i) => {
+      heroRace = races[i].id;
+      if (ticked !== races[i]) { ticked = races[i]; tick.innerHTML = tickerBody(model, ticked); }
+      rounds.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+      const b = rounds[i];
+      strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: soft || calm() ? 'auto' : 'smooth' });
+    };
+    const at = heroAt(soft ? heroRace : last.id); // a quiet data refresh keeps the round someone picked
+    mark(at);
+    const show = initRace3d(hero, hero.querySelector('.map3d'), races, { at, hold: () => tick.matches(':hover, :focus-within'), onRace: mark });
+    strip.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show?.(rounds.indexOf(b)); });
   } };
 }
 
@@ -672,19 +669,19 @@ function leaderboard(model, title, rows, value, { fmtv = fmt.int, note = '', lim
   const share = (v) => (low ? best / v : v / best) || 0;
   return `<section class="board" aria-label="${esc(title)}">
     <h3>${esc(title)}${note ? ` <span class="sub">${esc(note)}</span>` : ''}</h3>
-    <ol class="bar-board">${list.map((d, i) => `<li class="${i === 0 ? 'is-top' : ''}" style="--w:${Math.max(4, Math.round(share(vals[i]) * 100))}%">
+    <ol class="bar-board">${list.map((d, i) => `<li class="${i === 0 ? 'is-top' : i > 4 ? 'bb-extra' : ''}" style="--i:${i};--w:${Math.max(4, Math.round(share(vals[i]) * 100))}%">
       <span class="bb-rank">${i + 1}</span><span class="bb-who">${driverLink(model, d.name)}</span><span class="bb-val">${fmtv(vals[i])}</span>
     </li>`).join('')}</ol>
   </section>`;
 }
 
-// Headline card: the all-time leader in one category, with the next two below.
+// All-time leaders: one card per category with the leader and the next two.
 function spotlight(model, label, rows, value) {
   const [a, b, c] = rows;
   if (!a) return '';
   return `<article class="spot">
     <p class="spot-label">${esc(label)}</p>
-    <p class="spot-value">${fmt.int(value(a))}</p>
+    <p class="spot-value">${count(value(a))}</p>
     <p class="spot-who">${driverLink(model, a.name)}</p>
     <p class="spot-next">${[b, c].filter(Boolean).map((x, i) => {
       const dx = model.driverMap.get(x.name);
@@ -700,16 +697,17 @@ export function stats(model) {
   const wins = by(model.drivers, (d) => d.wins), pods = by(model.drivers, (d) => d.podiums), poles = by(model.drivers, (d) => d.poles);
   const titles = by(model.drivers.filter((d) => d.titles.length), (d) => d.titles.length);
   const minNote = t('stats.minRaces', { n: min });
+  // Five places where six boards stand in two rows, ten where they stand in one: every tab is about as tall.
   // Full rows only: 6 boards as 2 × 3, 4 as one row of 4, 3 and 2 in a single row.
   const group = (...b) => `<div class="boards" style="--cols:${b.length % 3 === 0 ? 3 : Math.min(b.length, 4)}">${b.join('')}</div>`;
   const rankings = tabs([
     { label: t('stats.tabResults'), html: group(
-      leaderboard(model, t('common.wins'), wins, (d) => d.wins),
-      leaderboard(model, t('common.podiums'), pods, (d) => d.podiums),
-      leaderboard(model, t('common.poles'), poles, (d) => d.poles),
-      leaderboard(model, t('common.fl'), by(model.drivers, (d) => d.fl), (d) => d.fl),
-      leaderboard(model, t('common.titles'), titles, (d) => d.titles.length),
-      leaderboard(model, t('common.hatTricks'), by(model.drivers.filter((d) => d.hatTricks), (d) => d.hatTricks), (d) => d.hatTricks, { note: t('common.hatTrickHint') }),
+      leaderboard(model, t('common.wins'), wins, (d) => d.wins, { limit: 5 }),
+      leaderboard(model, t('common.podiums'), pods, (d) => d.podiums, { limit: 5 }),
+      leaderboard(model, t('common.poles'), poles, (d) => d.poles, { limit: 5 }),
+      leaderboard(model, t('common.fl'), by(model.drivers, (d) => d.fl), (d) => d.fl, { limit: 5 }),
+      leaderboard(model, t('common.titles'), titles, (d) => d.titles.length, { limit: 5 }),
+      leaderboard(model, t('common.hatTricks'), by(model.drivers.filter((d) => d.hatTricks), (d) => d.hatTricks), (d) => d.hatTricks, { limit: 5, note: t('common.hatTrickHint') }),
     ) },
     { label: t('stats.tabRates'), html: group(
       leaderboard(model, t('common.ppr'), by(qualified, (d) => d.ppr), (d) => d.ppr, { fmtv: (v) => fmt.dec(v), note: minNote }),
@@ -838,7 +836,7 @@ export function stats(model) {
     ],
   }) },
   ]), { id: 'st-hl' })}`;
-  return { title: t('stats.title'), html };
+  return { title: t('stats.title'), html, init: (root, { soft } = {}) => { if (!soft) animateCounters(root); } };
 }
 
 /**
@@ -930,7 +928,6 @@ export function driver(model, name) {
   const d = model.driverMap.get(name);
   if (!d) return notFound(t('driver.notFound'), model, name);
   const seasonsList = [...d.seasons.entries()];
-  const bestLabel = d.best ? `${ordinalPos(d.best)} <span class="sub">×${d.bestCount}</span>` : '—';
   // Achievements as chips in the header; only the core counting stats stay as tiles.
   const badges = [
     chip(`#${d.goat} GOAT`, { gold: d.goat <= 3, title: t('common.allTime'), link: '#/goat' }),
@@ -1033,10 +1030,10 @@ export function driver(model, name) {
       numCol(t('common.points'), (r) => r.pts, { cls: 'c-pts' }),
     ],
   });
-  // The heading's line and glow and the milestones take the colour of the driver's current team
+  // The heading's line and glow take the colour of the driver's current team
   // (gold for reserve drivers and those not in the current season).
   const teamNow = driverColor(model, d);
-  const html = `<div class="driver-page ${teamNow ? 'has-team' : ''}" ${teamNow ? `style="--team:${teamNow}"` : ''}>${backLink('#/goat')}<header class="page-head driver-head ${teamNow ? 'has-team' : ''}">
+  const html = `<div class="driver-page ${teamNow ? 'has-team' : ''}" ${teamNow ? `style="--team:${teamNow}"` : ''}>${backLink('#/goat')}<header class="page-head driver-head has-team" ${teamNow ? '' : 'style="--team:#8d8a97"'}>
     <div class="driver-id">
       <span class="flag-xl">${flag(d.flag, fmt.country(d.flag) || d.country)}</span>
       <div>
@@ -1100,7 +1097,6 @@ function chip(text, { gold = false, title = '', link = '' } = {}) {
  * items: [key, entry, who?] — key is an i18n key or [key, params]; who (team pages) names the driver under the track.
  * Milestones reached in the same race share one card (e.g. a debut win: debut, first points, podium, win).
  */
-const MS_GOLD = ['ms.firstWin', 'ms.firstTitle', 'ms.firstTeamTitle', 'ms.firstDriverTitle', 'ms.firstOneTwo'];
 function milestonesHtml(model, items) {
   const list = items.filter(([, e]) => e).map(([key, e, who], i) => ({ key, e, who, i })).sort((a, b) => a.e.race - b.e.race || a.i - b.i);
   const groups = [];
@@ -1108,14 +1104,14 @@ function milestonesHtml(model, items) {
     const last = groups.at(-1);
     if (last && last.e.race === m.e.race) { last.keys.push(m.key); if (!last.who) last.who = m.who; } else groups.push({ e: m.e, keys: [m.key], who: m.who });
   }
-  return `<ol class="milestones">${groups.map(({ keys, e, who }, gi) => {
-    const label = keys.map((key) => `<span>${esc(Array.isArray(key) ? t(key[0], key[1]) : t(key))}</span>`).join(' '); // one per line
+  return `<ol class="rec-list milestones">${groups.map(({ keys, e, who }) => {
+    const label = keys.map((key) => `<span>${esc(Array.isArray(key) ? t(key[0], key[1]) : t(key))}</span>`).join(' · ');
     const race = model.races.get(e.race);
     const tail = who === undefined ? (e.dnf ? 'DNF' : e.pos ? 'P' + e.pos : '—') : who;
-    return `<li class="${keys.some((k) => MS_GOLD.includes(k)) ? 'ms-gold' : ''}" style="--i:${gi}">
-      <p class="kicker">${label}</p>
-      <a class="who" href="${href.race(e.race)}">${trackFlag(e.track)}${trackNameSpans(model, e.track)}</a>
-      <p class="sub">S${e.season} · R${race.round}${tail ? ` · ${esc(tail)}` : ''}</p>
+    return `<li class="rec">
+      <span class="rec-label">${label}</span>
+      <span class="rec-who"><a class="who" href="${href.race(e.race)}">${trackFlag(e.track)}${trackNameSpans(model, e.track)}</a>${tail ? `<span class="rec-meta sub">${esc(tail)}</span>` : ''}</span>
+      <span class="rec-val">S${e.season}<small> R${race.round}</small></span>
     </li>`;
   }).join('')}</ol>`;
 }
@@ -1295,6 +1291,7 @@ export function track(model, code) {
       <div class="track-seasons"><span class="ts-label">${esc(t('common.seasons'))}</span><span class="ts-list">${seasonRaces.map((r) => chip(`S${r.season}`, { link: href.race(r.id), title: `${t('common.season')} ${r.season} · R${r.round}` })).join('')}</span></div>
     </div>
     <div class="track-hero">${trackMap(code, { draw: true, label: tr.name })}</div>
+    ${canvas3d()}
   </header>
   ${tiles}
   ${section(t('track.bySeason'), table({
@@ -1317,7 +1314,10 @@ export function track(model, code) {
       columns: [posCol((r) => tr.teamList.indexOf(r) + 1), { label: t('common.team'), rowHeader: true, value: (r) => teamInfo(r.key).name, html: (r) => teamBadge(r.key, teamInfo(r.key).name) }, numCol(t('common.wins'), (r) => r.wins, { keep: true }), numCol(t('common.podiums'), (r) => r.podiums), numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' })],
     }), { id: 'tr-teams', cls: 'tall' })}
   </div>`;
-  return { title: tr.name, html };
+  return { title: tr.name, html, init: (root) => {
+    const head = root.querySelector('.track-head');
+    initLap3d(head, code, head.querySelector('.track-hero'));
+  } };
 }
 
 /* ---------- Race ---------- */
@@ -1333,8 +1333,7 @@ function gridFlow(model, r) {
     <ol class="gf-side gf-start" aria-hidden="true">${start.map((e) => `<li data-i="${i(e)}"><b>${e.grid || '—'}</b><span class="gf-who">${pic(e)}<span>${esc(e.driver)}</span></span></li>`).join('')}</ol>
     <svg class="gf-lines" aria-hidden="true" focusable="false">${end.map((e, n) => `<path data-i="${n}" data-a="${start.indexOf(e)}" data-b="${n}" pathLength="1" class="${e.dnf ? 'gf-dnf' : ''}" style="--team:${colorFor(e.teamKey, e.team)};--i:${n}"/>`).join('')}</svg>
     <ol class="gf-side gf-end">${end.map((e, n) => `<li><button type="button" data-i="${n}" aria-pressed="false" aria-label="${esc(`${e.driver}: ${t('common.grid')} ${e.grid || '—'}, ${t('race.finish')} ${e.dnf ? 'DNF' : e.pos}`)}"><b>${e.dnf ? 'DNF' : e.pos}</b><span class="gf-who">${pic(e)}<span>${esc(e.driver)}</span></span></button></li>`).join('')}</ol>
-  </div>
-  <p class="sub gf-hint">${esc(t('race.flowHint'))}</p>`, { id: 'r-flow' });
+  </div>`, { id: 'r-flow' });
 }
 
 export function race(model, id) {
@@ -1351,13 +1350,15 @@ export function race(model, id) {
     ${prev ? `<a href="${href.race(prev.id)}" rel="prev" class="rn-prev"><span class="rn-arrow" aria-hidden="true">←</span> <span class="rn-track">${trackFlag(prev.track)} ${navName(prev.track)}</span> <span class="sub">S${prev.season} R${prev.round}</span></a>` : '<span></span>'}
     ${next ? `<a href="${href.race(next.id)}" rel="next" class="rn-next"><span class="rn-track">${trackFlag(next.track)} ${navName(next.track)}</span> <span class="sub">S${next.season} R${next.round}</span> <span class="rn-arrow" aria-hidden="true">→</span></a>` : '<span></span>'}
   </nav>`;
-  const html = `${backLink(r.season === model.currentSeason ? '#/standings' : href.season(r.season))}<header class="page-head track-head">
+  const html = `${backLink(r.season === model.currentSeason ? '#/standings' : href.season(r.season))}<header class="page-head track-head race-head">
     <div>
       <p class="kicker">${raceSummary(model, r)} <span class="sub">${t('common.raceNo', { n: r.id })}</span>${sprintBadge(r)}</p>
       <h1 tabindex="-1" class="track-title">${trackFlag(r.track)}<span>${esc(name)}</span></h1>
       <p class="lead"><a class="who" href="${href.track(r.track)}"><span>${esc(fmt.country(TRACK_COUNTRY[r.track]))}</span></a></p>
     </div>
     <div class="track-hero">${trackMap(r.track, { draw: true, label: name })}</div>
+    ${tower(model, r)}
+    ${canvas3d()}
   </header>
   ${r.sprint ? `<p class="note note-sprint">${t('race.sprintNote')}</p>` : ''}
   ${podium(model, r)}
@@ -1384,7 +1385,11 @@ export function race(model, id) {
   }), { id: 'r-class' })}
   ${gridFlow(model, r)}
   ${rnav}`;
-  return { title: `${name} — S${r.season} R${r.round}`, html, init: initGridFlow };
+  return { title: `${name} — S${r.season} R${r.round}`, html, init: (root) => {
+    initGridFlow(root);
+    const head = root.querySelector('.track-head');
+    initRace3d(head, head.querySelector('.track-hero'), [r], { area: placeOf(head.querySelector('.c3d'), head.querySelector('.track-hero'), { tall: 1100 }) });
+  } };
 }
 
 /* ---------- Hall of Fame ---------- */
