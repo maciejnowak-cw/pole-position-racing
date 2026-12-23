@@ -1062,11 +1062,11 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 @container (width < 480px) { .bar-x { font-size: 0.6rem; } .bars { gap: 2px; } }
 /* Bars grow one after another when the chart comes into view (initCharts in ui.js). */
 .chart .bars { contain: layout; } /* the growing bars leave the rest of the page alone */
-.chart-wait .bar { height: 0; min-height: 0; }
+.chart-wait .bar { clip-path: inset(100% -20px 0); }
 .chart-wait .bar-val { opacity: 0; }
 .chart-grow .bar { animation: bar-grow 0.7s cubic-bezier(.22, 1, .36, 1) calc(var(--i) * 25ms) backwards; }
 .chart-grow .bar-val { animation: bar-val-in 0.3s ease-out calc(var(--i) * 25ms + 0.25s) backwards; }
-@keyframes bar-grow { from { height: 0; min-height: 0; } }
+@keyframes bar-grow { from { clip-path: inset(100% -20px 0); } to { clip-path: inset(-32px -20px 0); } } /* uncovered from below, with room for the number and the glow */
 @keyframes bar-val-in { from { opacity: 0; } }
 /* Single-series bar chart with a labelled value axis. */
 .plot { position: relative; padding: 1.4rem 0 0; }

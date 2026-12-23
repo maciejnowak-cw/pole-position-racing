@@ -117,17 +117,18 @@ function tiltStep(now) {
 }
 
 // The entrance movement and a quick scroll get in each other's way (the page stutters and seems to jump), so scrolling
-// quickly ends all of it at once: everything is simply there, as it is after the last of it has played.
+// quickly ends it at once: everything is simply there, as it is after the last of it has played. The bars of the
+// rankings and charts still grow when they are reached: that changes nothing in the layout (see bb-run, bar-grow).
 let scrollAt = 0, scrollPos = 0;
 function settleOnScroll() {
   const now = performance.now(), gap = now - scrollAt, moved = Math.abs(scrollY - scrollPos);
   if (gap < 4) return;
   scrollAt = now; scrollPos = scrollY;
   if (gap > 150 || moved / gap < 1) return; // pixels per millisecond
-  for (const el of document.querySelectorAll('.rise, .chart-wait, :is(.board, .rec-list, .podium, .grid-flow).wait-view')) el.classList.remove('rise', 'chart-wait', 'wait-view');
+  for (const el of document.querySelectorAll('.rise, :is(.rec-list, .podium, .grid-flow).wait-view')) el.classList.remove('rise', 'wait-view');
   for (const a of document.getAnimations()) {
     const el = a.effect?.target;
-    if (a instanceof CSSTransition || !el?.closest?.('main') || el.closest('.fact, .hero')) continue;
+    if (a instanceof CSSTransition || !el?.closest?.('main') || el.closest('.fact, .hero, .board, .chart')) continue;
     if (Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish();
   }
   document.dispatchEvent(new Event('ppr-settle')); // the counting numbers, see animateCounters in views.js
