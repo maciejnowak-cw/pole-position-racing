@@ -86,6 +86,36 @@ export function initLap3d(box, code, map) {
   box.classList.add('has-3d');
 }
 
+/* The tilt eases towards the mouse frame by frame here, not with a CSS transition: Safari starts that one anew at every
+   move of the mouse, so the card never got going. */
+const tilted = new Map(); // card -> where it is (x, y) and where it is heading (tx, ty), in degrees
+let tiltAt = 0;
+function tiltTo(card, e) {
+  for (const [el, a] of tilted) if (el !== card) a.tx = a.ty = 0;
+  if (card) {
+    const r = card.getBoundingClientRect(); // its middle stays put however it is tilted; its size is taken untilted
+    const a = tilted.get(card) || { x: 0, y: 0 };
+    const part = (d, size) => Math.max(-0.5, Math.min(0.5, d / size));
+    a.tx = part(r.top + r.height / 2 - e.clientY, card.offsetHeight) * 7;
+    a.ty = part(e.clientX - r.left - r.width / 2, card.offsetWidth) * 9;
+    tilted.set(card, a);
+  }
+  if (tilted.size && !tiltAt) { tiltAt = performance.now(); requestAnimationFrame(tiltStep); }
+}
+function tiltStep(now) {
+  const k = 1 - Math.exp(-Math.max(0, now - tiltAt) / 70);
+  let moving = false;
+  for (const [el, a] of tilted) {
+    a.x += (a.tx - a.x) * k; a.y += (a.ty - a.y) * k;
+    const near = Math.abs(a.tx - a.x) + Math.abs(a.ty - a.y) < 0.02;
+    if (!el.isConnected || (near && !a.tx && !a.ty)) { el.style.transform = ''; tilted.delete(el); continue; }
+    el.style.transform = `perspective(900px) rotateX(${a.x.toFixed(3)}deg) rotateY(${a.y.toFixed(3)}deg)`;
+    moving ||= !near;
+  }
+  tiltAt = moving ? now : 0;
+  if (moving) requestAnimationFrame(tiltStep);
+}
+
 /** After every page: sections glide in as they come into view, cards tilt towards the mouse. */
 export function initLive(root, { soft } = {}) {
   if (!soft && !calm() && 'IntersectionObserver' in window) {
@@ -101,11 +131,6 @@ export function initLive(root, { soft } = {}) {
   }
   if (root.dataset.tilt) return;
   root.dataset.tilt = '1';
-  root.addEventListener('pointermove', (e) => {
-    const el = e.pointerType === 'mouse' && e.target.closest('.team-card, .track-card, .race-card-click');
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--rx', `${(0.5 - (e.clientY - r.top) / r.height) * 7}deg`);
-    el.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 9}deg`);
-  }, { passive: true });
+  root.addEventListener('pointermove', (e) => tiltTo(e.pointerType === 'mouse' && !calm() ? e.target.closest('.team-card, .track-card, .race-card-click') : null, e), { passive: true });
+  root.addEventListener('pointerleave', () => tiltTo(null));
 }

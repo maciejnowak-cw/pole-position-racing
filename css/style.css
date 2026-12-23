@@ -2100,8 +2100,8 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 @media (prefers-reduced-motion: no-preference) {
   .btn:active { scale: 0.97; }
   @media (hover: hover) {
-    :is(.team-card, .track-card, .race-card-click) { transition: border-color 0.2s, scale 0.18s ease-out, transform 0.25s ease-out; }
-    :is(.team-card, .track-card, .race-card-click):hover { translate: none; transform: perspective(900px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)); }
+    :is(.team-card, .track-card, .race-card-click) { transition: border-color 0.2s, scale 0.18s ease-out; }
+    :is(.team-card, .track-card, .race-card-click):hover { translate: none; } /* they tilt instead (tiltTo in live.js) */
   }
 }
 
