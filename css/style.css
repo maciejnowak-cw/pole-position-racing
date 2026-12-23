@@ -735,9 +735,10 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
 /* League social buttons: brand-coloured icon, brand-coloured background on hover. */
 .btn-social { gap: 0.55rem; }
 .ico-brand { width: 22px; height: 22px; fill: currentColor; flex-shrink: 0; }
-.btn-discord .ico-brand { color: #5865f2; }
-.btn-youtube .ico-brand { color: #ff3b3b; }
-.btn-twitch .ico-brand { color: #a970ff; }
+.btn-discord { --brand: #5865f2; }
+.btn-youtube { --brand: #ff3b3b; }
+.btn-twitch { --brand: #a970ff; }
+.btn-social .ico-brand { color: var(--brand); }
 @media (width < 760px) {
   .hero-cta:has(.btn-social:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; width: min(100%, 440px); }
   .hero-cta .btn-social { gap: 0.35rem; padding-inline: 0.45rem; font-size: 0.88rem; letter-spacing: 0.04em; }
@@ -2372,10 +2373,10 @@ span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
 }
 
 /* The league's social links stay in the background: no fill and quiet lettering; only the signs keep their colour. */
-.btn-social { min-height: 40px; border-color: rgb(200 206 220 / 0.1); background: none; color: var(--muted); font-size: 0.98rem; }
+.btn-social { transition: border-color 0.2s, color 0.2s; min-height: 40px; border-color: rgb(200 206 220 / 0.1); background: none; color: var(--muted); font-size: 0.98rem; }
 .btn-social .ico-brand { width: 18px; height: 18px; }
 @media (hover: hover) {
-  .btn-social:hover { border-color: rgb(200 206 220 / 0.3); background: none; color: var(--text); }
+  .btn-social:hover { border-color: var(--brand); background: none; color: var(--text); }
 }
 /* Beside each other, the social links and the league's numbers stand on one line at the foot of the hero. */
 @media (width >= 760px) {
