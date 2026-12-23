@@ -424,18 +424,6 @@ function tickerBody(model, race) {
     <div class="tick-view"><div class="tick-run" style="--n:${race.entries.length}">${row(false)}${row(true)}</div></div>`;
 }
 
-/** Phones: the small logo in the top bar appears once the big one has gone under that bar (.past-logo, style.css). */
-function watchLogo(big, soft) {
-  const page = document.documentElement;
-  if (!soft) page.classList.remove('past-logo');
-  const bar = document.querySelector('.site-header').offsetHeight;
-  const io = new IntersectionObserver(([e]) => {
-    if (!big.isConnected) io.disconnect(); // another page is open
-    else page.classList.toggle('past-logo', !e.isIntersecting);
-  }, { rootMargin: `-${bar}px 0px 0px` });
-  io.observe(big);
-}
-
 let heroRace = null; // the round on the home page's circuit
 export function home(model, cfg) {
   const s = model.seasons.get(model.currentSeason);
@@ -475,7 +463,6 @@ export function home(model, cfg) {
   </div>`;
   return { title: '', html, init: (root, { soft } = {}) => {
     if (!soft) animateCounters(root);
-    watchLogo(root.querySelector('.hero-logo'), soft);
     rotateFacts(root.querySelector('.fact'), facts.map(factCard), pick, (i) => { lastFact = i; });
     const hero = root.querySelector('.hero'), strip = hero.querySelector('.hero-rail'), tick = root.querySelector('.ticker');
     const rounds = [...strip.querySelectorAll('button')];

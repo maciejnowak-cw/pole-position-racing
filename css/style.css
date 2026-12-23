@@ -2423,9 +2423,4 @@ span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
   .grid-home .block-head { margin-bottom: 1rem; }
   .mini li { padding-block: 0.65rem; }
   .skel-hero { min-height: 780px; }
-  /* The big logo is right below the top bar here, so the bar shows its own only once that one has scrolled away
-     (.past-logo, see watchLogo in views.js). Its place stays, so the buttons don't move. */
-  .site-logo { transition: opacity 0.25s, translate 0.25s, visibility 0.25s; }
-  html:not(.past-logo) body:has(main .hero, main .skel-hero) .site-logo { visibility: hidden; opacity: 0; translate: 0 8px; }
-  @media (prefers-reduced-motion: reduce) { .site-logo { transition: none; } }
 }
