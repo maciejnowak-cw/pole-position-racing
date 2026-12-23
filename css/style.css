@@ -856,7 +856,7 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
 .track-card .trackmap { aspect-ratio: 4 / 3; padding: 0.75rem 1rem 1rem; }
 @media (hover: hover) { .track-card:hover .trk-line { stroke: var(--gold-hi); } }
 .track-card-name { display: flex; align-items: center; justify-content: center; text-align: center; gap: 0.5rem; font: italic 700 1.25rem / 1.15 var(--font-display); text-transform: uppercase; }
-.track-card { display: flex; flex-direction: column; }
+.track-card { position: relative; display: flex; flex-direction: column; }
 .track-card > .sub { text-align: center; }
 /* Facts at the bottom of a track card: same stat language as the team cards and tiles. */
 .track-card-facts {
@@ -873,11 +873,11 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
 .tc-fact dd { margin: 0; min-width: 0; }
 .tc-time { display: flex; align-items: center; gap: 0.5rem; font: italic 700 1.45rem / 1.1 var(--font-display); color: var(--text); }
 .tc-none { color: var(--line-2); }
-.tc-who { display: flex; align-items: center; gap: 0.6rem; min-width: 0; color: var(--text-2); font-size: 0.92rem; }
+.tc-who { display: flex; align-items: center; gap: 0.6rem; min-width: 0; color: var(--text); font-size: 0.92rem; }
 .tc-winner .tc-who { color: var(--text); font-weight: 600; font-size: 1rem; }
-.tc-who .who { min-width: 0; }
+.tc-who .who { min-width: 0; position: relative; z-index: 1; } /* above the card's stretched link */
+.tc-who .who a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; padding-block: 0.3rem; margin-block: -0.3rem; }
 .tc-fact .tag { flex-shrink: 0; min-width: 2.4rem; height: 1.3rem; font-size: 0.75rem; }
-.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 /* Phones: a compact track card – a small map beside the name, and the three facts side by side in one row below. */
 @media (width < 600px) {
   .track-grid { gap: 0.75rem; }
@@ -889,12 +889,13 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
   .track-card-name { grid-area: name; align-self: end; justify-content: start; text-align: start; font-size: 1.05rem; }
   .track-card > .sub { grid-area: sub; align-self: start; text-align: start; font-size: 0.8rem; }
   .track-card-facts { grid-area: facts; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0.7rem; padding-top: 0; }
-  .tc-fact, .tc-winner { grid-column: auto; padding: 0.6rem 0.35rem; gap: 0.2rem; }
+  .tc-fact, .tc-winner, .tc-fact:nth-child(n) { grid-column: auto; padding: 0.6rem 0.25rem; gap: 0.2rem; }
   .tc-fact:nth-child(n + 2) { border-inline-start: 1px solid var(--line); }
   .tc-fact dt { font-size: 0.56rem; letter-spacing: 0.06em; }
   .tc-time { font-size: 1.02rem; gap: 0.3rem; }
   .tc-who, .tc-winner .tc-who { gap: 0.35rem; font-size: 0.8rem; }
   .tc-winner .tc-who { flex-direction: column; gap: 0.25rem; }
+  .tc-who .who { gap: 0.3rem; }
   .tc-fact .tag { min-width: 1.9rem; height: 1.05rem; font-size: 0.62rem; }
   .tc-fact .tc-time .tag { display: none; } /* no room beside the time; the season shows on the track page */
 }
@@ -917,11 +918,11 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
 .tcl-label { color: var(--gold); font: 600 0.72rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; }
 .team-card-legend .who { font-weight: 600; position: relative; z-index: 1; } /* above the card's stretched link */
 .team-card-legend .who a { padding-block: 0.5rem; margin-block: -0.5rem; } /* easier to hit with a finger */
-/* The team name's link covers the whole card. */
-a.team-card-name { color: inherit; text-decoration: none; }
-a.team-card-name::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
-a.team-card-name:focus-visible { outline: none; }
-.team-card:has(> .team-card-name:focus-visible) { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+/* The link on the team's or track's name covers the whole card. */
+a:is(.team-card-name, .track-card-name), a:is(.team-card-name, .track-card-name):hover { color: inherit; text-decoration: none; }
+a:is(.team-card-name, .track-card-name)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
+:is(.team-card, .track-card):has(> :is(.team-card-name, .track-card-name):focus-visible) { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .team-card-legend .tcl-label { flex-basis: 100%; text-align: center; } /* on its own line above the driver, like the labels above the numbers */
 .team-card-legend .who { line-height: 1.2; }
 /* Phones: a compact, left-aligned card – logo, name and full name in one row with the ranking on the right,

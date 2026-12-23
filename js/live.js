@@ -116,6 +116,16 @@ function tiltStep(now) {
   if (moving) requestAnimationFrame(tiltStep);
 }
 
+// Scrolled fast, sections would glide in late and seem to jump: those up to a screen away are simply shown beforehand.
+let scrollAt = 0, scrollPos = 0;
+function showAhead() {
+  const now = performance.now(), gap = now - scrollAt, moved = Math.abs(scrollY - scrollPos);
+  if (gap < 4) return;
+  scrollAt = now; scrollPos = scrollY;
+  if (gap > 150 || moved / gap < 2) return; // pixels per millisecond
+  for (const el of document.querySelectorAll('.rise')) if (el.getBoundingClientRect().top < innerHeight * 2) el.classList.remove('rise');
+}
+
 /** After every page: sections glide in as they come into view, cards tilt towards the mouse. */
 export function initLive(root, { soft } = {}) {
   if (!soft && !calm() && 'IntersectionObserver' in window) {
@@ -123,6 +133,7 @@ export function initLive(root, { soft } = {}) {
       for (const { target, isIntersecting } of list) {
         if (!isIntersecting) continue;
         io.unobserve(target);
+        if (!target.classList.contains('rise')) continue; // already shown, see showAhead
         target.classList.remove('rise');
         target.animate([{ opacity: 0, translate: '0 26px' }, { opacity: 1, translate: '0 0' }], { duration: 650, easing: 'cubic-bezier(.2, .8, .2, 1)' });
       }
@@ -131,6 +142,7 @@ export function initLive(root, { soft } = {}) {
   }
   if (root.dataset.tilt) return;
   root.dataset.tilt = '1';
+  addEventListener('scroll', showAhead, { passive: true });
   root.addEventListener('pointermove', (e) => tiltTo(e.pointerType === 'mouse' && !calm() ? e.target.closest('.team-card, .track-card, .race-card-click') : null, e), { passive: true });
   root.addEventListener('pointerleave', () => tiltTo(null));
 }

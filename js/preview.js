@@ -43,8 +43,7 @@ function teamContent(tm) {
     </dl>`;
 }
 
-// Driver names inside a card that is itself a link carry data-preview-driver instead of their own link.
-const LINKS = 'a[href^="#/driver/"], a[href^="#/team/"], [data-preview-driver]';
+const LINKS = 'a[href^="#/driver/"], a[href^="#/team/"]';
 
 function place(link) {
   const r = link.getBoundingClientRect();
@@ -58,8 +57,7 @@ function place(link) {
 
 function show(link) {
   const model = getModel();
-  const named = link.dataset.previewDriver;
-  const [, kind, raw] = named ? [, 'driver', encodeURIComponent(named)] : link.getAttribute('href').match(/^#\/(driver|team)\/(.+)$/) || [];
+  const [, kind, raw] = link.getAttribute('href').match(/^#\/(driver|team)\/(.+)$/) || [];
   const key = raw && decodeURIComponent(raw);
   const item = kind === 'driver' ? model?.driverMap.get(key) : model?.teamMap.get(key);
   if (!item) return;

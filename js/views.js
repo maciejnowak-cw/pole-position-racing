@@ -1207,13 +1207,8 @@ export function team(model, key) {
 
 /* ---------- Tracks ---------- */
 export function tracks(model) {
-  // The whole card is one link, so drivers are shown as flag + name text (no nested links);
-  // data-preview-driver still gives them the hover card.
-  const who = (name) => {
-    if (!name) return '—';
-    const d = model.driverMap.get(name);
-    return `<span class="who" data-preview-driver="${esc(name)}">${flag(d?.flag, d ? fmt.country(d.flag) || d.country : '')}<span class="ellipsis">${esc(name)}</span></span>`;
-  };
+  // The track name's link covers the whole card (style.css); the drivers' own links lie above it.
+  const who = (name) => (model.driverMap.has(name) ? driverLink(model, name) : esc(name || '—'));
   const seasonChip = (n) => `<span class="tag"><span>S${n}</span></span>`;
   const record = (label, rec) => `<div class="tc-fact">
       <dt>${esc(label)}</dt>
@@ -1223,9 +1218,9 @@ export function tracks(model) {
     </div>`;
   // Short names on the cards ("Imola"), in A–Z order of those names.
   const shortName = (tr) => PHONE_TRACK_NAME[tr.code] || tr.name;
-  const cards = [...model.tracks].sort((a, b) => shortName(a).localeCompare(shortName(b))).map((tr) => `<a class="track-card" href="${href.track(tr.code)}">
+  const cards = [...model.tracks].sort((a, b) => shortName(a).localeCompare(shortName(b))).map((tr) => `<article class="track-card">
       ${trackMap(tr.code)}
-      <span class="track-card-name">${trackFlag(tr.code)}<span>${esc(shortName(tr))}</span></span>
+      <a class="track-card-name" href="${href.track(tr.code)}">${trackFlag(tr.code)}<span>${esc(shortName(tr))}</span></a>
       <span class="sub">${fmt.country(TRACK_COUNTRY[tr.code])} · ${t('common.racesCount', { n: tr.races.length })}</span>
       <dl class="track-card-facts">
         <div class="tc-fact tc-winner">
@@ -1235,7 +1230,7 @@ export function tracks(model) {
         ${record(t('common.lapRecord'), tr.record?.lap)}
         ${record(t('common.qualiRecordShort'), tr.record?.quali)}
       </dl>
-    </a>`).join('');
+    </article>`).join('');
   return { title: t('tracks.title'), html: `${hiddenHead(t('tracks.title'))}<div class="track-grid">${cards}</div>` };
 }
 
