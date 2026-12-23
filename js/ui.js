@@ -147,11 +147,12 @@ export function pageHead(title, lead = '', { kicker = '', aside = '' } = {}) {
 
 /* ---------- Sortable, responsive tables ---------- */
 let tableSeq = 0;
+const sortable = new Map(); // table id → its columns and rows, until initTableSort() wires the table
 
 /**
  * columns: { label, type: 'num'|'text', html(row,i), value(row,i), sort (default true), cls, rowHeader, sticky, desc (default dir) }
  */
-export function table({ caption, columns, rows, hideCaption = true, cls = '', empty = '', filter = false, compact = true, colsToggle = true }) {
+export function table({ caption, columns, rows, hideCaption = true, cls = '', empty = '', filter = false, compact = true, colsToggle = true, sorts = true }) {
   const id = `tbl-${++tableSeq}`;
   if (!rows.length) return `<p class="empty">${esc(empty || t('common.noResults'))}</p>`;
   // Phones show only the key columns (position, name, points and those marked `keep`); the rest ("c-opt")
@@ -159,11 +160,14 @@ export function table({ caption, columns, rows, hideCaption = true, cls = '', em
   const optional = (c) => compact && !(c.sticky || c.rowHeader || c.keep || /\bc-pts\b/.test(c.cls || ''));
   const hidden = columns.filter(optional).length;
   const cellCls = (c) => [c.cls, c.type === 'num' ? 'num' : '', c.sticky ? 'stick stick-' + c.sticky : '', optional(c) ? 'c-opt' : ''].filter(Boolean).join(' ');
-  const head = columns.map((c) => {
+  const canSort = (c) => sorts && rows.length > 2 && c.sort !== false && c.value;
+  if (columns.some(canSort)) sortable.set(id, { columns, rows });
+  const head = columns.map((c, i) => {
     // `headHtml` replaces the plain label in the column head (e.g. flag + track code).
     const inner = c.headHtml || esc(c.label);
     const label = c.abbr ? `<abbr title="${esc(c.abbr)}">${inner}</abbr>` : inner;
-    return `<th scope="col" class="${cellCls(c)}">${label}</th>`;
+    const cell = canSort(c) ? `<button type="button" class="th-sort" data-sort="${i}" title="${esc(t('table.sort', { col: c.abbr || c.label }))}">${label}</button>` : label;
+    return `<th scope="col" class="${cellCls(c)}">${cell}</th>`;
   }).join('');
   const body = rows.map((r, ri) => `<tr>${columns.map((c) => {
     const tag = c.rowHeader ? 'th scope="row"' : 'td';
@@ -192,6 +196,47 @@ export function table({ caption, columns, rows, hideCaption = true, cls = '', em
       <tbody>${body}</tbody>
     </table>
   </div>`;
+}
+
+/** Column heads sort their table; the rows glide to their new places. */
+export function initTableSort(root) {
+  const norm = (c, r) => {
+    const v = c.value(r);
+    if (v == null || v === '') return null;
+    return c.type === 'num' && !Number.isNaN(+v) ? +v : String(v);
+  };
+  for (const [id, { columns, rows }] of sortable) {
+    const tbl = root.querySelector(`#${id}`);
+    if (!tbl) continue;
+    const body = tbl.tBodies[0];
+    const items = [...body.rows].map((tr, i) => ({ tr, r: rows[i], i }));
+    let by = -1, dir = 1;
+    tbl.tHead.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-sort]');
+      if (!b) return;
+      const n = +b.dataset.sort, c = columns[n];
+      dir = n === by ? -dir : c.desc ? -1 : 1;
+      by = n;
+      const keyed = items.map((x) => ({ ...x, k: norm(c, x.r) }));
+      // Empty values always last; equal ones keep the table's own order.
+      keyed.sort((a, z) => (a.k === null) - (z.k === null)
+        || (a.k === null ? 0 : (typeof a.k === 'number' && typeof z.k === 'number' ? a.k - z.k : String(a.k).localeCompare(String(z.k), undefined, { numeric: true })) * dir)
+        || a.i - z.i);
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const before = still ? null : new Map(items.map(({ tr }) => [tr, tr.getBoundingClientRect().top]));
+      body.append(...keyed.map((x) => x.tr));
+      for (const th of tbl.tHead.rows[0].cells) th.removeAttribute('aria-sort');
+      b.closest('th').setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+      if (still) return;
+      for (const { tr } of items) {
+        const top = tr.getBoundingClientRect().top, was = before.get(tr);
+        if (top === was || (Math.min(top, was) > innerHeight) || Math.max(top, was) < 0) continue; // nothing to see
+        const dy = Math.max(-innerHeight, Math.min(innerHeight, was - top));
+        tr.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3, .7, .2, 1)' });
+      }
+    });
+  }
+  sortable.clear();
 }
 
 /** Wires the search boxes created by table({ filter: true }) inside `root`. */
@@ -232,6 +277,7 @@ export function initStickyHeads() {
     const fill = () => {
       const head = table.tHead.cloneNode(true);
       for (const x of head.querySelectorAll('[id]')) x.removeAttribute('id');
+      for (const x of head.querySelectorAll('button')) x.tabIndex = -1; // the real head serves the keyboard
       copy.replaceChildren(head);
     };
     const sync = () => {
@@ -240,10 +286,15 @@ export function initStickyHeads() {
       src.forEach((th, i) => { if (dst[i]) dst[i].style.width = `${th.getBoundingClientRect().width}px`; });
       box.scrollLeft = wrap.scrollLeft;
     };
+    // A click on the copy sorts through the real head.
+    copy.addEventListener('click', (e) => {
+      const n = e.target.closest('[data-sort]')?.dataset.sort;
+      if (n != null) table.tHead.querySelector(`[data-sort="${n}"]`)?.click();
+    });
     fill();
     new ResizeObserver(sync).observe(table);
     wrap.addEventListener('scroll', () => { box.scrollLeft = wrap.scrollLeft; }, { passive: true });
-    new MutationObserver(() => { fill(); sync(); }).observe(table.tHead, { subtree: true, childList: true, characterData: true });
+    new MutationObserver(() => { fill(); sync(); }).observe(table.tHead, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-sort'] });
     pins.add({ el, wrap, table });
   };
   const scan = () => {
@@ -334,11 +385,11 @@ export function barChart({ items, label, color = 'var(--series-a)', unit = '' })
   // Every bar shows its value on top (readable on phones, where there is no hover); the highest stands out in gold.
   const peak = Math.max(...items.map((i) => i.value)); // every bar at the top value is gold (a tie shows both)
   const grid = ticks.map((v) => `<span class="tick" style="--y:${(v / top) * 100}%"><span>${esc(fmt.int(v))}</span></span>`).join('');
-  return `<figure class="chart" role="group" aria-label="${esc(label)}">
+  return `<figure class="chart${items.some((i) => i.team) ? ' chart-teams' : ''}" role="group" aria-label="${esc(label)}">
     <div class="plot">
       <div class="bars" style="--n:${items.length}">
         <div class="ticks" aria-hidden="true">${grid}</div>
-        ${items.map((it, i) => `<div class="bar-slot" style="--i:${i}">
+        ${items.map((it, i) => `<div class="bar-slot" style="--i:${i}${it.team ? `;--team:${it.team}` : ''}">
           <div class="bar${it.value ? '' : ' bar-zero'}${it.value && it.value === peak ? ' bar-peak' : ''}" tabindex="0" style="--h:${(it.value / top) * 100}%;--c:${color}" data-tip="${esc(it.tip || `${it.label}: ${it.value}${unit}`)}" aria-label="${esc(it.tip || `${it.label}: ${it.value}${unit}`)}">
             ${it.value ? `<span class="bar-val" aria-hidden="true">${esc(fmt.int(it.value))}</span>` : ''}
           </div>

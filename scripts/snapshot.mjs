@@ -1,6 +1,6 @@
 // Saves a copy of the league's sheet next to the site (data/league.json), so a first visit can show the results
 // at once instead of waiting for Google. The page still reads the sheet itself and replaces the copy.
-// Run by .github/workflows/snapshot.yml every hour and by scripts/release.py on every publish.
+// Run by scripts/release.py on every publish.
 //
 //   node scripts/snapshot.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';

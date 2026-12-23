@@ -9,6 +9,7 @@ import {
   statTile, section, moreLink, pageHead, hiddenHead, backLink, SOCIAL, socialIcon, table, barChart, sprintBadge, sprintFlag, fold,
   PHONE_TRACK_NAME,
 } from './ui.js';
+import { rotateFacts, heroTour, initGridFlow, onSwipe, slideIn } from './motion.js';
 
 /* ---------- shared bits ---------- */
 const pts = (n) => `${fmt.int(n)}`;
@@ -98,14 +99,14 @@ let tabSeq = 0;
 function tabs(list, { selected = 0, base = '', home = list[0].slug } = {}) {
   const id = `tabs-${++tabSeq}`;
   return `<div class="tabs" data-tabs ${base ? `data-base="${base}" data-default="${home}"` : ''}>
-    <div class="tablist" role="tablist">${list.map((x, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === selected}" tabindex="${i === selected ? 0 : -1}" ${x.slug ? `data-slug="${x.slug}"` : ''}>${esc(x.label)}</button>`).join('')}</div>
+    <div class="tablist" role="tablist"><span class="tab-ink" aria-hidden="true"></span>${list.map((x, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === selected}" tabindex="${i === selected ? 0 : -1}" ${x.slug ? `data-slug="${x.slug}"` : ''}>${esc(x.label)}</button>`).join('')}</div>
     ${list.map((x, i) => `<div role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}" tabindex="0" ${i !== selected ? 'hidden' : ''}>${x.html}</div>`).join('')}
   </div>`;
 }
 // Rows that scroll sideways on phones get classes for the edges where more cards are hidden
 // (more-start / more-end), which the CSS turns into a fade and an arrow.
 function scrollHints(root) {
-  for (const row of root.querySelectorAll('[role=tablist], .tiles-rail, .milestones')) {
+  for (const row of root.querySelectorAll('[role=tablist], .tiles-rail, .milestones, .page-head .badges')) {
     if (row.dataset.hints != null) continue;
     row.dataset.hints = '';
     const edges = () => {
@@ -157,7 +158,7 @@ export function initTabs(root) {
     btn.addEventListener('click', () => set(!pick.classList.contains('open')));
   }
   for (const box of root.querySelectorAll('[data-tabs]')) {
-    const btns = [...box.querySelector('[role=tablist]').children];
+    const btns = [...box.querySelectorAll(':scope > [role=tablist] > [role=tab]')];
     // Start with the open tab in view (e.g. a link straight to the last tab).
     const row = box.querySelector('[role=tablist]');
     const open = row.querySelector('[aria-selected=true]');
@@ -166,12 +167,27 @@ export function initTabs(root) {
       const r = open.offsetLeft + open.offsetWidth + pad - row.clientWidth;
       if (r > 0) row.scrollLeft = r;
     }
+    // One gold mark glides from tab to tab.
+    const ink = row.querySelector('.tab-ink');
+    const mark = (animate) => {
+      const b = btns.find((x) => x.getAttribute('aria-selected') === 'true');
+      if (!b?.offsetWidth) return;
+      ink.classList.toggle('no-anim', !animate);
+      Object.assign(ink.style, { translate: `${b.offsetLeft}px 0`, width: `${b.offsetWidth}px`, top: `${b.offsetTop}px`, height: `${b.offsetHeight}px` });
+    };
+    const ro = new ResizeObserver(() => mark(false));
+    for (const b of btns) ro.observe(b);
+    mark(false);
     const select = (b, focus) => {
+      const was = btns.findIndex((x) => x.getAttribute('aria-selected') === 'true'), now = btns.indexOf(b);
       for (const x of btns) {
         const on = x === b;
         x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
         box.querySelector('#' + x.getAttribute('aria-controls')).hidden = !on;
       }
+      mark(true);
+      // The new content comes in from the side its tab is on.
+      if (was !== now) slideIn(box.querySelector('#' + b.getAttribute('aria-controls')), now > was ? 1 : -1, 16);
       if (focus) b.focus();
       if (box.dataset.base) {
         // Same history entry, new address: no re-render, and the back arrow still leaves the page in one step.
@@ -181,15 +197,22 @@ export function initTabs(root) {
         for (const a of root.querySelectorAll('[data-tab-keep]')) a.href = a.dataset.tabKeep + suffix;
       }
     };
-    box.querySelector('[role=tablist]').addEventListener('click', (e) => {
-      const b = e.target.closest('[role=tab]');
-      if (!b) return;
+    const go = (b) => {
       select(b);
       // In the sideways-scrolling row on phones, bring a half-hidden tab fully into view.
       const list = b.parentElement, pad = parseFloat(getComputedStyle(list).paddingLeft) || 0;
       const l = b.offsetLeft - pad, r = b.offsetLeft + b.offsetWidth + pad - list.clientWidth;
       if (list.scrollLeft > l) list.scrollTo({ left: l, behavior: 'smooth' });
       else if (list.scrollLeft < r) list.scrollTo({ left: r, behavior: 'smooth' });
+    };
+    row.addEventListener('click', (e) => { const b = e.target.closest('[role=tab]'); if (b) go(b); });
+    // Phones: a sideways swipe over the content opens the next or previous tab.
+    onSwipe(box, (dir) => {
+      const b = btns[btns.findIndex((x) => x.getAttribute('aria-selected') === 'true') + dir];
+      if (!b) return;
+      go(b);
+      // Deep in a long list the new one starts from its top.
+      if (row.getBoundingClientRect().top < 0) scrollTo({ top: row.getBoundingClientRect().top + scrollY - 72, behavior: 'instant' });
     });
     box.querySelector('[role=tablist]').addEventListener('keydown', (e) => {
       const i = btns.indexOf(document.activeElement);
@@ -354,6 +377,10 @@ function factCard(f) {
     <p class="fact-who">${f.who}${f.detail ? `<span class="sub">${f.detail}</span>` : ''}</p>`;
 }
 
+// Screen readers get the final number; the visible digits count up from 0 (see animateCounters).
+const count = (n) => `<span class="vh">${fmt.int(n)}</span><span class="count" data-count="${n}" aria-hidden="true">${fmt.int(n)}</span>`;
+const profileInit = (root, { soft } = {}) => { if (!soft) animateCounters(root); }; // a quiet data refresh does not count again
+
 function animateCounters(root) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const els = [...root.querySelectorAll('.count[data-count]')];
@@ -362,7 +389,7 @@ function animateCounters(root) {
   const line = root.querySelector('.hero .trk-line');
   const cs = line ? getComputedStyle(line) : null;
   const ms = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n * (String(v).trim().endsWith('ms') ? 1 : 1000) : d; };
-  const duration = ms(cs?.animationDuration, 2400) || 2400;
+  const duration = !line ? 1300 : ms(cs?.animationDuration, 2400) || 2400;
   const delay = ms(cs?.animationDelay, 200);
   const ease = cubicBezier(0.6, 0.1, 0.2, 1); // matches .trackmap-draw .trk-line in style.css
   const start = performance.now() + delay;
@@ -391,12 +418,25 @@ function socialLinks(cfg) {
   return links.length ? `<p class="hero-cta">${links.join('')}</p>` : '';
 }
 
+/** Under the hero track: its name, linked to the race. */
+function heroCaption(model, r) {
+  return `<a href="${href.race(r.id)}"><span class="hero-cap-track">${trackFlag(r.track)}${esc(PHONE_TRACK_NAME[r.track] || model.trackName[r.track] || r.track)}</span></a>`;
+}
+
+/** TV-style strip with the latest race's result; the list is there twice so it can run round without a seam
+    (the copy is for the mouse only: hidden from screen readers and the keyboard). */
+function ticker(model, race) {
+  const row = (copy) => `<ol class="tick-row" ${copy ? 'aria-hidden="true"' : ''}>${race.entries.map((e) => `<li class="tick-item ${!e.dnf && e.pos <= 3 ? `tick-${e.pos}` : ''}"><b>${e.dnf ? 'DNF' : e.pos}</b><span class="team" style="--team:${colorFor(e.teamKey, e.team)}">${teamLogo(e.teamKey, '', e.team)}</span>${copy ? driverLink(model, e.driver, { flagOn: false }).replace('<a ', '<a tabindex="-1" ') : driverLink(model, e.driver, { flagOn: false })}</li>`).join('')}</ol>`;
+  return `<section class="ticker" aria-label="${esc(t('home.ticker'))}">
+    <a class="tick-label" href="${href.race(race.id)}">${trackFlag(race.track)}<span>${esc(PHONE_TRACK_NAME[race.track] || model.trackName[race.track] || race.track)}</span></a>
+    <div class="tick-view"><div class="tick-run" style="--n:${race.entries.length}">${row(false)}${row(true)}</div></div>
+  </section>`;
+}
+
 export function home(model, cfg) {
   const s = model.seasons.get(model.currentSeason);
   const last = model.raceList.at(-1);
   const lastFinished = [...model.seasons.values()].filter((x) => x.finished).at(-1);
-  // Screen readers get the final number; the visible digits count up from 0 (see init below).
-  const count = (n) => `<span class="vh">${fmt.int(n)}</span><span class="count" data-count="${n}" aria-hidden="true">${fmt.int(n)}</span>`;
   const counters = `<dl class="counters">
     ${statTile(t('home.statSeasons'), count(model.seasonNums.length))}
     ${statTile(t('home.statRaces'), count(model.raceList.length))}
@@ -404,20 +444,25 @@ export function home(model, cfg) {
     ${statTile(t('home.statWinners'), count(model.winnersCount))}
   </dl>`;
   const facts = leagueFacts(model);
-  let pick = Math.floor(factSeed * facts.length);
+  // The same fact stays up when the page is only redrawn (new data, language).
+  let pick = factSeed === lastSeed && facts[lastFact] ? lastFact : Math.floor(factSeed * facts.length);
   if (pick === lastFact && facts.length > 1 && factSeed !== lastSeed) pick = (pick + 1 + Math.floor(factSeed * 997) % (facts.length - 1)) % facts.length;
   lastFact = pick; lastSeed = factSeed;
   const fact = facts[pick];
+  // Hero (desktop): the latest race's track, then the season's other rounds one after another.
+  const li = s.races.indexOf(last);
+  const stops = (li < 0 ? [last] : [...s.races.slice(li), ...s.races.slice(0, li)]).map((r) => ({ code: r.track, label: t('common.mapAlt', { name: model.trackName[r.track] || r.track }), caption: heroCaption(model, r) }));
   const html = `
   <section class="hero" aria-labelledby="hero-h">
     <div class="hero-copy">
       <h1 id="hero-h" tabindex="-1"><img src="assets/logo.webp" alt="" class="hero-logo" width="680" height="340"><span>Pole Position Racing</span></h1>
       ${socialLinks(cfg)}
     </div>
-    <div class="hero-track">${trackMap(last.track, { draw: true, label: model.trackName[last.track] })}</div>
+    <div class="hero-track">${trackMap(last.track, { draw: true, label: model.trackName[last.track] })}<p class="hero-cap">${stops[0].caption}</p></div>
   </section>
+  ${ticker(model, last)}
   ${counters}
-  ${fact ? `<aside class="fact" aria-live="polite">${factCard(fact)}</aside>` : ''}
+  ${fact ? `<aside class="fact" ><div class="fact-body">${factCard(fact)}</div><span class="fact-bar" aria-hidden="true"></span></aside>` : ''}
   <div class="grid-home">
     <div class="home-main">
       ${section(t('home.lastRace'), `${raceCard(model, last, { big: true, drawMobile: true })}${podium(model, last)}`, { id: 'h-last', action: moreLink(href.race(last.id), t('home.raceDetails')), cls: 'o-1' })}
@@ -434,7 +479,11 @@ export function home(model, cfg) {
         </div>`, { id: 'h-champ', action: moreLink('#/hall-of-fame', t('nav.hof')), cls: 'o-5' }) : ''}
     </div>
   </div>`;
-  return { title: '', html, init: (root) => { animateCounters(root); heroTrackHover(root); } };
+  return { title: '', html, init: (root) => {
+    animateCounters(root); heroTrackHover(root);
+    rotateFacts(root.querySelector('.fact'), facts.map(factCard), pick, (i) => { lastFact = i; });
+    heroTour(root.querySelector('.hero-track'), stops);
+  } };
 }
 
 /* ---------- Season / standings ---------- */
@@ -486,7 +535,7 @@ function resultsMatrix(model, s) {
     },
   }));
   return `<div class="matrix">${table({
-    caption: `${t('common.timeline')} — ${t('common.season')} ${s.n}`, compact: false,
+    caption: `${t('common.timeline')} — ${t('common.season')} ${s.n}`, compact: false, sorts: false,
     rows: s.drivers,
     columns: [posCol(), driverCol(model), ...cols, numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' })],
   })}</div>
@@ -819,6 +868,13 @@ function trackForm(model, d) {
   return [one('common.bestTrack', best), one('common.worstTrack', worst)];
 }
 
+/** Under a driver's points chart: whose colours the bars wear, in the order the driver joined the teams. */
+function teamKeyRow(seasonsList) {
+  const seen = new Map();
+  for (const [, s] of seasonsList) { const c = colorFor(s.teamKey, s.team), id = `${s.teamKey}|${c}`; if (!seen.has(id)) seen.set(id, { s, c }); }
+  return `<ul class="chart-key">${[...seen.values()].map(({ s, c }) => `<li style="--team:${c}">${s.teamKey === RESERVE ? esc(t('common.reserve')) : `${teamLogo(s.teamKey, '', s.team)}${esc(s.team)}`}</li>`).join('')}</ul>`;
+}
+
 export function driver(model, name) {
   const d = model.driverMap.get(name);
   if (!d) return notFound(t('driver.notFound'), model, name);
@@ -836,19 +892,19 @@ export function driver(model, name) {
     ...trackForm(model, d),
   ].filter(Boolean).join('');
   const tiles = `<dl class="tiles tiles-compact tiles-rail">
-    ${statTile(t('common.points'), fmt.int(d.points))}
-    ${statTile(t('common.races'), fmt.int(d.races))}
-    ${statTile(t('common.wins'), fmt.int(d.wins), fmt.pct(d.wins / d.races))}
-    ${statTile(t('common.podiums'), fmt.int(d.podiums), fmt.pct(d.podiums / d.races))}
-    ${statTile(t('common.poles'), fmt.int(d.poles))}
-    ${statTile(t('common.fl'), fmt.int(d.fl))}
+    ${statTile(t('common.points'), count(d.points))}
+    ${statTile(t('common.races'), count(d.races))}
+    ${statTile(t('common.wins'), count(d.wins), fmt.pct(d.wins / d.races))}
+    ${statTile(t('common.podiums'), count(d.podiums), fmt.pct(d.podiums / d.races))}
+    ${statTile(t('common.poles'), count(d.poles))}
+    ${statTile(t('common.fl'), count(d.fl))}
     ${statTile(t('common.avgQuali'), fmt.dec(d.avgGrid))}
-    ${statTile(t('common.dnfs'), fmt.int(d.dnfs), fmt.pct(d.dnfs / d.races))}
+    ${statTile(t('common.dnfs'), count(d.dnfs), fmt.pct(d.dnfs / d.races))}
   </dl>`;
   const chart = barChart({
     label: `${t('common.seasonPoints')} — ${d.name}`,
-    items: seasonsList.map(([n, s]) => ({ label: `S${n}`, value: s.points, tip: `${t('common.season')} ${n}: ${fmt.int(s.points)} ${t('common.pts')} · P${s.pos}` })),
-  });
+    items: seasonsList.map(([n, s]) => ({ label: `S${n}`, value: s.points, team: colorFor(s.teamKey, s.team), tip: `${t('common.season')} ${n}: ${fmt.int(s.points)} ${t('common.pts')} · P${s.pos} · ${s.teamKey === RESERVE ? t('common.reserve') : s.team}` })),
+  }) + teamKeyRow(seasonsList);
   const maxPos = Math.max(...Object.keys(d.positions).filter((k) => k !== 'DNF').map(Number), 1);
   const dist = barChart({
     label: `${t('common.finishes')} — ${d.name}`,
@@ -937,9 +993,10 @@ export function driver(model, name) {
       numCol(t('common.points'), (r) => r.pts, { cls: 'c-pts' }),
     ],
   });
-  // The line under the heading takes the colour of the driver's current team (gold for reserve drivers).
+  // The heading's line and glow and the milestones take the colour of the driver's current team
+  // (gold for reserve drivers and those not in the current season).
   const teamNow = driverColor(model, d);
-  const html = `${backLink('#/goat')}<header class="page-head driver-head ${teamNow ? 'has-team' : ''}" ${teamNow ? `style="--team:${teamNow}"` : ''}>
+  const html = `<div class="driver-page ${teamNow ? 'has-team' : ''}" ${teamNow ? `style="--team:${teamNow}"` : ''}>${backLink('#/goat')}<header class="page-head driver-head ${teamNow ? 'has-team' : ''}">
     <div class="driver-id">
       <span class="flag-xl">${flag(d.flag, fmt.country(d.flag) || d.country)}</span>
       <div>
@@ -962,8 +1019,8 @@ export function driver(model, name) {
     ${section(t('common.teammates'), mateTable, { id: 'd-mates' })}
   </div>
   ${section(t('common.byTrack'), trackTable, { id: 'd-tracks' })}
-  ${section(t('common.history'), historyTable, { id: 'd-hist', cls: 'tall' })}`;
-  return { title: d.name, html };
+  ${section(t('common.history'), historyTable, { id: 'd-hist', cls: 'tall' })}</div>`;
+  return { title: d.name, html, init: profileInit };
 }
 
 /* ---------- Teams ---------- */
@@ -1010,11 +1067,11 @@ function milestonesHtml(model, items) {
     const last = groups.at(-1);
     if (last && last.e.race === m.e.race) { last.keys.push(m.key); if (!last.who) last.who = m.who; } else groups.push({ e: m.e, keys: [m.key], who: m.who });
   }
-  return `<ol class="milestones">${groups.map(({ keys, e, who }) => {
+  return `<ol class="milestones">${groups.map(({ keys, e, who }, gi) => {
     const label = keys.map((key) => `<span>${esc(Array.isArray(key) ? t(key[0], key[1]) : t(key))}</span>`).join(' '); // one per line
     const race = model.races.get(e.race);
     const tail = who === undefined ? (e.dnf ? 'DNF' : e.pos ? 'P' + e.pos : '—') : who;
-    return `<li class="${keys.some((k) => MS_GOLD.includes(k)) ? 'ms-gold' : ''}">
+    return `<li class="${keys.some((k) => MS_GOLD.includes(k)) ? 'ms-gold' : ''}" style="--i:${gi}">
       <p class="kicker">${label}</p>
       <a class="who" href="${href.race(e.race)}">${trackFlag(e.track)}${trackNameSpans(model, e.track)}</a>
       <p class="sub">S${e.season} · R${race.round}${tail ? ` · ${esc(tail)}` : ''}</p>
@@ -1063,13 +1120,13 @@ export function team(model, key) {
     ...[50, 100, 150, 200, 250].filter((n) => raceIds.length >= n).map((n) => [['ms.teamStarts', { n }], tEntries.find((r) => r.race === raceIds[n - 1]), '']),
   ]);
   const tiles = `<dl class="tiles tiles-compact tiles-5 tiles-rail">
-    ${statTile(t('common.points'), fmt.int(tm.points))}
-    ${statTile(t('common.races'), fmt.int(tm.raceCount))}
-    ${statTile(t('common.wins'), fmt.int(tm.wins))}
-    ${statTile(t('common.podiums'), fmt.int(tm.podiums))}
-    ${statTile(t('common.poles'), fmt.int(tm.poles))}
-    ${statTile(t('common.fl'), fmt.int(tm.fl))}
-    ${statTile(t('common.driversCount'), fmt.int(tm.drivers.size))}
+    ${statTile(t('common.points'), count(tm.points))}
+    ${statTile(t('common.races'), count(tm.raceCount))}
+    ${statTile(t('common.wins'), count(tm.wins))}
+    ${statTile(t('common.podiums'), count(tm.podiums))}
+    ${statTile(t('common.poles'), count(tm.poles))}
+    ${statTile(t('common.fl'), count(tm.fl))}
+    ${statTile(t('common.driversCount'), count(tm.drivers.size))}
     ${statTile(t('common.mostRaces'), driverLink(model, mostRaces.name), fmt.int(mostRaces.races))}
     ${statTile(t('common.mostPoints'), driverLink(model, mostPts.name), fmt.int(mostPts.points))}
     ${mostWins.wins ? statTile(t('common.mostWins'), driverLink(model, mostWins.name), fmt.int(mostWins.wins)) : ''}
@@ -1116,7 +1173,7 @@ export function team(model, key) {
       ],
     }), { id: 't-tracks', cls: 'tall' })}
   </div></div>`;
-  return { title: tm.info.name, html };
+  return { title: tm.info.name, html, init: profileInit };
 }
 
 /* ---------- Tracks ---------- */
@@ -1227,6 +1284,22 @@ export function track(model, code) {
 }
 
 /* ---------- Race ---------- */
+/** Lines from each driver's place on the grid to their place at the finish. */
+function gridFlow(model, r) {
+  const end = r.entries;
+  if (end.filter((e) => e.grid).length < 3) return '';
+  const start = [...end].sort((a, b) => (a.grid || 99) - (b.grid || 99));
+  const pic = (e) => { const d = model.driverMap.get(e.driver); return flag(d?.flag, d ? fmt.country(d.flag) || d.country : ''); };
+  const i = (e) => end.indexOf(e);
+  return section(t('race.flow'), `<div class="grid-flow" style="--rows:${end.length}">
+    <p class="gf-head"><span>${t('common.grid')}</span><span>${t('race.finish')}</span></p>
+    <ol class="gf-side gf-start" aria-hidden="true">${start.map((e) => `<li data-i="${i(e)}"><b>${e.grid || '—'}</b><span class="gf-who">${pic(e)}<span>${esc(e.driver)}</span></span></li>`).join('')}</ol>
+    <svg class="gf-lines" aria-hidden="true" focusable="false">${end.map((e, n) => `<path data-i="${n}" data-a="${start.indexOf(e)}" data-b="${n}" pathLength="1" class="${e.dnf ? 'gf-dnf' : ''}" style="--team:${colorFor(e.teamKey, e.team)};--i:${n}"/>`).join('')}</svg>
+    <ol class="gf-side gf-end">${end.map((e, n) => `<li><button type="button" data-i="${n}" aria-pressed="false" aria-label="${esc(`${e.driver}: ${t('common.grid')} ${e.grid || '—'}, ${t('race.finish')} ${e.dnf ? 'DNF' : e.pos}`)}"><b>${e.dnf ? 'DNF' : e.pos}</b><span class="gf-who">${pic(e)}<span>${esc(e.driver)}</span></span></button></li>`).join('')}</ol>
+  </div>
+  <p class="sub gf-hint">${esc(t('race.flowHint'))}</p>`, { id: 'r-flow' });
+}
+
 export function race(model, id) {
   const r = model.races.get(+id);
   if (!r) return notFound(t('race.notFound'), model, '');
@@ -1272,14 +1345,15 @@ export function race(model, id) {
       numCol(t('common.points'), (e) => e.pts, { cls: 'c-pts' }),
     ],
   }), { id: 'r-class' })}
+  ${gridFlow(model, r)}
   ${rnav}`;
-  return { title: `${name} — S${r.season} R${r.round}`, html };
+  return { title: `${name} — S${r.season} R${r.round}`, html, init: initGridFlow };
 }
 
 /* ---------- Hall of Fame ---------- */
 export function hallOfFame(model) {
   const done = [...model.seasons.values()].filter((s) => s.finished).reverse();
-  const stars = (n) => `<span class="hof-stars" aria-label="${esc(`${t('common.titles')}: ${n}`)}">${n <= 5 ? '★'.repeat(n) : `★ ×${n}`}</span>`;
+  const stars = (n) => `<span class="hof-stars" aria-label="${esc(`${t('common.titles')}: ${n}`)}">${n <= 5 ? Array.from({ length: n }, (_, i) => `<i style="--i:${i}">★</i>`).join('') : `<i>★</i> ×${n}`}</span>`;
 
   // Title counts; ties go to the driver/team with more all-time points.
   const dTitles = new Map(), cTitles = new Map();

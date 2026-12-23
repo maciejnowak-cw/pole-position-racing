@@ -419,6 +419,7 @@ td .pair, th .pair { flex-wrap: nowrap; }
 .tile {
   background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 0.85rem 1rem; min-width: 0; margin: 0;
+  position: relative; /* keeps the hidden screen-reader number inside: loose, it would widen the page past a sideways-scrolling row */
 }
 .tile dt { color: var(--muted); font: 600 0.78rem var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; }
 .tile dd { margin: 0.2rem 0 0; display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
@@ -613,7 +614,11 @@ td > .pos-cell { display: grid; width: fit-content; margin-inline: auto; }
 }
 @media (hover: hover) { .tablist [role='tab']:hover { color: var(--text); } }
 .tablist [role='tab'][aria-selected='true'] { color: var(--gold); }
-.tablist [role='tab'][aria-selected='true']::after { content: ''; position: absolute; inset: auto 0.6rem 0; height: 3px; background: var(--gold-grad); transform: skewX(-20deg); }
+/* One gold mark for the open tab; it glides to the next one (initTabs in views.js). */
+.tablist { position: relative; }
+.tab-ink { position: absolute; left: 0; pointer-events: none; }
+.tab-ink::after { content: ''; position: absolute; inset: auto 0.6rem 0; height: 3px; background: var(--gold-grad); transform: skewX(-20deg); }
+@media (prefers-reduced-motion: no-preference) { .tab-ink:not(.no-anim) { transition: translate 0.32s cubic-bezier(.3, .7, .2, 1), width 0.32s cubic-bezier(.3, .7, .2, 1); } }
 .tablist [role='tab']:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
 [role='tabpanel']:focus-visible { outline: none; }
 /* Phones: one row of pill buttons that scrolls sideways, running to the screen edges. */
@@ -626,13 +631,13 @@ td > .pos-cell { display: grid; width: fit-content; margin-inline: auto; }
     flex: none; padding: 0.6rem 1.1rem; text-align: center; font-size: 0.95rem; white-space: nowrap;
     border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface);
   }
-  .tablist [role='tab'][aria-selected='true'] { border-color: rgb(242 193 78 / 0.55); background: var(--gold-soft); }
-  .tablist [role='tab'][aria-selected='true']::after { content: none; }
+  .tab-ink { z-index: 1; border: 1px solid rgb(242 193 78 / 0.55); border-radius: var(--radius); background: var(--gold-soft); }
+  .tab-ink::after { content: none; }
   /* Every row that scrolls sideways (tabs, stat boxes, milestones; see scrollHints in views.js):
      with more cards past an edge, the left edge fades out; the right edge gets a fade with a gold arrow
      that stays pinned to the screen edge (sticky, over the last visible card) until the row reaches its end. */
-  :is(.tablist, .tiles-rail, .milestones).more-start { mask-image: linear-gradient(to right, rgb(0 0 0 / 0.25), #000 2.5rem); }
-  :is(.tablist, .tiles-rail, .milestones).more-end::after {
+  :is(.tablist, .tiles-rail, .milestones, .badges).more-start { mask-image: linear-gradient(to right, rgb(0 0 0 / 0.25), #000 2.5rem); }
+  :is(.tablist, .tiles-rail, .milestones, .badges).more-end::after {
     content: ''; position: sticky; right: calc(var(--gutter) * -1); z-index: 1; flex: none; width: 3.5rem; margin-left: -3.5rem; margin-right: calc(var(--gutter) * -1);
     pointer-events: none;
     /* Kept quiet: a soft fade and a small, half-transparent arrow. */
@@ -839,7 +844,7 @@ input[type='search']:focus, select:focus { border-color: var(--gold); outline: n
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem;
 }
 /* Calendar cards open the race on a click anywhere (see app.js). */
-.race-card-click { cursor: pointer; transition: border-color 0.2s; }
+.race-card-click { cursor: pointer; transition: border-color 0.2s, scale 0.18s ease-out; }
 @media (hover: hover) { .race-card-click:hover { border-color: rgb(242 193 78 / 0.5); } }
 .race-card-big { grid-template-columns: minmax(150px, 280px) minmax(0, 1fr); margin-block-end: 1rem; }
 .race-card-map { display: block; padding: 0.5rem; }
@@ -925,7 +930,7 @@ input[type='search']:focus, select:focus { border-color: var(--gold); outline: n
 .track-card, .team-card {
   display: grid; gap: 0.35rem; align-content: start; padding: 1.1rem; text-decoration: none;
   background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line); border-radius: var(--radius);
-  transition: border-color 0.2s, translate 0.2s;
+  transition: border-color 0.2s, translate 0.2s, scale 0.18s ease-out;
 }
 @media (hover: hover) { .track-card:hover, .team-card:hover { border-color: rgb(242 193 78 / 0.5); color: inherit; } }
 @media (prefers-reduced-motion: no-preference) { @media (hover: hover) { .track-card:hover, .team-card:hover { translate: 0 -2px; } } }
@@ -1034,26 +1039,22 @@ a.team-card-name:focus-visible { outline: none; }
 :is(.driver-head .driver-id, .team-head .team-id) > div { display: contents; }
 :is(.driver-head .driver-id, .team-head .team-id) > div > * { grid-column: 2; }
 .driver-head .driver-id > .flag-xl { grid-column: 1; grid-row: 2; align-self: center; }
-/* Phones: achievement chips sit to the right of the name block instead of below it. */
+/* Phones: achievement chips sit under the name in one row that scrolls sideways, running to the screen edges. */
 @media (width < 760px) {
-  /* The chip column is often taller than the name block: the spare height goes to the empty first and last rows,
-     so country, name and team stay together, centred beside the chips. */
-  .driver-head .driver-id { grid-template-columns: auto minmax(0, max-content) minmax(8rem, 1fr); grid-template-rows: 1fr auto auto auto 1fr; }
-  .driver-head .driver-id > div > .kicker { grid-row: 2; }
-  .driver-head .driver-id > div > h1, .driver-head .driver-id > .flag-xl { grid-row: 3; }
-  .driver-head .driver-id > div > .lead { grid-row: 4; }
-  .driver-head .driver-id > div > .badges {
-    grid-column: 3; grid-row: 1 / -1; align-self: center; margin: 0;
-    justify-content: flex-end; align-content: center; gap: 0.35rem;
+  .driver-head .driver-id, .team-head .team-id { width: 100%; }
+  :is(.driver-head .driver-id, .team-head .team-id) > div > .badges {
+    grid-column: 1 / -1; flex-wrap: nowrap; gap: 0.4rem; min-width: 0;
+    margin: 1rem calc(var(--gutter) * -1) 0; padding-inline: var(--gutter);
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none;
   }
-  .driver-head .badges .chip { font-size: 0.68rem; padding: 0.1rem 0.5rem; white-space: nowrap; }
+  .page-head .badges::-webkit-scrollbar { display: none; }
+  .page-head .badges .chip { flex: none; font-size: 0.68rem; padding: 0.1rem 0.5rem; white-space: nowrap; }
 }
 /* The team logo is taller than the name, so it spans kicker + name to avoid stretching the name row. */
 .team-head .team-id > .tlogo-xl { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
 /* Team page: chart, milestones and a soft glow behind the heading in the team's colour instead of gold. */
 .team-page { --team-hi: color-mix(in oklab, var(--team) 65%, #fff); }
-.team-page > .team-head { position: relative; }
-.team-page > .team-head::before {
+:is(.team-page > .team-head, .driver-head.has-team)::before {
   content: ''; position: absolute; z-index: -1; pointer-events: none; inset: -7rem auto auto calc(var(--gutter) * -1);
   width: min(620px, 100vw); height: 20rem; background: radial-gradient(closest-side, color-mix(in srgb, var(--team) 22%, transparent), transparent);
 }
@@ -1733,6 +1734,9 @@ a.team-card-name:focus-visible { outline: none; }
 .trackmap-lifted .trk-line { animation: none !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
 ::view-transition-group(track-map) { animation-duration: 520ms; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
 ::view-transition-old(track-map), ::view-transition-new(track-map) { animation-duration: 260ms; }
+/* A driver's flag and name travelling between a list and the driver's page (see liftName in app.js). */
+::view-transition-group(driver-name), ::view-transition-group(driver-flag) { animation-duration: 460ms; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+::view-transition-old(driver-name), ::view-transition-new(driver-name) { animation-duration: 220ms; height: 100%; width: auto; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
@@ -1744,6 +1748,152 @@ a.team-card-name:focus-visible { outline: none; }
 @keyframes vt-tab-in { from { opacity: 0; translate: calc(var(--tab-dir, 1) * 32px) 0; } }
 .dock { view-transition-name: dock; }
 .site-header { view-transition-name: site-header; }
+
+/* ---------- Movement (motion.js) ---------- */
+/* Hero on desktop: the track changes to the season's next one; its name below links to the race. */
+.hero-track .trackmap { height: min(300px, 45vh); }
+.hero-cap { margin: 0.9rem 0 0; text-align: center; min-height: 1.5rem; }
+.hero-cap a { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.2rem 1rem; text-decoration: none; color: var(--text); font-size: 0.95rem; }
+.hero-cap a > span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.hero-cap .hero-cap-track { gap: 0.6rem; font: italic 800 1.7rem/1.2 var(--font-display); text-transform: uppercase; }
+@media (hover: hover) { .hero-cap a:hover { color: var(--gold-hi); } }
+
+/* Strip with the latest race's result, running slowly to the left. */
+.ticker { display: flex; align-items: stretch; margin-top: 0.75rem; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.tick-label {
+  flex: none; display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.9rem; text-decoration: none; color: var(--gold);
+  background: var(--surface-2); border-right: 1px solid var(--line); font: italic 700 0.95rem var(--font-display); text-transform: uppercase; white-space: nowrap;
+}
+@media (hover: hover) { .tick-label:hover { color: var(--gold-hi); } }
+.tick-view { flex: 1; min-width: 0; overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 1.25rem calc(100% - 1.25rem), transparent); }
+.tick-run { display: flex; width: max-content; min-width: 100%; }
+.tick-row { flex: none; list-style: none; margin: 0; padding: 0; display: flex; align-items: center; }
+.tick-item { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.9rem; font-size: 0.92rem; white-space: nowrap; }
+.tick-item b { font: italic 800 1rem var(--font-display); color: var(--muted); }
+.tick-1 b { color: var(--gold); } .tick-2 b { color: var(--silver); } .tick-3 b { color: var(--bronze); }
+@media (prefers-reduced-motion: no-preference) {
+  .tick-run { animation: tick-run calc(var(--n) * 3.2s) linear infinite; }
+  .ticker:focus-within .tick-run { animation-play-state: paused; }
+  @media (hover: hover) { .ticker:hover .tick-run { animation-play-state: paused; } }
+}
+@media (prefers-reduced-motion: reduce) { .tick-view { overflow-x: auto; } .tick-row[aria-hidden] { display: none; } }
+@keyframes tick-run { to { translate: -50% 0; } }
+
+/* Column heads sort the table: quiet until used, then a small arrow and gold text. */
+.th-sort { all: unset; box-sizing: border-box; position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.th-sort::before { content: ''; position: absolute; inset: -0.65rem -0.5rem; } /* the whole cell takes the click */
+.th-sort:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 2px; }
+@media (hover: hover) { .th-sort:hover { color: var(--text); } }
+th[aria-sort] .th-sort { color: var(--gold); }
+th[aria-sort] .th-sort::after {
+  content: ''; position: absolute; left: 50%; bottom: -0.42rem; translate: -50% 0; border: 4px solid transparent; border-top: 5px solid var(--gold); border-bottom: 0;
+}
+th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px solid var(--gold); }
+.head-pin.on .th-sort { pointer-events: auto; }
+
+/* Podium: third, second, then the winner with a short golden flash. */
+@media (prefers-reduced-motion: no-preference) {
+  .podium.wait-view > li { opacity: 0; }
+  .podium.in-view > li { animation: pod-in 0.5s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .podium.in-view > .podium-3 { animation-delay: 0.1s; }
+  .podium.in-view > .podium-2 { animation-delay: 0.32s; }
+  .podium.in-view > .podium-1 { position: relative; overflow: hidden; animation-delay: 0.58s; }
+  .podium.in-view > .podium-1::after, .legend-1.in-view::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; translate: -110% 0;
+    background: linear-gradient(105deg, transparent 30%, rgb(255 220 128 / 0.28) 50%, transparent 70%);
+  }
+  .podium.in-view > .podium-1::after { animation: sheen 0.9s ease-out 0.95s both; }
+  /* Hall of Fame: stars light up one by one; now and then light passes over the leader's card. */
+  .legend.wait-view .hof-stars i { opacity: 0.15; }
+  .legend.in-view .hof-stars i { animation: star-on 0.45s cubic-bezier(.3, 1.6, .5, 1) calc(0.25s + var(--i, 0) * 0.16s) backwards; }
+  .legend-1.in-view { position: relative; overflow: hidden; }
+  .legend-1.in-view::after { animation: sheen-loop 9s ease-in-out 1.2s infinite; }
+}
+@keyframes pod-in { from { opacity: 0; translate: 0 14px; } }
+@keyframes sheen { to { translate: 110% 0; } }
+@keyframes sheen-loop { 0% { translate: -110% 0; } 14%, 100% { translate: 110% 0; } }
+@keyframes star-on { from { opacity: 0.15; scale: 0.5; } 60% { filter: drop-shadow(0 0 8px var(--gold)); } }
+.hof-stars i { display: inline-block; font-style: normal; }
+
+/* Milestones: a line through the dots that draws itself card by card. */
+@media (min-width: 600px) { .milestones { overflow-x: clip; } } /* phones: the row scrolls sideways instead */
+.milestones > li::after {
+  content: ''; position: absolute; z-index: 1; top: -1px; left: calc(-0.375rem - 1px); right: calc(-0.375rem - 1px); height: 2px; transform-origin: left; pointer-events: none;
+  background: rgb(242 193 78 / 0.55);
+}
+:is(.team-page, .driver-page.has-team) .milestones > li::after { background: color-mix(in srgb, var(--team) 70%, transparent); }
+.milestones > li:first-child::after { left: 50%; }
+.milestones > li:last-child::after { right: 50%; }
+.milestones > li:only-child::after { content: none; }
+.milestones li::before { z-index: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .milestones > .wait-view::after { transform: scaleX(0); }
+  .milestones > .wait-view::before { scale: 0; }
+  .milestones > .in-view::after { animation: ms-line 0.3s linear calc(var(--i) * 0.16s) backwards; }
+  .milestones > .in-view::before { animation: ms-dot 0.35s cubic-bezier(.3, 1.6, .5, 1) calc(var(--i) * 0.16s + 0.12s) backwards; }
+}
+@keyframes ms-line { from { transform: scaleX(0); } }
+@keyframes ms-dot { from { scale: 0; } }
+
+/* Driver page: each season's bar in the colour of that season's team. */
+.chart-teams .bar { background: color-mix(in oklab, var(--team) 78%, var(--surface)); }
+.chart-teams .bar-peak { background: linear-gradient(to top, var(--team), color-mix(in oklab, var(--team) 65%, #fff)); box-shadow: 0 0 16px color-mix(in srgb, var(--team) 35%, transparent); }
+.chart-teams .bar-peak .bar-val { color: var(--text); }
+.chart-key { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1rem; color: var(--text-2); font-size: 0.85rem; }
+.chart-key li { display: inline-flex; align-items: center; gap: 0.4rem; }
+.chart-key .tlogo { width: 1.25rem; height: 1.25rem; }
+.chart-key li::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--team); }
+
+/* Race page: from the grid to the flag. */
+.grid-flow {
+  --row: 2rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; padding: 0.75rem 1rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.gf-head { grid-column: 1 / -1; display: flex; justify-content: space-between; margin: 0 0 0.35rem; color: var(--muted); font: 600 0.78rem var(--font-display); letter-spacing: 0.09em; text-transform: uppercase; }
+.gf-side { list-style: none; margin: 0; padding: 0; }
+.gf-side li { height: var(--row); display: flex; align-items: center; }
+.gf-side button { all: unset; box-sizing: border-box; height: 100%; cursor: pointer; border-radius: var(--radius-sm); -webkit-tap-highlight-color: transparent; }
+.gf-side button:focus-visible { outline: 2px solid var(--gold); }
+.gf-start li, .gf-side button { display: flex; align-items: center; gap: 0.55rem; transition: opacity 0.2s; }
+.gf-side b { min-width: 1.5rem; text-align: center; font: italic 700 1rem var(--font-display); color: var(--muted); }
+.gf-end b { min-width: 2.2rem; }
+.gf-start li { flex-direction: row-reverse; justify-content: flex-start; }
+.gf-who { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.92rem; font-weight: 600; white-space: nowrap; }
+.gf-lines { display: block; width: 100%; height: calc(var(--rows) * var(--row)); overflow: visible; }
+.gf-lines path { fill: none; stroke: var(--team); stroke-width: 2.5; stroke-linecap: round; transition: opacity 0.2s; }
+.gf-lines .gf-dnf { opacity: 0.4; }
+.grid-flow.picked :is(.gf-start li, .gf-side button) { opacity: 0.35; }
+.grid-flow.picked .gf-lines path { opacity: 0.12; }
+.grid-flow.picked :is(.gf-start li, .gf-side button).on { opacity: 1; }
+.grid-flow.picked .gf-lines path.on { opacity: 1; stroke-width: 4; }
+.grid-flow .on b { color: var(--gold); }
+.gf-hint { margin: 0.6rem 0 0; text-align: center; }
+@media (width < 600px) { .grid-flow { padding-inline: 0.75rem; } .gf-start .gf-who { display: none; } .gf-who { font-size: 0.88rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  .grid-flow.wait-view path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .grid-flow.in-view path { animation: gf-draw 0.9s cubic-bezier(.6, .1, .2, 1) calc(var(--i) * 70ms) backwards; }
+}
+@keyframes gf-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+
+/* Cards give a little under the finger. */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .race-nav a { transition: scale 0.18s ease-out; }
+  :is(.track-card, .team-card, .race-card-click, .race-nav a):active { scale: 0.975; transition-duration: 0.08s; }
+  :is(.track-card, .team-card, .race-card-click):has(:is(.who, .team) a:active, a.team:active) { scale: none; }
+}
+
+/* A profile's name in the top bar once its heading has scrolled away (initHeadName in motion.js). */
+.head-name { display: none; align-items: center; gap: 0.5rem; min-width: 0; font: italic 800 1.1rem var(--font-display); text-transform: uppercase; }
+.head-name > span:last-child { overflow: hidden; text-overflow: ellipsis; padding-right: 0.1em; }
+.head-name .tlogo { width: 1.5rem; height: 1.5rem; flex: none; }
+.has-name .head-name { display: flex; }
+.has-name .site-logo { min-width: 0; }
+.site-header.has-name .site-name { display: none; }
+@media (width < 760px) { .has-name .site-logo img:not(.tlogo) { display: none; } .has-name .site-logo { max-width: calc(100vw - 15.5rem); } }
+@media (prefers-reduced-motion: no-preference) {
+  .has-name .head-name { animation: head-name 0.28s cubic-bezier(.22, 1, .36, 1); }
+}
+@keyframes head-name { from { opacity: 0; translate: 0 8px; } }
 
 @media (forced-colors: active) {
   .pos, .tag, .m, .bar, .btn { forced-color-adjust: none; border: 1px solid CanvasText; }
@@ -1825,10 +1975,18 @@ a.team-card-name:focus-visible { outline: none; }
 
 /* Home: random league fact */
 .fact {
-  display: grid; justify-items: center; gap: 0.35rem; text-align: center; margin-block: 1.25rem 0; padding: 1rem 1.25rem;
+  position: relative; overflow: hidden; margin-block: 1.25rem 0; padding: 1rem 1.25rem; -webkit-tap-highlight-color: transparent;
   background: linear-gradient(160deg, rgb(242 193 78 / 0.07), var(--surface) 55%); border: 1px solid rgb(242 193 78 / 0.3); border-radius: var(--radius);
 }
-.fact > p { margin: 0; }
+.fact-body, .fact-probe > div { display: grid; justify-items: center; align-content: center; gap: 0.35rem; text-align: center; }
+.fact p { margin: 0; }
+.fact-probe { position: absolute; inset: 0 1.25rem auto; display: block; visibility: hidden; }
+/* The thin line at the bottom runs out as the next fact approaches; it is also the timer (rotateFacts in motion.js). */
+.fact-bar { position: absolute; inset: auto 0 0; height: 2px; background: rgb(242 193 78 / 0.5); transform: scaleX(0); transform-origin: left; }
+.fact-bar.run { animation: fact-run 9s linear; }
+:is(.fact.off-screen, .fact.paused, .fact:focus-within) .fact-bar { animation-play-state: paused; }
+@media (hover: hover) { .fact:hover .fact-bar { animation-play-state: paused; } }
+@keyframes fact-run { to { transform: scaleX(1); } }
 .fact-title { font: italic 800 clamp(1.25rem, 3vw, 1.6rem) / 1.15 var(--font-display); text-transform: uppercase; }
 /* Flag + first word of a track name in a fact title: kept together on one line (see factTrack in views.js). */
 .fact-track { white-space: nowrap; }
@@ -1870,8 +2028,8 @@ a.team-card-name:focus-visible { outline: none; }
 }
 .milestones li.ms-gold { border-color: rgb(242 193 78 / 0.45); background: linear-gradient(160deg, rgb(242 193 78 / 0.08), var(--surface) 60%); }
 .milestones li.ms-gold::before { background: var(--gold); }
-.team-page .milestones li.ms-gold { border-color: color-mix(in srgb, var(--team) 60%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--team) 14%, transparent), var(--surface) 60%); }
-.team-page .milestones li.ms-gold::before { background: var(--team); }
+:is(.team-page, .driver-page.has-team) .milestones li.ms-gold { border-color: color-mix(in srgb, var(--team) 60%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--team) 14%, transparent), var(--surface) 60%); }
+:is(.team-page, .driver-page.has-team) .milestones li.ms-gold::before { background: var(--team); }
 .milestones p { margin: 0; }
 .milestones li { min-width: 0; }
 .milestones .kicker { display: grid; justify-items: center; row-gap: 0.1rem; line-height: 1.35; } /* several at once: one per line */

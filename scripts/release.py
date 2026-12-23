@@ -5,8 +5,8 @@ Every CSS/JS address in index.html carries ?v=<version> (the import map covers t
 imported by other modules), and sw.js keeps the same version for its offline copy. A new version
 makes visitors' browsers fetch the new files instead of the saved ones.
 
-First the hourly copies of the league's data committed on GitHub (.github/workflows/snapshot.yml) are pulled in and
-the copy is refreshed. Then the site is checked (scripts/check.mjs, needs Node); if anything is broken nothing is stamped.
+First any changes made on GitHub are pulled in and the copy of the league's data (data/league.json) is refreshed.
+Then the site is checked (scripts/check.mjs, needs Node); if anything is broken nothing is stamped.
 
 Run from the project folder:  python3 scripts/release.py
 Without the check:            python3 scripts/release.py --skip-check
