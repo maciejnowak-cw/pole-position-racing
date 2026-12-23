@@ -37,6 +37,9 @@ Wystarczy wpisywać wyniki do arkusza tak jak dotąd. Strona sprawdza arkusz prz
 - **Długie tabele:** nazwy kolumn zostają pod górnym paskiem przy przewijaniu tabel dłuższych niż 12 wierszy. Na długich stronach w prawym dolnym rogu pojawia się przycisk „Do góry”.
 - **Najlepszy i najsłabszy tor kierowcy:** plakietki na profilu z najniższym i najwyższym średnim miejscem na mecie (bez DNF), liczone tylko dla torów z co najmniej dwoma ukończonymi wyścigami, gdy takich torów są co najmniej trzy.
 
+- **Kopia danych:** `data/league.json` to kopia arkusza zapisana przy stronie. Kto wchodzi pierwszy raz, widzi wyniki od razu, a strona w tle sprawdza arkusz i podmienia dane, jeśli się zmieniły. Kopię odświeża co godzinę GitHub (`.github/workflows/snapshot.yml`, zakładka Actions) oraz `scripts/release.py` przy publikacji. GitHub wyłącza takie zadania po 60 dniach bez zmian w repozytorium; włącza się je wtedy przyciskiem w zakładce Actions. Bez nich strona nadal działa i czyta arkusz.
+- **Podsumowanie sezonu:** zakładka na stronie sezonu (`#/season/16/summary`): przewaga mistrza, najwięcej wygranych, podiów i pole position (przy remisie do trzech nazwisk, przy większym dwa i „+2”), największy awans w wyścigu, wygrana z najdalszego pola, najlepszy debiutant (pierwszy sezon w lidze; gdy nikt nie debiutował, zamiast niego najwięcej najszybszych okrążeń) i liczba różnych zwycięzców.
+
 ## Ustawienia — `config.json`
 
 ```json

@@ -43,7 +43,9 @@ const DICT = {
 
     'standings.title': 'Klasyfikacja',
     'season.title': 'Sezon {n}', 'season.drivers': 'Kierowcy', 'season.constructors': 'Konstruktorzy', 'season.matrix': 'Wyniki',
-    'season.races': 'Kalendarz',
+    'season.races': 'Kalendarz', 'season.summary': 'Podsumowanie',
+    'season.sumMargin': 'Przewaga mistrza', 'season.sumLead': 'Przewaga lidera', 'season.sumPodiums': 'Najwięcej podiów', 'season.sumFl': 'Najwięcej najszybszych okrążeń', 'season.sumClimb': 'Największy awans w wyścigu',
+    'season.sumFarWin': 'Wygrana z najdalszego pola', 'season.sumRookie': 'Najlepszy debiutant', 'season.sumPlace': '{n}. miejsce',
    
     'goat.title': 'GOAT Ranking', 'goat.lead': 'Ranking wszech czasów według sumy zdobytych punktów.',
     'stats.title': 'Statystyki', 'stats.lead': 'Rekordy i rankingi z całej historii ligi.', 'stats.minRaces': 'min. {n} wyścigów',
@@ -111,7 +113,9 @@ const DICT = {
 
     'standings.title': 'Championship standings',
     'season.title': 'Season {n}', 'season.drivers': 'Drivers', 'season.constructors': 'Constructors', 'season.matrix': 'Results',
-    'season.races': 'Calendar',
+    'season.races': 'Calendar', 'season.summary': 'Summary',
+    'season.sumMargin': 'Title margin', 'season.sumLead': 'Leader’s margin', 'season.sumPodiums': 'Most podiums', 'season.sumFl': 'Most fastest laps', 'season.sumClimb': 'Biggest climb in a race',
+    'season.sumFarWin': 'Win from furthest back', 'season.sumRookie': 'Best newcomer', 'season.sumPlace': 'P{n}',
    
     'goat.title': 'GOAT Ranking', 'goat.lead': 'All-time ranking by total points scored.',
     'stats.title': 'Stats', 'stats.lead': 'Records and leaderboards from the whole league history.', 'stats.minRaces': 'min. {n} races',

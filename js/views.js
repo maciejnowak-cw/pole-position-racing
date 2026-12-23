@@ -411,7 +411,7 @@ export function home(model, cfg) {
   const html = `
   <section class="hero" aria-labelledby="hero-h">
     <div class="hero-copy">
-      <h1 id="hero-h" tabindex="-1"><img src="assets/logo-transparent.png" alt="" class="hero-logo" width="900" height="450"><span>Pole Position Racing</span></h1>
+      <h1 id="hero-h" tabindex="-1"><img src="assets/logo.webp" alt="" class="hero-logo" width="680" height="340"><span>Pole Position Racing</span></h1>
       ${socialLinks(cfg)}
     </div>
     <div class="hero-track">${trackMap(last.track, { draw: true, label: model.trackName[last.track] })}</div>
@@ -497,6 +497,42 @@ function raceGrid(model, races) {
   return `<div class="race-grid">${races.map((r) => raceCard(model, r, { clickable: true })).join('')}</div>`;
 }
 
+/** Season summary: who led each count and the season's best moments, as two cards of records. */
+function seasonSummary(model, s) {
+  const rec = (label, who, value, cls = '') => `<li class="rec ${cls}"><span class="rec-label">${esc(label)}</span><span class="rec-who">${who}</span><span class="rec-val">${value}</span></li>`;
+  const at = (race) => `<a class="who sum-track" href="${href.race(race.id)}">${trackFlag(race.track)}${trackNameSpans(model, race.track)}</a>`;
+  // Everyone level on the best figure is named (up to three; from four on, two and "+2").
+  const most = (label, f) => {
+    const best = Math.max(...s.drivers.map(f));
+    if (!(best > 0)) return '';
+    const list = s.drivers.filter((d) => f(d) === best);
+    const more = list.length > 3 ? `<span class="sub">+${list.length - 2}</span>` : '';
+    return rec(label, list.slice(0, more ? 2 : 3).map((d) => driverLink(model, d.name)).join('') + more, fmt.int(best));
+  };
+  const [first, second] = s.drivers;
+  const finishers = s.races.flatMap((race) => race.entries.filter((e) => e.grid && e.pos && !e.dnf).map((e) => ({ e, race })));
+  const climb = finishers.filter(({ e }) => e.grid > e.pos).sort((a, b) => (b.e.grid - b.e.pos) - (a.e.grid - a.e.pos) || a.e.pos - b.e.pos)[0];
+  const farWin = finishers.filter(({ e }) => e.win).sort((a, b) => b.e.grid - a.e.grid)[0];
+  // Best newcomer: first season in the league. In the league's very first season that would be everyone.
+  const rookie = s.n !== model.seasonNums[0] && s.drivers.find((d) => model.driverMap.get(d.name).firstSeason === s.n);
+  const winners = s.drivers.filter((d) => d.wins).sort((a, b) => b.wins - a.wins); // most wins first, then by championship place
+  const card = (...rows) => `<ul class="rec-list">${rows.join('')}</ul>`;
+  return `<div class="season-sum">
+    ${card(
+      second ? rec(t(s.finished ? 'season.sumMargin' : 'season.sumLead'), `${driverLink(model, first.name)}<span class="rec-meta"><span class="sub">${esc(t('stats.over'))}</span> ${driverLink(model, second.name)}</span>`, `+${fmt.int(first.points - second.points)}<small> ${esc(t('common.pts'))}</small>`) : '',
+      most(t('common.mostWins'), (d) => d.wins),
+      most(t('season.sumPodiums'), (d) => d.podiums),
+      most(t('common.mostPoles'), (d) => d.poles),
+    )}
+    ${card(
+      climb ? rec(t('season.sumClimb'), `${driverLink(model, climb.e.driver)}<span class="rec-meta">${at(climb.race)}</span>`, `P${climb.e.grid} → P${climb.e.pos}`) : '',
+      farWin ? rec(t('season.sumFarWin'), `${driverLink(model, farWin.e.driver)}<span class="rec-meta">${at(farWin.race)}</span>`, `P${farWin.e.grid}`) : '',
+      rookie ? rec(t('season.sumRookie'), `${driverLink(model, rookie.name)}<span class="rec-meta"><span class="sub">${esc(t('season.sumPlace', { n: rookie.pos }))}</span></span>`, `${fmt.int(rookie.points)}<small> ${esc(t('common.pts'))}</small>`) : most(t('season.sumFl'), (d) => d.fl), // nobody new: the cards stay equally long
+      rec(t('common.winnersCount'), winners.map((d) => driverLink(model, d.name)).join(''), fmt.int(winners.length), winners.length > 5 ? 'rec-many' : ''),
+    )}
+  </div>`;
+}
+
 export function season(model, n, { standings = false, tab = '' } = {}) {
   const s = model.seasons.get(+n);
   if (!s) return notFound(t('state.notFound'), model, `S${n}`);
@@ -507,9 +543,10 @@ export function season(model, n, { standings = false, tab = '' } = {}) {
     { slug: 'drivers', label: t('season.drivers'), html: driverStandingsTable(model, s) },
     { slug: 'constructors', label: t('season.constructors'), html: constructorTable(model, s) },
     { slug: 'results', label: t('season.matrix'), html: resultsMatrix(model, s) },
+    { slug: 'summary', label: t('season.summary'), html: seasonSummary(model, s) },
   ];
   const sel = Math.max(0, tabList.findIndex((x) => x.slug === (tab || 'drivers')));
-  const suffix = sel === 1 ? '' : `/${tabList[sel].slug}`;
+  const suffix = tabList[sel].slug === 'drivers' ? '' : `/${tabList[sel].slug}`;
   const top = s.finished
     ? `<div class="champ-banner"><div><p class="kicker">${t('common.champion')}</p><p class="champ-name">${driverLink(model, s.champion.name)}</p><p class="sub champ-meta">${teamBadge(s.champion.lastTeamKey, s.champion.lastTeam)}</p></div><div><p class="kicker">${t('common.constructorChampion')}</p><p class="champ-name">${teamBadge(s.constructorChampion.key, s.constructorChampion.name)}</p>${lineup(model, s.constructorChampion)}</div></div>`
     : `<div class="champ-banner champ-banner-live"><div><p class="kicker">${t('common.leader')}</p><p class="champ-name">${driverLink(model, leader.name)}</p><p class="sub champ-meta">${teamBadge(leader.lastTeamKey, leader.lastTeam)}</p></div><div><p class="kicker">${t('common.constructorLeader')}</p><p class="champ-name">${s.constructors[0] ? teamBadge(s.constructors[0].key, s.constructors[0].name) : '—'}</p>${lineup(model, s.constructors[0])}</div></div>`;
@@ -1037,7 +1074,7 @@ export function team(model, key) {
     ${statTile(t('common.mostPoints'), driverLink(model, mostPts.name), fmt.int(mostPts.points))}
     ${mostWins.wins ? statTile(t('common.mostWins'), driverLink(model, mostWins.name), fmt.int(mostWins.wins)) : ''}
   </dl>`;
-  const html = `${backLink('#/teams')}<header class="page-head team-head" style="--team:${tm.info.color}">
+  const html = `<div class="team-page" style="--team:${tm.info.color}">${backLink('#/teams')}<header class="page-head team-head">
     <div class="team-id">${teamLogo(key, 'tlogo-xl')}<div><p class="kicker">${esc(tm.info.full)}</p><h1 tabindex="-1">${esc(tm.info.name)}</h1>
     ${names.length > 1 ? `<p class="lead old-names">${names.map((n) => `<span class="old-name">${teamLogo(key, '', n)}${esc(n)}</span>`).join('<span aria-hidden="true">→</span>')}</p>` : ''}
     <p class="badges">${badges}</p></div></div>
@@ -1045,7 +1082,7 @@ export function team(model, key) {
   ${tiles}
   ${teamMs.includes('<li') ? section(t('ms.title'), teamMs, { id: 't-ms' }) : ''}
   ${section(t('common.seasonPoints'), barChart({
-    label: `${t('common.seasonPoints')} — ${tm.info.name}`,
+    label: `${t('common.seasonPoints')} — ${tm.info.name}`, color: 'var(--team)',
     items: seasonRows.map((r) => ({ label: `S${r.season}`, value: r.points, tip: `${t('common.season')} ${r.season}: ${fmt.int(r.points)} ${t('common.pts')} · P${r.pos}` })),
   }), { id: 't-points' })}
   ${section(t('common.seasons'), table({
@@ -1078,7 +1115,7 @@ export function team(model, key) {
         numCol(t('common.wins'), (r) => r.wins, { keep: true }), numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' }),
       ],
     }), { id: 't-tracks', cls: 'tall' })}
-  </div>`;
+  </div></div>`;
   return { title: tm.info.name, html };
 }
 

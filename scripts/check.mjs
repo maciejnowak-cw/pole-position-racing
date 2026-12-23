@@ -93,6 +93,10 @@ for (let attempt = 1; !model; attempt++) {
   }
 }
 
+// The copy of the data shown on a first visit (scripts/snapshot.mjs).
+try { if (!mods['data.js'].buildModel(JSON.parse(read('data/league.json')).texts).raceList.length) throw new Error('brak wyścigów'); } catch (e) { problem(`data/league.json: ${e.message}`); }
+finish();
+
 /* ---------- Pages ---------- */
 // The site's own routing table, so a new kind of page is never forgotten here.
 const ROUTES = new Function('V', 'model', 'cfg', `return ${app.match(/const ROUTES = (\[[\s\S]*?\n\]);/)[1]}`)(V, model, cfg);
@@ -101,8 +105,8 @@ const resolve = (p) => {
   return null;
 };
 const pages = new Set(['', 'standings', 'seasons', 'goat', 'drivers', 'stats', 'compare', 'teams', 'tracks', 'calendar', 'hall-of-fame']);
-for (const tab of ['drivers', 'constructors', 'results', 'calendar']) pages.add(`standings/${tab}`);
-for (const n of model.seasonNums) { pages.add(`season/${n}`); for (const tab of ['drivers', 'constructors', 'results', 'calendar']) pages.add(`season/${n}/${tab}`); }
+for (const tab of ['summary', 'drivers', 'constructors', 'results', 'calendar']) pages.add(`standings/${tab}`);
+for (const n of model.seasonNums) { pages.add(`season/${n}`); for (const tab of ['summary', 'drivers', 'constructors', 'results', 'calendar']) pages.add(`season/${n}/${tab}`); }
 const strip = (h) => h.replace(/^#\//, '');
 for (const d of model.drivers) pages.add(strip(href.driver(d.name)));
 for (const tm of model.teams) pages.add(strip(href.team(tm.key)));

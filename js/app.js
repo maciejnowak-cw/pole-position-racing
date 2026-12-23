@@ -2,7 +2,7 @@
 import { t, lang, setLang, fmt } from './i18n.js';
 import { readCache, fetchTexts, buildModel } from './data.js';
 import { TRACK_COUNTRY } from './countries.js';
-import { initTooltip, initTableFilters, initStickyHeads, esc, SOCIAL, socialIcon } from './ui.js';
+import { initTooltip, initCharts, initTableFilters, initStickyHeads, esc, SOCIAL, socialIcon } from './ui.js';
 import * as V from './views.js';
 import { TRACK_GEO } from './track-geo.js';
 import { initSearch, openSearch } from './search.js';
@@ -263,7 +263,7 @@ function buildFooter() {
   if (cfg.links?.rules) social.push(`<li><a href="${esc(cfg.links.rules)}" target="_blank" rel="noopener">${esc(t('nav.rules'))}</a></li>`);
   const quick = NAV.filter(([p]) => p).map(([p, key]) => `<li><a href="#/${p}">${esc(t(key))}</a></li>`).join('');
   // One centred column on phones, one row on desktop: logo, page links, social links.
-  box.innerHTML = `<a class="footer-logo-link" href="./" aria-label="Pole Position Racing"><img src="assets/logo-transparent.png" alt="" width="900" height="450" class="footer-logo"></a>
+  box.innerHTML = `<a class="footer-logo-link" href="./" aria-label="Pole Position Racing"><img src="assets/logo.webp" alt="" width="680" height="340" class="footer-logo"></a>
     <nav aria-label="${esc(t('footer.quick'))}"><ul class="footer-list">${quick}</ul></nav>
     ${social.length ? `<ul class="footer-list footer-social" aria-label="${esc(t('footer.follow'))}">${social.join('')}</ul>` : ''}`;
 }
@@ -327,6 +327,33 @@ function logosReady() {
   return Promise.race([Promise.allSettled(late.map((img) => img.decode())), new Promise((r) => setTimeout(r, 300))]);
 }
 
+/* From a race card to its race page and back: the track outline itself moves and grows between the two (its own
+   view transition, "track-map" in style.css). Only when the outline is on screen on both sides. */
+let shownRace = null; // the race page on screen, if any
+const raceId = () => /^race\/(\d+)$/.exec(path())?.[1] ?? null;
+function mapOnScreen(sel) {
+  return [...main.querySelectorAll(sel)].find((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.bottom > header.offsetHeight && r.top < innerHeight;
+  });
+}
+const cardMap = (id) => mapOnScreen(`.race-card-map[href="#/race/${id}"] svg.trackmap`);
+const pageMap = () => mapOnScreen('.track-hero svg.trackmap');
+function liftMap(svg) {
+  // The outline's box is often wider or taller than the outline: trim it to the outline's own shape, so both ends
+  // of the move have the same proportions, without shifting anything around it.
+  const { width: bw, height: bh } = svg.viewBox.baseVal;
+  const r = svg.getBoundingClientRect();
+  const k = Math.min(r.width / bw, r.height / bh);
+  const mx = (r.width - bw * k) / 2, my = (r.height - bh * k) / 2;
+  Object.assign(svg.style, { width: `${bw * k}px`, height: `${bh * k}px`, margin: `${my}px ${mx}px`, viewTransitionName: 'track-map' });
+  svg.classList.add('trackmap-lifted'); // the whole line, not halfway through drawing itself
+}
+function dropMap(svg) {
+  svg?.classList.remove('trackmap-lifted');
+  for (const k of ['width', 'height', 'margin', 'viewTransitionName']) if (svg) svg.style[k] = '';
+}
+
 function render({ animate = false, soft = false, restore = null } = {}) {
   if (!model) return;
   warmImages(model);
@@ -341,6 +368,7 @@ function render({ animate = false, soft = false, restore = null } = {}) {
     view.init?.(main);
     V.initTabs(main);
     initTableFilters(main);
+    if (!soft) initCharts(main); // a quiet data refresh does not play them again
     document.title = view.title ? `${view.title} · Pole Position Racing` : 'Pole Position Racing';
     markCurrent();
     if (soft) scrollTo(0, y);
@@ -351,7 +379,20 @@ function render({ animate = false, soft = false, restore = null } = {}) {
   const focus = () => { if (!soft) main.querySelector('h1')?.focus({ preventScroll: true }); };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (animate && !reduce && document.startViewTransition) {
-    const vt = document.startViewTransition(() => { update(); return logosReady(); });
+    const to = raceId(), from = shownRace;
+    const out = to ? cardMap(to) : from ? pageMap() : null;
+    let into = null;
+    if (out) liftMap(out);
+    const vt = document.startViewTransition(() => {
+      update();
+      into = out && (to ? pageMap() : cardMap(from));
+      if (into) {
+        if (to) into.classList.replace('trackmap-draw', 'trackmap-hover'); // it arrives drawn already
+        liftMap(into);
+      }
+      return logosReady();
+    });
+    vt.finished.finally(() => dropMap(into));
     // A newer navigation skips the running transition; that is expected, not an error.
     vt.ready.catch(() => {});
     vt.finished.finally(focus);
@@ -359,6 +400,7 @@ function render({ animate = false, soft = false, restore = null } = {}) {
     update();
     if (animate) focus();
   }
+  shownRace = raceId();
 }
 
 // The latest race's track, remembered from the previous visit so the loading screen can outline the same circuit.
@@ -428,6 +470,20 @@ async function retryNow(btn) {
 }
 
 /* ---------- Data ---------- */
+// First visit: the copy of the sheet kept next to the site (data/league.json, requested in index.html) is shown
+// while Google's answer is on its way, unless the sheet itself came first.
+let snapshot = null;
+async function showSnapshot() {
+  const copy = await window.pprSnapshot;
+  if (model || !copy?.texts?.raw) return;
+  try {
+    model = buildModel(copy.texts);
+    texts = copy.texts;
+    dataTime = copy.t;
+    render();
+  } catch (err) { console.warn('Data copy unusable:', err); model = null; texts = null; }
+}
+
 async function refresh() {
   lastFetch = Date.now();
   try {
@@ -446,6 +502,7 @@ async function refresh() {
   } catch (err) {
     console.warn('Sheet refresh failed:', err);
     fetchFailed = true;
+    await snapshot; // the copy next to the site may still be on its way
     if (!model) { showError(); clearTimeout(retryTimer); retryTimer = setTimeout(refresh, 30_000); }
   }
   updateBanner();
@@ -717,6 +774,7 @@ async function boot() {
       render();
     } catch (err) { console.warn('Cached data unusable:', err); model = null; texts = null; }
   }
+  if (!model) snapshot = showSnapshot();
   await refresh();
   warmOffline();
   initPullToRefresh();

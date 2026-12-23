@@ -338,7 +338,7 @@ export function barChart({ items, label, color = 'var(--series-a)', unit = '' })
     <div class="plot">
       <div class="bars" style="--n:${items.length}">
         <div class="ticks" aria-hidden="true">${grid}</div>
-        ${items.map((it) => `<div class="bar-slot">
+        ${items.map((it, i) => `<div class="bar-slot" style="--i:${i}">
           <div class="bar${it.value ? '' : ' bar-zero'}${it.value && it.value === peak ? ' bar-peak' : ''}" tabindex="0" style="--h:${(it.value / top) * 100}%;--c:${color}" data-tip="${esc(it.tip || `${it.label}: ${it.value}${unit}`)}" aria-label="${esc(it.tip || `${it.label}: ${it.value}${unit}`)}">
             ${it.value ? `<span class="bar-val" aria-hidden="true">${esc(fmt.int(it.value))}</span>` : ''}
           </div>
@@ -347,6 +347,19 @@ export function barChart({ items, label, color = 'var(--series-a)', unit = '' })
       </div>
     </div>
   </figure>`;
+}
+
+/** Charts grow from the ground up, once, when they scroll into view. */
+export function initCharts(root) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((list) => {
+    for (const { target, isIntersecting } of list) {
+      if (!isIntersecting) continue;
+      target.classList.replace('chart-wait', 'chart-grow');
+      io.unobserve(target);
+    }
+  }, { threshold: 0.35 });
+  for (const chart of root.querySelectorAll('.chart')) { chart.classList.add('chart-wait'); io.observe(chart); }
 }
 
 export function initTooltip() {
