@@ -116,14 +116,21 @@ function tiltStep(now) {
   if (moving) requestAnimationFrame(tiltStep);
 }
 
-// Scrolled fast, sections would glide in late and seem to jump: those up to a screen away are simply shown beforehand.
+// The entrance movement and a quick scroll get in each other's way (the page stutters and seems to jump), so scrolling
+// quickly ends all of it at once: everything is simply there, as it is after the last of it has played.
 let scrollAt = 0, scrollPos = 0;
-function showAhead() {
+function settleOnScroll() {
   const now = performance.now(), gap = now - scrollAt, moved = Math.abs(scrollY - scrollPos);
   if (gap < 4) return;
   scrollAt = now; scrollPos = scrollY;
-  if (gap > 150 || moved / gap < 2) return; // pixels per millisecond
-  for (const el of document.querySelectorAll('.rise')) if (el.getBoundingClientRect().top < innerHeight * 2) el.classList.remove('rise');
+  if (gap > 150 || moved / gap < 1) return; // pixels per millisecond
+  for (const el of document.querySelectorAll('.rise, .chart-wait, :is(.board, .rec-list, .podium, .grid-flow).wait-view')) el.classList.remove('rise', 'chart-wait', 'wait-view');
+  for (const a of document.getAnimations()) {
+    const el = a.effect?.target;
+    if (a instanceof CSSTransition || !el?.closest?.('main') || el.closest('.fact, .hero')) continue;
+    if (Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish();
+  }
+  document.dispatchEvent(new Event('ppr-settle')); // the counting numbers, see animateCounters in views.js
 }
 
 /** After every page: sections glide in as they come into view, cards tilt towards the mouse. */
@@ -133,7 +140,7 @@ export function initLive(root, { soft } = {}) {
       for (const { target, isIntersecting } of list) {
         if (!isIntersecting) continue;
         io.unobserve(target);
-        if (!target.classList.contains('rise')) continue; // already shown, see showAhead
+        if (!target.classList.contains('rise')) continue; // already shown, see settleOnScroll
         target.classList.remove('rise');
         target.animate([{ opacity: 0, translate: '0 26px' }, { opacity: 1, translate: '0 0' }], { duration: 650, easing: 'cubic-bezier(.2, .8, .2, 1)' });
       }
@@ -142,7 +149,7 @@ export function initLive(root, { soft } = {}) {
   }
   if (root.dataset.tilt) return;
   root.dataset.tilt = '1';
-  addEventListener('scroll', showAhead, { passive: true });
+  addEventListener('scroll', settleOnScroll, { passive: true });
   root.addEventListener('pointermove', (e) => tiltTo(e.pointerType === 'mouse' && !calm() ? e.target.closest('.team-card, .track-card, .race-card-click') : null, e), { passive: true });
   root.addEventListener('pointerleave', () => tiltTo(null));
 }
