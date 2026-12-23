@@ -424,11 +424,22 @@ function tickerBody(model, race) {
     <div class="tick-view"><div class="tick-run" style="--n:${race.entries.length}">${row(false)}${row(true)}</div></div>`;
 }
 
+/** Phones: the small logo in the top bar appears once the big one has gone under that bar (.past-logo, style.css). */
+function watchLogo(big, soft) {
+  const page = document.documentElement;
+  if (!soft) page.classList.remove('past-logo');
+  const bar = document.querySelector('.site-header').offsetHeight;
+  const io = new IntersectionObserver(([e]) => {
+    if (!big.isConnected) io.disconnect(); // another page is open
+    else page.classList.toggle('past-logo', !e.isIntersecting);
+  }, { rootMargin: `-${bar}px 0px 0px` });
+  io.observe(big);
+}
+
 let heroRace = null; // the round on the home page's circuit
 export function home(model, cfg) {
   const s = model.seasons.get(model.currentSeason);
   const last = model.raceList.at(-1);
-  const lastFinished = [...model.seasons.values()].filter((x) => x.finished).at(-1);
   const counters = `<dl class="counters">
     ${statTile(t('home.statSeasons'), count(model.seasonNums.length))}
     ${statTile(t('home.statRaces'), count(model.raceList.length))}
@@ -461,23 +472,21 @@ export function home(model, cfg) {
     ${section(t('home.driverStandings'), miniStandings(model, s.drivers), { id: 'h-drv', action: moreLink('#/standings', t('home.fullStandings')) })}
     ${section(t('home.constructorStandings'), miniStandings(model, s.constructors, { constructors: true }), { id: 'h-con', action: moreLink('#/standings', t('home.fullStandings')) })}
     ${section(t('home.goatTop'), `<ol class="mini">${model.drivers.slice(0, 10).map((d) => `<li>${posBadge(d.goat)}<span class="mini-who">${driverLink(model, d.name)}</span><span class="mini-pts">${pts(d.points)}</span></li>`).join('')}</ol>`, { id: 'h-goat', action: moreLink('#/goat', t('home.fullRanking')) })}
-    ${lastFinished ? section(t('home.lastChampions'), `<div class="champs">
-        <div class="champ"><p class="kicker">${t('common.champion')} · ${t('common.season')} ${lastFinished.n}</p><p class="champ-name">${driverLink(model, lastFinished.champion.name)}</p><p class="sub champ-meta">${teamBadge(lastFinished.champion.lastTeamKey, lastFinished.champion.lastTeam)}</p></div>
-        <div class="champ"><p class="kicker">${t('common.constructorChampion')}</p><p class="champ-name">${teamBadge(lastFinished.constructorChampion.key, lastFinished.constructorChampion.name)}</p>${lineup(model, lastFinished.constructorChampion)}</div>
-      </div>`, { id: 'h-champ', action: moreLink('#/hall-of-fame', t('nav.hof')) }) : ''}
   </div>`;
   return { title: '', html, init: (root, { soft } = {}) => {
     if (!soft) animateCounters(root);
+    watchLogo(root.querySelector('.hero-logo'), soft);
     rotateFacts(root.querySelector('.fact'), facts.map(factCard), pick, (i) => { lastFact = i; });
     const hero = root.querySelector('.hero'), strip = hero.querySelector('.hero-rail'), tick = root.querySelector('.ticker');
     const rounds = [...strip.querySelectorAll('button')];
-    let ticked = last;
+    let ticked = last, placed = false; // the page opens with the strip already at its round; only later changes glide
     const mark = (i) => {
       heroRace = races[i].id;
       if (ticked !== races[i]) { ticked = races[i]; tick.innerHTML = tickerBody(model, ticked); }
       rounds.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
       const b = rounds[i];
-      strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: soft || calm() ? 'auto' : 'smooth' });
+      strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: !placed || calm() ? 'auto' : 'smooth' });
+      placed = true;
     };
     const at = heroAt(soft ? heroRace : last.id); // a quiet data refresh keeps the round someone picked
     mark(at);

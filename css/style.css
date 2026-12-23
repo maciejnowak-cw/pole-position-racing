@@ -745,7 +745,7 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
 }
 
 /* ---------- Home ---------- */
-/* Phones: one column. From 760px two, from 1100px both standings and the GOAT list side by side, the champions below. */
+/* Phones: one column. From 760px both standings side by side with the GOAT list below, from 1100px all three in a row. */
 .grid-home { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 1.25rem; }
 .grid-home .block { margin-block: 1.25rem; }
 @media (width >= 760px) {
@@ -753,9 +753,9 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
   /* The titles share a row, so the lists start at the same height even if one title wraps. */
   .grid-home .block { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; container-type: normal; }
 }
+@media (760px <= width < 1100px) { .grid-home .block:last-child { grid-column: 1 / -1; } }
 @media (width >= 1100px) {
   .grid-home { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .grid-home .block:last-child:nth-child(4) { grid-column: 1 / -1; }
 }
 
 .mini { list-style: none; margin: 0; }
@@ -828,20 +828,16 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
   .podium-who .team > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
-.champs, .champ-banner { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-.champ, .champ-banner > div { padding: 1rem 1.1rem; display: grid; gap: 0.3rem;
-}
+.champ-banner { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.champ-banner > div { padding: 1rem 1.1rem; display: grid; gap: 0.3rem; }
 .champ-name { font: italic 800 clamp(1.4rem, 3vw, 1.9rem) / 1.1 var(--font-display); text-transform: uppercase; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .champ-name .team { color: var(--text); font-weight: 800; }
 .champ-banner { margin-block: 1.25rem 0.5rem; }
-/* Champion/leader cards (home + standings): content centred. */
-:is(.champ, .champ-banner > div) { text-align: center; justify-items: center; }
-:is(.champ, .champ-banner > div) :is(.champ-name, .lineup, .champ-meta) { justify-content: center; }
+/* Champion/leader cards (standings): content centred. */
+.champ-banner > div { text-align: center; justify-items: center; }
+.champ-banner > div :is(.champ-name, .lineup, .champ-meta) { justify-content: center; }
 .champ-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; }
 .champ-meta .team { font-size: 0.95rem; }
-/* Home: the two champion cards stretch to the GOAT list's height; keep their text together in the middle
-   instead of spreading the rows apart. */
-.champ { align-content: center; gap: 0.45rem; }
 .champ-banner-live > div { background: linear-gradient(160deg, rgb(255 255 255 / 0.04), var(--surface) 60%); border-color: var(--line-2); }
 
 /* ---------- Cards ---------- */
@@ -2116,7 +2112,7 @@ main {
   --surface: var(--bg); --surface-2: #17161b; --line: #3a3842; --line-2: #55525f;
   --muted: #b3ada1; --text-2: #dcd7cc; /* small print is lighter than elsewhere: it has no box to stand on */
 }
-.tile, .mini, .rec-list, .board, .chart, .grid-flow, .podium li, .champ, .champ-banner > div, .goat-podium li, .legend, .hof-season, .hof-chips > li,
+.tile, .mini, .rec-list, .board, .chart, .grid-flow, .podium li, .champ-banner > div, .goat-podium li, .legend, .hof-season, .hof-chips > li,
 .track-card, .team-card, .race-card, .tr-item, .tr-more, .table-wrap, .fact, .skel-card, .skel-tile {
   background: none; border: 0 solid var(--line); border-radius: 0;
 }
@@ -2124,14 +2120,14 @@ main {
 .mini, .rec-list, .board, .chart, .grid-flow { padding: 0; }
 
 /* What used to be a tile: a clear line on top (--edge), sides that grow fainter downwards (--foot) and some light (--glow). */
-.tile, .champ, .champ-banner > div, .goat-podium li, .legend, .hof-season, .race-card-click {
+.tile, .champ-banner > div, .goat-podium li, .legend, .hof-season, .race-card-click {
   --edge: #7d7a87; --foot: color-mix(in srgb, var(--edge) 30%, transparent); --glow: rgb(255 255 255 / 0.1);
   border-top: 2px solid var(--edge);
   background:
     linear-gradient(var(--edge), var(--foot)) 0 0 / 1px 100% no-repeat, linear-gradient(var(--edge), var(--foot)) 100% 0 / 1px 100% no-repeat,
     linear-gradient(var(--glow), transparent 85%);
 }
-.tile-accent, .champ, .champ-banner > div, .goat-podium .gp-1, .legend-1 { --edge: var(--gold); --glow: rgb(242 193 78 / 0.2); }
+.tile-accent, .champ-banner > div, .goat-podium .gp-1, .legend-1 { --edge: var(--gold); --glow: rgb(242 193 78 / 0.2); }
 
 /* Home: the league in numbers, under the circuit. */
 .counters { gap: 0; margin: 1.25rem auto 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -2148,7 +2144,7 @@ main {
 .podium li { padding-inline: 0.25rem; border-bottom-width: 1px; }
 .podium .podium-1 { background: linear-gradient(90deg, rgb(242 193 78 / 0.12), transparent 60%); border-color: var(--line); }
 :is(.goat-podium, .hof-legends) { column-gap: clamp(0.75rem, 2vw, 1.5rem); }
-:is(.champs, .champ-banner) { gap: clamp(1rem, 2vw, 1.5rem); }
+.champ-banner { gap: clamp(1rem, 2vw, 1.5rem); }
 .legend-1::after { mask-image: linear-gradient(#000, transparent 80%); } /* the passing gleam fades with the light */
 .hof-wall { row-gap: 1.5rem; }
 .hof-chips { gap: 0.6rem 1.75rem; }
@@ -2222,11 +2218,11 @@ td.c-pts { font: italic 700 1.2rem var(--font-display); }
 .tiles .tile { border: 0; background: none; padding-block: 0.2rem; }
 
 /* What stands out: like the chosen round, a gold line on top and light fading downwards; the rest gets a plain thin line. */
-.champ, .champ-banner > div, .goat-podium li, .legend, .hof-season, .race-card-click {
+.champ-banner > div, .goat-podium li, .legend, .hof-season, .race-card-click {
   --edge: var(--line); --glow: transparent;
   border-top: 1px solid var(--edge); background: linear-gradient(var(--glow), transparent);
 }
-.champ, .champ-banner > div, .goat-podium .gp-1, .legend-1 { --edge: var(--gold); --glow: rgb(242 193 78 / 0.16); border-top-width: 3px; }
+.champ-banner > div, .goat-podium .gp-1, .legend-1 { --edge: var(--gold); --glow: rgb(242 193 78 / 0.16); border-top-width: 3px; }
 .champ-banner-live > div { --edge: var(--gold-lo); --glow: rgb(242 193 78 / 0.1); }
 :is(.goat-podium .gp-2, .legend-2) { --edge: #aeb4bd; --glow: rgb(200 206 216 / 0.09); border-top-width: 3px; }
 :is(.goat-podium .gp-3, .legend-3) { --edge: #b46c3a; --glow: rgb(200 206 216 / 0.07); border-top-width: 3px; }
@@ -2397,3 +2393,39 @@ span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
 .rail-season:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: -4px; }
 @media (hover: hover) { .rail-season small { transition: color 0.2s; } .rail-season:hover small { color: var(--gold-hi); } }
 @media (width < 760px) { .rail-season { margin-inline-start: calc(var(--gutter) - 0.9rem); } .rail-season b { font-size: 1.5rem; } }
+
+/* ---------- Home: room between its parts, so each one reads on its own ---------- */
+.hero-rail button { min-height: 86px; }
+.ticker, .skel-ticker { min-height: 56px; }
+.tick-run { height: 100%; }
+.tick-item { gap: 0.6rem; padding-inline: 1.25rem; }
+.fact { padding-block: 3.25rem; }
+.fact-body, .fact-probe > div { gap: 0.7rem; }
+.grid-home { margin-top: 3.5rem; }
+.grid-home .block-head { margin-bottom: 1.25rem; }
+.mini li { padding-block: 0.75rem; }
+@media (width >= 760px) {
+  .hero { row-gap: 3rem; padding-top: 3.25rem; }
+  .hero h1 + .hero-cta, .hero .counters { margin-top: 2.25rem; }
+  .grid-home { column-gap: clamp(1.75rem, 3vw, 2.75rem); }
+  .skel-hero { min-height: calc(clamp(260px, 46svh, 430px) + 285px); }
+}
+@media (width >= 1100px) { .counters { max-width: 640px; } .grid-home h2 { font-size: clamp(1.2rem, 1.85vw, 1.6rem); white-space: nowrap; } } /* titles on one line */
+@media (width < 760px) {
+  .hero { row-gap: 2.25rem; padding-top: 2.5rem; }
+  .hero h1 + .hero-cta { margin-top: 2rem; }
+  .hero .counters { margin-top: 2rem; }
+  .hero-rail button { min-height: 74px; }
+  .ticker, .skel-ticker { min-height: 52px; }
+  .fact { padding-block: 2.5rem; }
+  .grid-home { margin-top: 2rem; }
+  .grid-home .block { margin-block: 1.5rem; }
+  .grid-home .block-head { margin-bottom: 1rem; }
+  .mini li { padding-block: 0.65rem; }
+  .skel-hero { min-height: 780px; }
+  /* The big logo is right below the top bar here, so the bar shows its own only once that one has scrolled away
+     (.past-logo, see watchLogo in views.js). Its place stays, so the buttons don't move. */
+  .site-logo { transition: opacity 0.25s, translate 0.25s, visibility 0.25s; }
+  html:not(.past-logo) body:has(main .hero, main .skel-hero) .site-logo { visibility: hidden; opacity: 0; translate: 0 8px; }
+  @media (prefers-reduced-motion: reduce) { .site-logo { transition: none; } }
+}
