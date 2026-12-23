@@ -4,7 +4,7 @@ import { readCache, fetchTexts, buildModel } from './data.js';
 import { TRACK_COUNTRY } from './countries.js';
 import { initTooltip, initCharts, initTableFilters, initTableSort, initStickyHeads, esc, SOCIAL, socialIcon } from './ui.js';
 import * as V from './views.js';
-import { TRACK_GEO } from './track-geo.js';
+import { skeletonHtml } from './skeleton.js';
 import { initSearch, openSearch } from './search.js';
 import { initDriverPreview } from './preview.js';
 import { initReveals, initHeadName, onSwipe } from './motion.js';
@@ -443,32 +443,12 @@ function rememberLastTrack() {
   const code = model?.raceList.at(-1)?.track;
   try { if (code && localStorage.getItem(LAST_TRACK_KEY) !== code) localStorage.setItem(LAST_TRACK_KEY, code); } catch { /* storage unavailable */ }
 }
-function skelTrack() {
-  let code = null;
-  try { code = localStorage.getItem(LAST_TRACK_KEY); } catch { /* storage unavailable */ }
-  const g = TRACK_GEO[code];
-  // First visit ever: a generic circuit outline instead.
-  const [vb, d, w] = g ? [g.vb, g.d, 24] : ['0 0 500 300', 'M70 220 L120 90 Q130 62 160 70 L250 96 Q275 103 290 84 L330 40 Q350 20 375 34 L440 80 Q462 96 448 120 L400 190 Q388 208 400 224 L418 246 Q428 262 410 266 L110 266 Q62 266 70 220 Z', 14];
-  return `<svg class="skel-track" viewBox="${vb}" aria-hidden="true" focusable="false"><path d="${d}" stroke-width="${w}"/></svg>`;
-}
 
-// First load with nothing cached: grey placeholder shapes in the layout of the page being opened
-// (the home page or a page with tabs and a table), so the content drops into place without jumps.
+// First load with nothing cached: grey shapes in the layout of the page being opened (see skeleton.js).
 function showSkeleton() {
-  const bar = (cls) => `<span class="skel ${cls}"></span>`;
-  const table = (n) => `<div class="skel-card skel-table">${'<div class="skel-row"><span class="skel skel-pos"></span><span class="skel skel-name"></span><span class="skel skel-num"></span></div>'.repeat(n)}</div>`;
-  const block = (body) => `<div class="skel-block">${bar('skel-head')}${body}</div>`;
-  const home = !path().split('/')[0];
-  const body = home
-    ? `<div class="skel-card skel-hero"><div class="skel-hero-copy">${bar('skel-logo')}${bar('skel-title')}<div class="skel-btns">${bar('skel-btn').repeat(3)}</div></div>${skelTrack()}</div>
-      <div class="skel-counters">${bar('skel-tile').repeat(4)}</div>
-      <div class="skel-card skel-fact">${bar('skel-kicker')}${bar('skel-line')}${bar('skel-who')}</div>
-      <div class="skel-home">
-        <div class="skel-main">${block('<div class="skel-card skel-race"></div>')}<div class="skel-pair">${block(table(10))}${block(table(10))}</div></div>
-        <div class="skel-side">${block(table(10))}</div>
-      </div>`
-    : `${bar('skel-tabs')}${block(table(12))}`;
-  main.innerHTML = `<div class="skeleton" aria-busy="true"><p class="sr-only" role="status">${esc(t('state.loading'))}</p>${body}</div>`;
+  let last = null;
+  try { last = localStorage.getItem(LAST_TRACK_KEY); } catch { /* storage unavailable */ }
+  main.innerHTML = `<div class="skeleton" aria-busy="true"><p class="sr-only" role="status">${esc(t('state.loading'))}</p>${skeletonHtml(path(), last)}</div>`;
 }
 
 // Nothing to show at all: explain what happened and offer a manual retry next to the automatic one.

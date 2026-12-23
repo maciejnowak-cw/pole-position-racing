@@ -106,7 +106,7 @@ function tabs(list, { selected = 0, base = '', home = list[0].slug } = {}) {
 // Rows that scroll sideways on phones get classes for the edges where more cards are hidden
 // (more-start / more-end), which the CSS turns into a fade and an arrow.
 function scrollHints(root) {
-  for (const row of root.querySelectorAll('[role=tablist], .tiles-rail, .milestones, .page-head .badges')) {
+  for (const row of root.querySelectorAll('[role=tablist], .tiles-rail, .milestones, .track-results, .page-head .badges')) {
     if (row.dataset.hints != null) continue;
     row.dataset.hints = '';
     const edges = () => {
@@ -379,7 +379,10 @@ function factCard(f) {
 
 // Screen readers get the final number; the visible digits count up from 0 (see animateCounters).
 const count = (n) => `<span class="vh">${fmt.int(n)}</span><span class="count" data-count="${n}" aria-hidden="true">${fmt.int(n)}</span>`;
-const profileInit = (root, { soft } = {}) => { if (!soft) animateCounters(root); }; // a quiet data refresh does not count again
+const profileInit = (root, { soft } = {}) => { // a quiet data refresh does not count again
+  if (!soft) animateCounters(root);
+  initTrackResults(root);
+};
 
 function animateCounters(root) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -631,16 +634,16 @@ export function season(model, n, { standings = false, tab = '' } = {}) {
 }
 
 /* ---------- GOAT ---------- */
+// A podium figure, e.g. "23 wygrane", with the number in its own tag.
+const podiumStat = (n, noun) => `<span>${fmt.count(n, noun).replace(/^\S+/, '<b>$&</b>')}</span>`;
 export function goat(model) {
   const medal = (d) => (d.goat === 1 ? '<span class="goat" title="G.O.A.T." aria-label="G.O.A.T.">🐐</span>' : posBadge(d.goat));
-  // A podium figure, e.g. "23 wygrane", with the number in its own tag.
-  const stat = (n, noun) => `<span>${fmt.count(n, noun).replace(/^\S+/, '<b>$&</b>')}</span>`;
   const html = `${hiddenHead(t('goat.title'))}
   <ol class="goat-podium">${model.drivers.slice(0, 3).map((d) => `<li class="gp-${d.goat}">
     <span class="gp-rank">${d.goat === 1 ? '🐐' : d.goat}</span>
     <span class="gp-name">${driverLink(model, d.name)}</span>
     <span class="gp-pts">${pts(d.points)} <span class="sub">${t('common.pts')}</span></span>
-    <span class="sub gp-sub">${stat(d.wins, 'win')} ${stat(d.podiums, 'podium')} ${stat(d.poles, 'pole')}</span>
+    <span class="sub gp-sub">${podiumStat(d.wins, 'win')} ${podiumStat(d.podiums, 'podium')} ${podiumStat(d.poles, 'pole')}</span>
   </li>`).join('')}</ol>
   ${table({
     caption: t('goat.title'), filter: true, colsToggle: false,
@@ -869,6 +872,54 @@ function trackForm(model, d) {
 }
 
 /** Under a driver's points chart: whose colours the bars wear, in the order the driver joined the teams. */
+/** Every circuit the driver or team raced on, most points first, coloured by their best result there; picking one shows the numbers. */
+function trackResults(model, { tracks }) {
+  const items = [...tracks.values()].map((r) => {
+    const best = Math.min(...Object.keys(r.finishes).map(Number));
+    return { ...r, best: Number.isFinite(best) ? best : null, kind: r.wins ? 'win' : r.podiums ? 'podium' : r.points ? 'points' : 'none' };
+  }).sort((a, b) => b.points - a.points || b.wins - a.wins || b.podiums - a.podiums || (a.best ?? 99) - (b.best ?? 99));
+  const fact = (label, value) => `<div><dt>${esc(label)}</dt><dd>${value}</dd></div>`;
+  return `<div class="track-results">${items.map((r) => {
+    const name = PHONE_TRACK_NAME[r.code] || model.trackName[r.code] || r.code, g = TRACK_GEO[r.code];
+    const best = r.best ? ordinalPos(r.best) : r.dnfs ? 'DNF' : '—';
+    return `<button type="button" class="tr-item tr-${r.kind}" data-track="${esc(r.code)}" aria-expanded="false" aria-controls="tr-more-${esc(r.code)}" aria-label="${esc(`${name}: ${fmt.int(r.points)} ${t('common.pts')}, ${t('common.bestResult')}: ${best}`)}">
+      ${g ? `<svg viewBox="${g.vb}" aria-hidden="true" focusable="false"><path d="${g.d}"/></svg>` : '<span></span>'}
+      <span class="tr-name">${trackFlag(r.code)}<span>${esc(name)}</span></span><b>${fmt.int(r.points)} <small>${t('common.pts')}</small></b></button>`;
+  }).join('')}${items.map((r) => `<div class="tr-more" id="tr-more-${esc(r.code)}" hidden>
+      ${trackLink(model, r.code)}
+      <dl>${fact(t('common.races'), r.races)}${fact(t('common.wins'), r.wins)}${fact(t('common.podiums'), r.podiums)}${fact(t('common.poles'), r.poles)}${fact(t('common.fl'), r.fl)}${fact(t('common.points'), fmt.int(r.points))}</dl>
+    </div>`).join('')}</div>`;
+}
+function initTrackResults(root) {
+  const box = root.querySelector('.track-results');
+  if (!box) return;
+  const all = [...box.querySelectorAll('.tr-item')], details = [...box.querySelectorAll('.tr-more')];
+  // The numbers open right under the row of the picked circuit; on phones, where all circuits are in one
+  // sideways-scrolling row, below that row.
+  const place = () => {
+    for (const m of details) m.hidden = true;
+    const btn = all.find((b) => b.getAttribute('aria-expanded') === 'true');
+    if (!btn) return;
+    const more = details.find((m) => m.id === btn.getAttribute('aria-controls'));
+    (matchMedia('(width < 600px)').matches ? box : all.filter((b) => b.offsetTop === btn.offsetTop).at(-1)).after(more);
+    more.hidden = false;
+  };
+  box.addEventListener('click', (e) => {
+    const btn = e.target.closest('.tr-item');
+    if (!btn) return;
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    for (const b of all) b.setAttribute('aria-expanded', open && b === btn);
+    place();
+  });
+  // Another width (a turned phone, a resized window) means other rows.
+  let width = box.clientWidth;
+  new ResizeObserver(() => {
+    if (box.clientWidth === width) return;
+    width = box.clientWidth;
+    place();
+  }).observe(box);
+}
+
 function teamKeyRow(seasonsList) {
   const seen = new Map();
   for (const [, s] of seasonsList) { const c = colorFor(s.teamKey, s.team), id = `${s.teamKey}|${c}`; if (!seen.has(id)) seen.set(id, { s, c }); }
@@ -929,17 +980,6 @@ export function driver(model, name) {
       { label: t('common.team'), rowHeader: true, value: (r) => r.name, html: (r) => teamBadge(r.key, r.name) },
       numCol(t('common.races'), (r) => r.races, { keep: true }), numCol(t('common.wins'), (r) => r.wins),
       numCol(t('common.podiums'), (r) => r.podiums), numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' }),
-    ],
-  });
-  const trackRows = [...d.tracks.values()].sort((a, b) => b.points - a.points);
-  const trackTable = table({
-    caption: `${t('common.byTrack')} — ${d.name}`, rows: trackRows, colsToggle: false,
-    columns: [
-      { label: t('common.track'), rowHeader: true, sticky: 2, cls: 'c-driver', value: (r) => model.trackName[r.code] || r.code, html: (r) => trackLink(model, r.code) },
-      numCol(t('common.races'), (r) => r.races, { keep: true }), numCol(t('common.wins'), (r) => r.wins),
-      numCol(t('common.podiums'), (r) => r.podiums), numCol(t('common.polesShort'), (r) => r.poles, { abbr: t('common.poles') }),
-      numCol(t('common.ppr'), (r) => (r.points / r.races).toFixed(3), { html: (r) => fmt.dec(r.points / r.races) }),
-      numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' }),
     ],
   });
   const mates = teammateBattles(model, d.name);
@@ -1006,6 +1046,7 @@ export function driver(model, name) {
         <p class="badges">${badges}</p>
       </div>
     </div>
+    <span class="goat-no" aria-hidden="true">#${d.goat}</span>
   </header>
   ${tiles}
   ${section(t('ms.title'), milestones, { id: 'd-ms' })}
@@ -1013,12 +1054,12 @@ export function driver(model, name) {
     ${section(t('common.seasonPoints'), chart, { id: 'd-sp' })}
     ${section(t('common.finishes'), dist, { id: 'd-fin' })}
   </div>
+  ${section(t('common.byTrack'), trackResults(model, d), { id: 'd-tracks' })}
   ${section(t('driver.seasonTable'), seasonTable, { id: 'd-seasons' })}
   <div class="grid-2">
     ${section(t('common.byTeam'), teamTable, { id: 'd-teams' })}
     ${section(t('common.teammates'), mateTable, { id: 'd-mates' })}
   </div>
-  ${section(t('common.byTrack'), trackTable, { id: 'd-tracks' })}
   ${section(t('common.history'), historyTable, { id: 'd-hist', cls: 'tall' })}</div>`;
   return { title: d.name, html, init: profileInit };
 }
@@ -1109,6 +1150,8 @@ export function team(model, key) {
   const teamTitle = tm.titles.length ? tEntries.findLast((r) => r.season === tm.titles[0]) : null;
   const dt = tm.driverTitles[0];
   const driverTitle = dt ? tEntries.findLast((r) => r.season === dt.season && r.driver === dt.driver) : null;
+  // Races at each track, not starts: the team usually has two cars in one race.
+  const teamTracks = new Map([...tm.tracks].map(([code, r]) => [code, { ...r, races: new Set(tEntries.filter((e) => e.track === code).map((e) => e.race)).size }]));
   const teamMs = milestonesHtml(model, [
     ['ms.firstPoints', pts, pts?.driver],
     ['ms.firstPodium', pod, pod?.driver],
@@ -1135,6 +1178,7 @@ export function team(model, key) {
     <div class="team-id">${teamLogo(key, 'tlogo-xl')}<div><p class="kicker">${esc(tm.info.full)}</p><h1 tabindex="-1">${esc(tm.info.name)}</h1>
     ${names.length > 1 ? `<p class="lead old-names">${names.map((n) => `<span class="old-name">${teamLogo(key, '', n)}${esc(n)}</span>`).join('<span aria-hidden="true">→</span>')}</p>` : ''}
     <p class="badges">${badges}</p></div></div>
+    <span class="goat-no" aria-hidden="true">#${tm.pos}</span>
   </header>
   ${tiles}
   ${teamMs.includes('<li') ? section(t('ms.title'), teamMs, { id: 't-ms' }) : ''}
@@ -1142,6 +1186,7 @@ export function team(model, key) {
     label: `${t('common.seasonPoints')} — ${tm.info.name}`, color: 'var(--team)',
     items: seasonRows.map((r) => ({ label: `S${r.season}`, value: r.points, tip: `${t('common.season')} ${r.season}: ${fmt.int(r.points)} ${t('common.pts')} · P${r.pos}` })),
   }), { id: 't-points' })}
+  ${section(t('common.byTrack'), trackResults(model, { tracks: teamTracks }), { id: 't-tracks' })}
   ${section(t('common.seasons'), table({
     caption: `${t('common.seasons')} — ${tm.info.name}`, rows: seasonRows, colsToggle: false,
     columns: [
@@ -1156,8 +1201,7 @@ export function team(model, key) {
     caption: `${t('team.drivers')} — ${tm.info.name}`, rows: driverRows, colsToggle: false,
     columns: [driverCol(model), numCol(t('common.races'), (r) => r.races), numCol(t('common.wins'), (r) => r.wins, { keep: true }), numCol(t('common.podiums'), (r) => r.podiums), numCol(t('common.polesShort'), (r) => r.poles, { abbr: t('common.poles') }), numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' })],
   }), { id: 't-drivers' })}
-  <div class="grid-2">
-    ${section(t('common.winsList'), table({
+  ${section(t('common.winsList'), table({
       caption: `${t('common.winsList')} — ${tm.info.name}`, rows: [...tm.winsList].reverse(), cls: 'wins-table',
       columns: [
         { label: t('common.season'), type: 'num', sticky: 1, cls: 'c-pos', value: (r) => r.race, html: (r) => seasonTag(r.season) },
@@ -1165,14 +1209,7 @@ export function team(model, key) {
         { label: t('common.driver'), keep: true, cls: 'c-nowrap', value: (r) => r.driver, html: (r) => driverLink(model, r.driver) },
       ],
     }), { id: 't-wins', cls: 'tall' })}
-    ${section(t('team.tracks'), table({
-      caption: `${t('team.tracks')} — ${tm.info.name}`, rows: [...tm.tracks.values()].sort((a, b) => b.points - a.points),
-      columns: [
-        { label: t('common.track'), rowHeader: true, value: (r) => model.trackName[r.code] || r.code, html: (r) => `<a class="who" href="${href.track(r.code)}">${trackFlag(r.code)}${trackNameSpans(model, r.code)}</a>` },
-        numCol(t('common.wins'), (r) => r.wins, { keep: true }), numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' }),
-      ],
-    }), { id: 't-tracks', cls: 'tall' })}
-  </div></div>`;
+</div>`;
   return { title: tm.info.name, html, init: profileInit };
 }
 

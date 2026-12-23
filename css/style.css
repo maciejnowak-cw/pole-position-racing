@@ -636,8 +636,8 @@ td > .pos-cell { display: grid; width: fit-content; margin-inline: auto; }
   /* Every row that scrolls sideways (tabs, stat boxes, milestones; see scrollHints in views.js):
      with more cards past an edge, the left edge fades out; the right edge gets a fade with a gold arrow
      that stays pinned to the screen edge (sticky, over the last visible card) until the row reaches its end. */
-  :is(.tablist, .tiles-rail, .milestones, .badges).more-start { mask-image: linear-gradient(to right, rgb(0 0 0 / 0.25), #000 2.5rem); }
-  :is(.tablist, .tiles-rail, .milestones, .badges).more-end::after {
+  :is(.tablist, .tiles-rail, .milestones, .track-results, .badges).more-start { mask-image: linear-gradient(to right, rgb(0 0 0 / 0.25), #000 2.5rem); }
+  :is(.tablist, .tiles-rail, .milestones, .track-results, .badges).more-end::after {
     content: ''; position: sticky; right: calc(var(--gutter) * -1); z-index: 1; flex: none; width: 3.5rem; margin-left: -3.5rem; margin-right: calc(var(--gutter) * -1);
     pointer-events: none;
     /* Kept quiet: a soft fade and a small, half-transparent arrow. */
@@ -1527,7 +1527,7 @@ a.team-card-name:focus-visible { outline: none; }
   .skeleton .skel { background: linear-gradient(100deg, var(--surface-3) 30%, #2b2b34 50%, var(--surface-3) 70%) 0 0 / 300% 100%; animation: skel 1.6s ease-in-out infinite; }
 }
 @keyframes skel { from { background-position: 100% 0; } to { background-position: 0 0; } }
-.skel-hero { display: grid; align-items: center; gap: 1.5rem; min-height: 411px; padding: clamp(1.25rem, 4vw, 3rem); border-radius: calc(var(--radius) * 1.5); }
+.skel-hero { display: grid; align-items: center; gap: 1.5rem; min-height: 445px; padding: clamp(1.25rem, 4vw, 3rem); border-radius: calc(var(--radius) * 1.5); }
 .skel-hero-copy { display: grid; justify-items: center; gap: 1.1rem; }
 .skel-logo { width: min(340px, 75%); aspect-ratio: 2; border-radius: 14px; }
 .skel-title { width: min(440px, 90%); height: 2.6rem; }
@@ -1567,13 +1567,13 @@ a.team-card-name:focus-visible { outline: none; }
   .skel-side { display: none; }
 }
 @media (width < 760px) {
-  .skel-hero { min-height: 264px; padding-block: 1.75rem; }
+  .skel-hero { min-height: 220px; padding-block: 1.75rem; }
   .skel-track { display: none; }
   .skel-btn { width: 90px; height: 36px; }
   .skel-counters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
   .skel-tile { height: 83px; }
   .skel-tile:nth-child(4) { display: none; }
-  .skel-fact { min-height: 112px; }
+  .skel-fact { min-height: 112px; margin-block-end: 2.7rem; }
   .skel-race { height: 382px; }
   .skel-pair { grid-template-columns: minmax(0, 1fr); }
   .skel-pair > :last-child { display: none; }
@@ -2123,3 +2123,97 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .pv-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.25rem; margin: 0.7rem 0 0; padding-top: 0.6rem; border-top: 1px solid var(--line); text-align: center; }
 .pv-stats dt { color: var(--muted); font: 600 0.6rem var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pv-stats dd { margin: 0; font: italic 700 1.05rem var(--font-display); }
+
+/* Driver and team pages: the all-time rank, large and faint, in the free room beside the name (teams: wide screens only). */
+:is(.driver-head, .team-head) { isolation: isolate; }
+@media (width < 760px) { .team-head .goat-no { display: none; } }
+.goat-no {
+  position: absolute; z-index: -1; right: 0; bottom: 4.4rem; pointer-events: none; user-select: none;
+  font: italic 800 clamp(5rem, 13vw, 9.5rem)/0.75 var(--font-display); letter-spacing: -0.02em; padding-inline-end: 0.06em;
+  color: color-mix(in srgb, var(--team, var(--gold)) 20%, transparent);
+}
+.team-head .goat-no { bottom: 2.6rem; } /* few chips here, so it can sit in the middle of the heading */
+
+/* Driver and team pages: the circuits, coloured by the best result there. */
+.tr-win { --c: var(--gold); } .tr-podium { --c: #a67c2b; } .tr-points { --c: #8f8a80; } .tr-none { --c: #4b4b55; }
+.track-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 0.5rem; }
+.tr-item {
+  display: grid; grid-template-rows: 3.4rem auto auto; justify-items: center; align-items: center; gap: 0.15rem; min-width: 0; padding: 0.7rem 0.3rem 0.5rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text-2); font: 600 0.8rem var(--font-body); cursor: pointer;
+}
+.tr-item svg { width: 3.8rem; height: 3.4rem; overflow: visible; }
+.tr-item path { fill: none; stroke: var(--c); stroke-width: 2.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.tr-name { display: flex; align-items: center; justify-content: center; gap: 0.35rem; max-width: 100%; margin-top: 0.2rem; white-space: nowrap; }
+.tr-name > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.tr-name .flag { width: 1.15em; height: 0.86em; }
+.tr-item small { color: var(--muted); font: 600 0.75em var(--font-body); }
+.tr-item b { color: var(--text); font: italic 700 1.05rem/1 var(--font-display); }
+.tr-none b { color: var(--muted); }
+.tr-item[aria-expanded='true'] { border-color: var(--c); background: var(--surface-3); }
+@media (hover: hover) { .tr-item:hover { background: var(--surface-3); color: var(--text); } }
+.tr-more {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem 2rem; padding: 0.8rem 1rem;
+  background: var(--surface-2); border: 1px solid var(--line-2); border-radius: var(--radius);
+}
+.tr-more[hidden] { display: none; }
+.tr-more dl { display: flex; gap: 0 1.5rem; margin: 0; text-align: center; }
+.tr-more dt { color: var(--muted); font: 600 0.7rem var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.tr-more dd { margin: 0; font: italic 700 1.2rem/1.2 var(--font-display); }
+@media (width < 600px) {
+  /* One row that scrolls sideways to the screen edges, like the stat boxes and milestones. */
+  .track-results {
+    display: flex; padding-block: 1px; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter);
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+  }
+  .track-results::-webkit-scrollbar { display: none; }
+  .track-results > .tr-item { flex: 0 0 calc((100% - 1rem) / 2.8); scroll-snap-align: start; }
+  .track-results + .tr-more { margin-top: 0.5rem; }
+  .tr-item { grid-template-rows: 2.5rem auto auto; padding: 0.55rem 0.2rem 0.4rem; font-size: 0.75rem; border-radius: 10px; }
+  .tr-item svg { width: 2.9rem; height: 2.5rem; }
+  .tr-item path { stroke-width: 2px; }
+  .tr-more { padding: 0.7rem 0.5rem; }
+  .tr-more dl { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem 0.25rem; }
+  .tr-more dt { font-size: 0.62rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .tr-more { animation: fade-in 0.25s ease-out; } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* Loading shapes of the inner pages (skeleton.js): --h height and --g gap above, --hp and --gp the same on phones. */
+.skeleton > [style*='--h'] { margin-top: var(--g); }
+.skeleton > .skel, .skel-cards > .skel-card, .skel-profile, .skel-trackhead { height: var(--h); }
+.skel-h { width: 200px; }
+.skel-back { width: 40px; border-radius: 50%; }
+.skel-pick { border-radius: var(--radius); }
+.skel-tabbar { width: min(560px, 100%); border-radius: var(--radius); }
+.skel-ticker { height: 42px; margin-top: 0.75rem; }
+.skel-cards { display: grid; gap: 0.75rem; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+.skel-teams { gap: 0.9rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.skel-tracks { gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); }
+.skel-podium { display: grid; gap: 0.75rem; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; height: var(--h); }
+.skel-podium > * { height: 82%; }
+.skel-podium > :nth-child(2) { height: 100%; }
+.skel-podium > :nth-child(3) { height: 74%; }
+.skel-profile { display: flex; align-items: flex-start; gap: 1.1rem; border-bottom: 1px solid var(--line); overflow: hidden; }
+.skel-profile > div { flex: 1; min-width: 0; }
+.skel-profile .skel-title { width: min(320px, 85%); height: 3rem; margin-block: 0.6rem; }
+.skel-profile p { display: flex; gap: 0.4rem; margin-top: 1rem; }
+.skel-flag { flex: none; width: 3.2rem; height: 2.4rem; margin-top: 1.9rem; }
+.skel-crest { flex: none; width: 4.5rem; height: 4.5rem; margin-top: 0.6rem; border-radius: 14px; }
+.skel-chip { flex: none; width: 96px; height: 22px; border-radius: 999px; }
+.skel-trackhead { display: grid; grid-template-columns: minmax(0, 1fr) clamp(220px, 32%, 380px); align-items: center; gap: 2rem; border-bottom: 1px solid var(--line); overflow: hidden; }
+.skel-trackhead > div { display: grid; gap: 0.8rem; }
+.skel-trackhead .skel-title { height: 3rem; }
+.skel-trackhead .skel-track { max-height: 230px; }
+@media (width < 760px) {
+  .skeleton > [style*='--h'] { margin-top: var(--gp); }
+  .skeleton > .skel, .skel-cards > .skel-card, .skel-profile, .skel-trackhead { height: var(--hp); }
+  .skel-podium { height: var(--hp); gap: 0.5rem; }
+  .skel-cards { gap: 0.5rem; grid-template-columns: repeat(var(--colsp), minmax(0, 1fr)); }
+  .skel-tracks { gap: 0.75rem; }
+  .skel-rail { display: flex; overflow: hidden; }
+  .skel-rail > .skel-card { flex: 0 0 calc((100% - 1rem) / var(--colsp)); }
+  .skel-trackhead { grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 1.5rem; }
+  .skel-trackhead > div { justify-items: center; width: 100%; }
+  .skel-trackhead .skel-track { display: block; max-width: 260px; max-height: 190px; }
+}

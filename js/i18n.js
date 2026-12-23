@@ -59,7 +59,7 @@ const DICT = {
    
    
     'teams.title': 'Zespoły', 'teams.lead': 'Historyczne nazwy zespołów są połączone z ich następcami.',
-    'team.notFound': 'Nie znaleziono zespołu.', 'team.drivers': 'Kierowcy zespołu', 'team.tracks': 'Punkty na torach',
+    'team.notFound': 'Nie znaleziono zespołu.', 'team.drivers': 'Kierowcy zespołu',
     'tracks.title': 'Tory', 'tracks.lead': '{n} torów w historii ligi.',
     'track.notFound': 'Nie znaleziono toru.', 'track.firstRace': 'Debiut', 'track.winners': 'Zwycięzcy', 'track.bySeason': 'Wyniki w sezonach', 'track.driverTable': 'Kierowcy na tym torze',
     'track.teamTable': 'Zespoły na tym torze', 'track.noRecord': 'Brak danych',
@@ -129,7 +129,7 @@ const DICT = {
    
    
     'teams.title': 'Teams', 'teams.lead': 'Historical team names are merged with their successors.',
-    'team.notFound': 'Team not found.', 'team.drivers': 'Team drivers', 'team.tracks': 'Points by track',
+    'team.notFound': 'Team not found.', 'team.drivers': 'Team drivers',
     'tracks.title': 'Tracks', 'tracks.lead': '{n} tracks in league history.',
     'track.notFound': 'Track not found.', 'track.firstRace': 'Debut', 'track.winners': 'Winners', 'track.bySeason': 'Results by season', 'track.driverTable': 'Drivers at this track',
     'track.teamTable': 'Teams at this track', 'track.noRecord': 'No data',
