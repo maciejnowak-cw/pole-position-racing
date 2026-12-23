@@ -359,16 +359,7 @@ function render({ animate = false, soft = false, restore = null } = {}) {
     const vt = document.startViewTransition(() => { update(); return logosReady(); });
     // A newer navigation skips the running transition; that is expected, not an error.
     vt.ready.catch(() => {});
-    // Scrolling right away ends the fade: the browser may show a still picture until it is over and then jump to
-    // where the page has got to. The heading's focus is left out then as well, not to stop the scroll half way.
-    let scrolled = false;
-    const skip = () => { scrolled = true; vt.skipTransition(); };
-    const input = ['wheel', 'touchmove'];
-    for (const type of input) addEventListener(type, skip, { passive: true, once: true });
-    vt.finished.finally(() => {
-      for (const type of input) removeEventListener(type, skip);
-      if (!scrolled) focus();
-    });
+    vt.finished.finally(focus);
   } else {
     update();
     if (animate) focus();

@@ -399,11 +399,9 @@ function animateCounters(root) {
   const ease = cubicBezier(0.6, 0.1, 0.2, 1); // matches .trackmap-draw .trk-line in style.css
   const start = performance.now() + delay;
   for (const el of els) el.textContent = fmt.int(0);
-  let settled = false; // scrolled quickly: straight to the final numbers (settleOnScroll in live.js); the hero keeps its own pace
-  if (!line) document.addEventListener('ppr-settle', () => { settled = true; }, { once: true });
   const tick = (now) => {
     if (!els[0].isConnected) return; // page changed mid-animation
-    const p = settled ? 1 : Math.min(1, Math.max(0, (now - start) / duration));
+    const p = Math.min(1, Math.max(0, (now - start) / duration));
     for (const el of els) el.textContent = fmt.int(Math.round(+el.dataset.count * ease(p)));
     if (p < 1) requestAnimationFrame(tick);
   };

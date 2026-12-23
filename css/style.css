@@ -1062,12 +1062,11 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 .legend { list-style: none; margin: 0 0 0.5rem; flex-wrap: wrap; font-size: 0.9rem; color: var(--text-2); }
 @container (width < 480px) { .bar-x { font-size: 0.6rem; } .bars { gap: 2px; } }
 /* Bars grow one after another when the chart comes into view (initCharts in ui.js). */
-.chart .bars { contain: layout; } /* the growing bars leave the rest of the page alone */
-.chart-wait .bar { clip-path: inset(100% -20px 0); }
+.chart-wait .bar { height: 0; min-height: 0; }
 .chart-wait .bar-val { opacity: 0; }
 .chart-grow .bar { animation: bar-grow 0.7s cubic-bezier(.22, 1, .36, 1) calc(var(--i) * 25ms) backwards; }
 .chart-grow .bar-val { animation: bar-val-in 0.3s ease-out calc(var(--i) * 25ms + 0.25s) backwards; }
-@keyframes bar-grow { from { clip-path: inset(100% -20px 0); } to { clip-path: inset(-32px -20px 0); } } /* uncovered from below, with room for the number and the glow */
+@keyframes bar-grow { from { height: 0; min-height: 0; } }
 @keyframes bar-val-in { from { opacity: 0; } }
 /* Single-series bar chart with a labelled value axis. */
 .plot { position: relative; padding: 1.4rem 0 0; }
@@ -2272,7 +2271,6 @@ td.c-pts { font: italic 700 1.2rem var(--font-display); }
 .spots { display: grid; gap: 0.75rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .spot {
   position: relative; overflow: hidden; display: grid; gap: 0.2rem; align-content: start; justify-items: center; text-align: center; min-width: 0;
-  contain: layout; /* its number counts up: only the card itself is laid out again, not the page */
   /* Like the season's leaders: a gold line on top and gold light fading into the black page. */
   padding: 1rem 1.1rem 1.05rem; border-top: 3px solid var(--gold); background: linear-gradient(rgb(242 193 78 / 0.16), transparent);
 }
@@ -2295,14 +2293,14 @@ td.c-pts { font: italic 700 1.2rem var(--font-display); }
 @media (width < 640px) { .bb-extra { display: none; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .board.wait-view li::before { scale: 0 1; }
+  .board.wait-view li::before { width: 0; }
   .board.in-view li::before { animation: bb-run 0.8s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 60ms) backwards; }
   .st-records .wait-view > .rec { opacity: 0; }
   .st-records .in-view > .rec { animation: rec-in 0.5s cubic-bezier(.2, .8, .2, 1) backwards; }
   .st-records .rec:nth-child(2) { animation-delay: 0.08s; } .st-records .rec:nth-child(3) { animation-delay: 0.16s; } .st-records .rec:nth-child(4) { animation-delay: 0.24s; }
   .st-records .rec:nth-child(5) { animation-delay: 0.32s; } .st-records .rec:nth-child(6) { animation-delay: 0.4s; }
 }
-@keyframes bb-run { from { scale: 0 1; } } /* not the width: that would lay the page out again in every frame */
+@keyframes bb-run { from { width: 0; } }
 @keyframes rec-in { from { opacity: 0; translate: -18px 0; } }
 
 /* ---------- Buttons: round and see-through, with a thin grey frame ---------- */
