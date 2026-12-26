@@ -9,7 +9,7 @@ import {
   statTile, section, hiddenHead, backLink, SOCIAL, socialIcon, table, barChart, sprintBadge, sprintFlag, fold,
   PHONE_TRACK_NAME,
 } from './ui.js';
-import { rotateFacts, initGridFlow, onSwipe, slideIn, calm } from './motion.js';
+import { rotateFacts, initGridFlow, fitCountry, onSwipe, slideIn, calm } from './motion.js';
 import { canvas3d, tower, initRace3d, initLap3d, placeOf } from './live.js';
 
 /* ---------- shared bits ---------- */
@@ -1324,8 +1324,10 @@ export function race(model, id) {
   const html = `${backLink(r.season === model.currentSeason ? '#/standings' : href.season(r.season))}<header class="page-head track-head race-head">
     <div>
       <p class="kicker">${raceSummary(model, r)} <span class="sub">${t('common.raceNo', { n: r.id })}</span>${sprintBadge(r)}</p>
-      <h1 tabindex="-1" class="track-title">${trackFlag(r.track)}<span>${esc(name)}</span></h1>
-      <p class="lead"><a class="who" href="${href.track(r.track)}"><span>${esc(fmt.country(TRACK_COUNTRY[r.track]))}</span></a></p>
+      <div class="race-title">
+        <h1 tabindex="-1" class="track-title">${trackFlag(r.track)}<span>${esc(name)}</span></h1>
+        <p class="lead"><a class="who" href="${href.track(r.track)}"><span>${esc(fmt.country(TRACK_COUNTRY[r.track]))}</span></a></p>
+      </div>
     </div>
     <div class="track-hero">${trackMap(r.track, { draw: true, label: name })}</div>
     ${tower(model, r)}
@@ -1356,6 +1358,7 @@ export function race(model, id) {
   ${gridFlow(model, r)}
   ${rnav}`;
   return { title: `${name} — S${r.season} R${r.round}`, html, init: (root) => {
+    fitCountry(root.querySelector('.race-title'));
     initGridFlow(root);
     const head = root.querySelector('.track-head');
     initRace3d(head, head.querySelector('.track-hero'), [r], { area: placeOf(head.querySelector('.c3d'), head.querySelector('.track-hero'), { tall: 1100 }) });

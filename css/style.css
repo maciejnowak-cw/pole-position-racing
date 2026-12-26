@@ -962,6 +962,8 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 @media (width < 760px) {
   .track-head > div { width: 100%; }
   .track-head:not(.track-page) :is(.kicker, h1, .lead) { justify-content: center; text-align: center; }
+  .race-title { margin-inline: auto; }
+  .race-title .who { flex: none; } /* a long country spreads to both sides of the name's middle */
   .track-head:not(.track-page) .track-hero .trackmap { max-height: min(230px, 36vh); }
 }
 /* Phones: name, map, facts and seasons one under another, the name centred above the map. */
@@ -1149,9 +1151,12 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 .race-chip { display: inline-flex; gap: 0.5rem; align-items: center; }
 .race-nav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 2rem; }
 /* Plain links, no button around them; the name is set like the circuits on the home page. */
-.race-nav a { color: var(--text-2); text-decoration: none; padding: 0.6rem 0; transition: color 0.2s; }
-.race-nav .rn-track { font: italic 700 1.15rem var(--font-display); text-transform: uppercase; }
-.race-nav .sub { margin-inline: 0.2rem; font-size: 0.82rem; }
+/* Arrow, flag, name and round stand on one middle line, that of the capitals (text-box cuts the lines of text down to
+   them), with the same gaps on both sides. */
+.race-nav a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 43px; color: var(--text-2); text-decoration: none; padding: 0.6rem 0; transition: color 0.2s; }
+.race-nav .rn-track { display: inline-flex; align-items: center; gap: 0.45rem; font: italic 700 1.15rem var(--font-display); text-transform: uppercase; }
+.race-nav .rn-track > span:last-child, .race-nav .sub { text-box: trim-both cap alphabetic; }
+.race-nav .sub { font-size: 0.82rem; }
 .race-nav .rn-arrow { display: inline-block; color: var(--muted); transition: color 0.2s, translate 0.2s; }
 @media (hover: hover) {
   .race-nav a:hover, .race-nav a:hover .rn-arrow { color: var(--gold-hi); }
@@ -1160,18 +1165,23 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 /* Track page: the country flag in front of the track's name, sized to the big letters. */
 .track-title { display: flex; align-items: center; gap: 0.25em; }
 .track-title .flag { width: 0.8em; height: 0.6em; border-radius: 0.06em; }
-.race-nav .flag { vertical-align: -0.12em; margin-inline-end: 0.2em; }
+/* Race page: the country stands under the circuit's name (past the flag and its gap) and, but for phones, never reaches further than it. */
+.race-title { --size: clamp(2.2rem, 6vw, 4.2rem); width: fit-content; max-width: 100%; }
+.race-title h1 { font-size: var(--size); }
+.race-title .lead { box-sizing: border-box; width: 0; min-width: 100%; padding-inline-start: calc(var(--size) * 1.05); line-height: 1.25; }
+.race-nav .flag { flex: none; margin: 0; }
 /* Phones: previous race on the left, next on the right, side by side – short track name over the season and round. */
 @media (width < 600px) {
   .race-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
-  .race-nav a { display: grid; align-items: center; column-gap: 0.55rem; row-gap: 0.1rem; min-width: 0; }
-  .race-nav .rn-track { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .race-nav .sub { margin: 0; font-size: 0.8rem; }
+  .race-nav a { display: grid; align-items: center; column-gap: 0.55rem; row-gap: 0.5rem; min-width: 0; }
+  .race-nav .rn-track { min-width: 0; }
+  .race-nav .rn-track > span:last-child { min-width: 0; padding-block: 0.3em; margin-block: -0.3em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* the padding keeps the accents */
+  .race-nav .sub { font-size: 0.8rem; }
   .race-nav .rn-arrow { grid-row: 1 / span 2; }
   .rn-prev { grid-template-columns: auto minmax(0, 1fr); }
   .rn-prev .rn-arrow { grid-column: 1; }
   .rn-prev :is(.rn-track, .sub) { grid-column: 2; }
-  .rn-next { grid-template-columns: minmax(0, 1fr) auto; text-align: end; }
+  .rn-next { grid-template-columns: minmax(0, 1fr) auto; justify-items: end; text-align: end; }
   .rn-next .rn-arrow { grid-column: 2; grid-row: 1 / span 2; }
   .rn-next :is(.rn-track, .sub) { grid-column: 1; }
 }

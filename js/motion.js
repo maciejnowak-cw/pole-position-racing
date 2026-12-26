@@ -115,7 +115,33 @@ export function rotateFacts(box, cards, at, shown) {
   box.addEventListener('click', (e) => { if (!e.target.closest('a')) box.classList.toggle('paused'); });
 }
 
-/* ---------- Race page: from the grid to the flag ---------- */
+/* ---------- Race page ---------- */
+/** The country under the circuit's name is never wider than the name: a slightly smaller print does for most, the rest
+    takes two lines. Phones have the room beside the name, so there it stays in one line, as long as it is. */
+export function fitCountry(box) {
+  const name = box?.querySelector('h1 > span:last-child'), country = box?.querySelector('.lead span');
+  if (!name || !country) return;
+  const width = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
+  const fit = () => {
+    const st = country.style;
+    st.cssText = 'white-space: nowrap';
+    if (matchMedia('(width < 760px)').matches) return;
+    const room = width(name) - 1;
+    let k = room / width(country);
+    if (k < 0.8) {
+      st.cssText = 'width: min-content'; // as wide as its longest word
+      k = room / country.getBoundingClientRect().width;
+      st.cssText = 'text-wrap: balance';
+    }
+    if (k < 1) st.fontSize = `${k}em`;
+    st.maxWidth = `${room + 1}px`;
+  };
+  new ResizeObserver(fit).observe(box.parentElement);
+  document.fonts?.ready.then(fit);
+  fit();
+}
+
+/* From the grid to the flag */
 export function initGridFlow(root) {
   for (const box of root.querySelectorAll('.grid-flow')) {
     const svg = box.querySelector('svg'), lines = [...svg.querySelectorAll('path')], rows = lines.length;
