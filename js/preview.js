@@ -40,7 +40,7 @@ function teamContent(tm) {
       ${teamLogo(tm.key, 'pv-logo')}
       <div><p class="pv-name">${esc(tm.info.name)}</p><p class="pv-sub">${esc(tm.info.full)}</p></div>
       <div class="pv-badges">
-        <span class="pv-goat ${tm.pos <= 3 ? 'pv-goat-top' : ''}">#${tm.pos}</span>
+        <span class="pv-goat ${tm.pos <= 3 ? 'pv-goat-top' : ''}">#${tm.pos} GOAT</span>
         ${titles(t('common.champion'), tm.driverTitles.length)}
         ${titles(t('pv.constructors'), tm.titles.length)}
       </div>
