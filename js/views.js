@@ -9,7 +9,7 @@ import {
   statTile, section, hiddenHead, backLink, SOCIAL, socialIcon, table, barChart, sprintBadge, sprintFlag, fold,
   PHONE_TRACK_NAME,
 } from './ui.js';
-import { rotateFacts, initGridFlow, fitCountry, onSwipe, slideIn, calm } from './motion.js';
+import { rotateFacts, initGridFlow, fitHeading, onSwipe, slideIn, calm } from './motion.js';
 import { canvas3d, tower, initRace3d, initLap3d, placeOf } from './live.js';
 
 /* ---------- shared bits ---------- */
@@ -1358,7 +1358,7 @@ export function race(model, id) {
   ${gridFlow(model, r)}
   ${rnav}`;
   return { title: `${name} — S${r.season} R${r.round}`, html, init: (root) => {
-    fitCountry(root.querySelector('.race-title'));
+    fitHeading(root.querySelector('.race-title'));
     initGridFlow(root);
     const head = root.querySelector('.track-head');
     initRace3d(head, head.querySelector('.track-hero'), [r], { area: placeOf(head.querySelector('.c3d'), head.querySelector('.track-hero'), { tall: 1100 }) });

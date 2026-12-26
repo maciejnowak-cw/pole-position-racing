@@ -1167,8 +1167,14 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 /* The flag is as tall as the capitals (0.7em) and stands on their line, which is a touch below the middle of the text's box. */
 .track-title .flag { width: 0.933em; height: 0.7em; border-radius: 0.06em; translate: 0 0.047em; }
 /* Race page: the country stands under the circuit's name (past the flag and its gap) and, but for phones, never reaches further than it. */
-.race-title { --size: clamp(2.2rem, 6vw, 4.2rem); width: fit-content; max-width: 100%; }
-.race-title h1 { font-size: var(--size); }
+.race-head > div:first-child { --size: calc(clamp(2.2rem, 6vw, 4.2rem) * var(--fit, 1)); } /* --fit: fitHeading in motion.js keeps the name in one line */
+.race-title { width: fit-content; max-width: 100%; }
+.race-title h1 { font-size: var(--size); white-space: nowrap; }
+/* Wide screens: two left edges – season over the flag (and as wide), round over the name and the country. */
+@media (width >= 760px) {
+  .race-head .kicker .race-chip { gap: calc(var(--size) * 0.25); }
+  .race-head .kicker .tag { box-sizing: border-box; width: calc(var(--size) * 0.933); justify-content: center; text-align: center; }
+}
 .race-title .lead { box-sizing: border-box; width: 0; min-width: 100%; padding-inline-start: calc(var(--size) * 1.183); line-height: 1.25; }
 .race-nav .flag { flex: none; margin: 0; }
 /* Phones: previous race on the left, next on the right, side by side – short track name over the season and round. */

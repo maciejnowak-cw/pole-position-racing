@@ -116,13 +116,18 @@ export function rotateFacts(box, cards, at, shown) {
 }
 
 /* ---------- Race page ---------- */
-/** The country under the circuit's name is never wider than the name: a slightly smaller print does for most, the rest
+/** Race page: the circuit's name stays in one line; where its column is too narrow, flag and name shrink together.
+    The country under the circuit's name is never wider than the name: a slightly smaller print does for most, the rest
     takes two lines. Phones have the room beside the name, so there it stays in one line, as long as it is. */
-export function fitCountry(box) {
+export function fitHeading(box) {
   const name = box?.querySelector('h1 > span:last-child'), country = box?.querySelector('.lead span');
   if (!name || !country) return;
   const width = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
+  const col = box.parentElement;
   const fit = () => {
+    col.style.removeProperty('--fit');
+    const over = col.clientWidth / box.querySelector('h1').scrollWidth;
+    if (over < 1) col.style.setProperty('--fit', Math.floor(over * 1000) / 1000);
     const st = country.style;
     st.cssText = 'white-space: nowrap';
     if (matchMedia('(width < 760px)').matches) return;
@@ -136,7 +141,7 @@ export function fitCountry(box) {
     if (k < 1) st.fontSize = `${k}em`;
     st.maxWidth = `${room + 1}px`;
   };
-  new ResizeObserver(fit).observe(box.parentElement);
+  new ResizeObserver(fit).observe(col);
   document.fonts?.ready.then(fit);
   fit();
 }
