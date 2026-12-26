@@ -2003,7 +2003,7 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 
 /* Home: the season's rounds along the bottom of the hero; a click puts that race on the circuit. */
 .hero-rail {
-  grid-column: 1 / -1; display: flex; min-width: 0; margin-inline: calc(var(--side) * -1); padding-inline: var(--side); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  grid-column: 1 / -1; justify-self: stretch; display: flex; min-width: 0; margin-inline: calc(var(--side) * -1); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
   border-top: 1px solid var(--line);
 }
 .hero-rail::-webkit-scrollbar { display: none; }
@@ -2023,7 +2023,6 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .hero-rail .trk-line { stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
 .hero-rail button:not([aria-pressed='true']) .trk-line { stroke: var(--gold-lo); }
 @media (width < 760px) {
-  .hero-rail { justify-self: stretch; padding-inline: 0; }
   .hero-rail button { flex-basis: 10.8rem; min-height: 60px; gap: 0.6rem; padding-inline: 0.7rem; font-size: 1rem; }
   .hero-rail .trackmap { width: 38px; height: 32px; }
 }
@@ -2311,8 +2310,7 @@ span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
 /* The lines around the choice of races and the strip of results only hint at the edge. */
 .hero-rail, .ticker, .tick-label { border-color: rgb(200 206 220 / 0.1); }
 /* The season the rounds belong to, at the head of their row. */
-.rail-season { box-sizing: border-box; width: 8.5rem; justify-content: center; }
-.rail-season { flex: none; display: grid; align-content: center; justify-items: center; margin-inline-start: -0.9rem; color: var(--text); text-decoration: none; text-transform: uppercase; }
+.rail-season { flex: none; display: grid; align-content: center; justify-items: center; color: var(--text); text-decoration: none; text-transform: uppercase; }
 .rail-season b { font: italic 800 1.75rem/1 var(--font-display); background: var(--gold-grad); background-clip: text; -webkit-background-clip: text; color: transparent; padding-inline: 0.1em; }
 .rail-season:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: -4px; }
 @media (hover: hover) { .rail-season small { transition: color 0.2s; } .rail-season:hover small { color: var(--gold-hi); } }
@@ -2320,12 +2318,14 @@ span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
 @media (width < 760px) {
   .tick-label > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-@media (width < 760px) { .rail-season { margin-inline-start: calc(var(--gutter) - 0.9rem); } .rail-season b { font-size: 1.5rem; } }
+@media (width < 760px) { .rail-season { margin-inline-start: calc(var(--gutter) - 0.9rem); padding-inline: 0.9rem; } /* starts where the flag above it does */ .rail-season b { font-size: 1.5rem; } }
 
 /* ---------- Home: room between its parts, so each one reads on its own ---------- */
 .hero-rail button { min-height: 86px; }
 .ticker { min-height: 56px; }
-@media (width >= 760px) { .ticker { padding-inline-start: 0; } .tick-label { padding-inline: 1.25rem; } } /* the circuit stands at the window's edge: more room for the drivers */
+/* The circuit stands at the window's edge: more room for the drivers. Its column is as wide as the longest name and the
+   season below shares it, so both stay centred on each other and neither moves when the round changes. */
+@media (width >= 760px) { .ticker { padding-inline-start: 0; } .tick-label, .rail-season { box-sizing: border-box; min-width: 9rem; justify-content: center; padding-inline: 1.25rem; } }
 .tick-run { height: 100%; }
 .tick-item { gap: 0.6rem; padding-inline: 1.25rem; }
 @media (width >= 1100px) { .counters { max-width: 640px; } }

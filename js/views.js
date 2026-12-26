@@ -424,8 +424,10 @@ export function home(model, cfg) {
   lastFact = pick; lastSeed = factSeed;
   const fact = facts[pick];
   // Hero: the latest race on its circuit in 3D; the strip below it picks another round, and they follow one another by themselves.
-  const races = s.races.includes(last) ? s.races.filter((r) => TRACK_GEO[r.track]) : [last];
-  const heroAt = (id) => Math.max(0, races.findIndex((r) => r.id === id));
+  // A circuit without a map yet (new to the league) is left out: the hero then opens on the latest round that has one.
+  const mapped = s.races.includes(last) ? s.races.filter((r) => TRACK_GEO[r.track]) : [];
+  const races = mapped.length ? mapped : [last];
+  const heroAt = (id) => { const k = races.findIndex((r) => r.id === id); return k < 0 ? races.length - 1 : k; };
   const rail = `<div class="hero-rail" role="group" aria-label="${esc(t('live.pickRace'))}"><a class="rail-season" href="#/season/${s.n}"><small>${t('common.season')}</small> <b>${s.n}</b></a>${races.map((r) => `<button type="button" aria-pressed="${r === last}">${trackMap(r.track)}<span><small>${t('common.round')} ${r.round}</small>${trackFlag(r.track)}${esc(PHONE_TRACK_NAME[r.track] || model.trackName[r.track] || r.track)}</span></button>`).join('')}</div>`;
   // .home-top fills the window: the fact under the menu, the results laid over the hero just above the rounds (style.css).
   const html = `
