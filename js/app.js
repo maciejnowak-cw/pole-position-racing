@@ -332,7 +332,6 @@ function logosReady() {
 function render({ animate = false, soft = false, restore = null } = {}) {
   if (!model) return;
   warmImages(model);
-  rememberLastTrack();
   buildFooter();
   pending = false;
   const view = resolve();
@@ -366,18 +365,9 @@ function render({ animate = false, soft = false, restore = null } = {}) {
   }
 }
 
-// The latest race's track, remembered from the previous visit so the loading screen can outline the same circuit.
-const LAST_TRACK_KEY = 'ppr-last-track';
-function rememberLastTrack() {
-  const code = model?.raceList.at(-1)?.track;
-  try { if (code && localStorage.getItem(LAST_TRACK_KEY) !== code) localStorage.setItem(LAST_TRACK_KEY, code); } catch { /* storage unavailable */ }
-}
-
-// First load with nothing cached: grey shapes in the layout of the page being opened (see skeleton.js).
+// First load with nothing cached: the page being opened with grey bars instead of words (see skeleton.js).
 function showSkeleton() {
-  let last = null;
-  try { last = localStorage.getItem(LAST_TRACK_KEY); } catch { /* storage unavailable */ }
-  main.innerHTML = `<div class="skeleton" aria-busy="true"><p class="sr-only" role="status">${esc(t('state.loading'))}</p>${skeletonHtml(path(), last)}</div>`;
+  main.innerHTML = `<p class="sr-only" role="status">${esc(t('state.loading'))}</p><div class="skeleton" aria-hidden="true" inert>${skeletonHtml(path())}</div>`;
 }
 
 // Nothing to show at all: explain what happened and offer a manual retry next to the automatic one.

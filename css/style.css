@@ -1385,47 +1385,24 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 @keyframes nf-run { to { stroke-dashoffset: -1; } }
 
 /* ---------- Loading skeleton ---------- */
-.skel { display: block; border-radius: 6px; background: var(--surface-3); }
-
+/* skeleton.js draws the page with its own classes; here only the bars, flags and logos turn into grey shapes. Circuits are left out: their place stays empty. */
+.skeleton { --sk: rgb(220 215 204 / 0.13); --team: #55525f; pointer-events: none; }
+.sk { display: inline-block; width: calc(var(--w) * 1em); max-width: 100%; height: 0.7em; border-radius: 0.12em; background: var(--sk); transform: skewX(-8deg); }
+.sk-box { display: inline-block; background: var(--sk); }
+.skeleton > .block:first-child { margin-block-start: 0; }
+.skeleton .tlogo.sk-box { border-radius: 22%; scale: 0.85; }
+.skeleton :is(.tag, .pos, .m) { background: var(--sk); }
+.skeleton .team::before { background: var(--sk); }
+.skeleton .ico-brand { border-radius: 50%; background: var(--sk); }
+.sk-chart { height: 222px; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(90deg, transparent 0 1.2%, var(--sk) 1.2% 5.4%, transparent 5.4% 6.6%) bottom / 100% 60% no-repeat; }
+.skeleton *, .skeleton *::before, .skeleton *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: no-preference) {
-  .skeleton .skel { background: linear-gradient(100deg, var(--surface-3) 30%, #2b2b34 50%, var(--surface-3) 70%) 0 0 / 300% 100%; animation: skel 1.6s ease-in-out infinite; }
+  /* The whole page breathes at once; the logo on the home page is the real one, so it stays still. */
+  .skeleton > :not(.home-top), .skeleton > .home-top > :not(.hero), .skeleton .hero > *, .skeleton .hero-cta { animation: sk-breathe 1.6s ease-in-out infinite !important; }
+  .skeleton .hero > .hero-copy { animation: none !important; }
 }
-@keyframes skel { from { background-position: 100% 0; } to { background-position: 0 0; } }
-.skel-hero { display: grid; align-items: center; gap: 1.5rem; min-height: 514px; padding: clamp(1.25rem, 4vw, 3rem); border-radius: calc(var(--radius) * 1.5); }
-.skel-hero-copy { display: grid; justify-items: center; gap: 1.1rem; }
-.skel-logo { width: min(500px, 80%); aspect-ratio: 2.06; border-radius: 14px; }
-.skel-title { width: min(440px, 90%); height: 2.6rem; }
-.skel-btns { display: flex; gap: 0.6rem; }
-.skel-btn { width: 112px; height: 42px; }
-/* Outline of the latest race's track (or a generic circuit on a first visit); it pulses gently while data loads. */
-.skel-track { width: 100%; max-width: 460px; max-height: min(300px, 45vh); justify-self: center; }
-.skel-track path { fill: none; stroke: var(--surface-3); stroke-linejoin: round; stroke-linecap: round; }
-@media (prefers-reduced-motion: no-preference) {
-  .skel-track path { animation: skel-pulse 1.6s ease-in-out infinite; }
-}
-@keyframes skel-pulse { 50% { stroke: #2b2b34; } }
-.skel-counters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-block: 1.5rem; }
-.skel-tile { height: 97px; }
-.skel-kicker { width: 90px; height: 12px; }
-.skel-line { width: min(380px, 80%); height: 22px; }
-.skel-who { width: min(220px, 60%); height: 16px; }
-.skel-table { padding: 0.35rem 1rem; }
-.skel-row { display: flex; align-items: center; gap: 0.8rem; padding-block: 0.7rem; border-bottom: 1px solid var(--line); }
-.skel-row:last-child { border-bottom: 0; }
-.skel-pos { width: 28px; height: 22px; flex-shrink: 0; }
-.skel-name { width: 55%; max-width: 180px; height: 14px; }
-.skel-num { width: 40px; height: 16px; margin-inline-start: auto; flex-shrink: 0; }
-@media (width >= 760px) {
-  .skel-hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-}
-@media (width < 760px) {
-  .skel-hero { padding-block: 1.75rem; }
-  .skel-track { display: none; }
-  .skel-btn { width: 90px; height: 36px; }
-  .skel-counters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
-  .skel-tile { height: 83px; }
-  .skel-tile:nth-child(4) { display: none; }
-}
+@media (width < 760px) { .sk-chart { height: 192px; } }
+@keyframes sk-breathe { 50% { opacity: 0.55; } }
 
 /* ---------- Dock (phones): section links at the bottom instead of the top menu ---------- */
 .dock { display: none; }
@@ -1931,43 +1908,6 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 @media (prefers-reduced-motion: no-preference) { .tr-more { animation: fade-in 0.25s ease-out; } }
 @keyframes fade-in { from { opacity: 0; } }
 
-/* Loading shapes of the inner pages (skeleton.js): --h height and --g gap above, --hp and --gp the same on phones. */
-.skeleton > [style*='--h'] { margin-top: var(--g); }
-.skeleton > .skel, .skel-cards > .skel-card, .skel-profile, .skel-trackhead { height: var(--h); }
-.skel-h { width: 200px; }
-.skel-back { width: 40px; border-radius: 50%; }
-.skel-pick { border-radius: var(--radius); }
-.skel-tabbar { width: min(560px, 100%); border-radius: var(--radius); }
-.skel-cards { display: grid; gap: 0.75rem; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
-.skel-teams { gap: 0.5rem; }
-.skel-tracks { gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); }
-.skel-podium { display: grid; gap: 0.75rem; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; height: var(--h); }
-.skel-podium > * { height: 82%; }
-.skel-podium > :nth-child(2) { height: 100%; }
-.skel-podium > :nth-child(3) { height: 74%; }
-.skel-profile { display: flex; align-items: flex-start; gap: 1.1rem; border-bottom: 1px solid var(--line); overflow: hidden; }
-.skel-profile > div { flex: 1; min-width: 0; }
-.skel-profile .skel-title { width: min(320px, 85%); height: 3rem; margin-block: 0.6rem; }
-.skel-profile p { display: flex; gap: 0.4rem; margin-top: 1rem; }
-.skel-flag { flex: none; width: 3.2rem; height: 2.4rem; margin-top: 1.9rem; }
-.skel-crest { flex: none; width: 4.5rem; height: 4.5rem; margin-top: 0.6rem; border-radius: 14px; }
-.skel-chip { flex: none; width: 96px; height: 22px; border-radius: 999px; }
-.skel-trackhead { display: grid; grid-template-columns: minmax(0, 1fr) clamp(220px, 32%, 380px); align-items: center; gap: 2rem; border-bottom: 1px solid var(--line); overflow: hidden; }
-.skel-trackhead > div { display: grid; gap: 0.8rem; }
-.skel-trackhead .skel-title { height: 3rem; }
-.skel-trackhead .skel-track { max-height: 230px; }
-@media (width < 760px) {
-  .skeleton > [style*='--h'] { margin-top: var(--gp); }
-  .skeleton > .skel, .skel-cards > .skel-card, .skel-profile, .skel-trackhead { height: var(--hp); }
-  .skel-podium { height: var(--hp); gap: 0.5rem; }
-  .skel-cards { gap: 0.5rem; grid-template-columns: repeat(var(--colsp), minmax(0, 1fr)); }
-  .skel-tracks { gap: 0.75rem; }
-  .skel-rail { display: flex; overflow: hidden; }
-  .skel-rail > .skel-card { flex: 0 0 calc((100% - 1rem) / var(--colsp)); }
-  .skel-trackhead { grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 1.5rem; }
-  .skel-trackhead > div { justify-items: center; width: 100%; }
-  .skel-trackhead .skel-track { display: block; max-width: 260px; max-height: 190px; }
-}
 
 /* ---------- 3D circuits (stage.js, live.js) ---------- */
 /* The canvas lies behind the whole heading, wider than the heading itself, so its floor fades out before any edge.
@@ -2058,7 +1998,7 @@ main {
   --muted: #b3ada1; --text-2: #dcd7cc; /* small print is lighter than elsewhere: it has no box to stand on */
 }
 .tile, .rec-list, .board, .chart, .grid-flow, .champ-banner > div, .goat-podium li, .legend, .hof-season, .hof-chips > li,
-.track-card, .team-card, .race-card, .tr-item, .tr-more, .table-wrap, .fact, .skel-card, .skel-tile {
+.track-card, .team-card, .race-card, .tr-item, .tr-more, .table-wrap, .fact {
   background: none; border: 0 solid var(--line); border-radius: 0;
 }
 .table-wrap { background: var(--bg); }
@@ -2078,9 +2018,6 @@ main {
 .counters { gap: 0; margin: 1.25rem auto 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .counters .tile { padding: 0.15rem 0.5rem; }
 
-.skel-hero-track { display: grid; justify-items: center; width: 100%; }
-.skel-hero-track .skel-counters { width: min(560px, 100%); margin-block: 0.9rem 0; }
-.skel-hero-track .skel-tile { height: 60px; }
 .counters .tile { border: 0 solid var(--line); background: none; }
 
 /* Champions */
@@ -2109,7 +2046,6 @@ tbody :is(th, td) { border-top: 0; border-bottom: 1px solid var(--line); }
 .tower { border-radius: 0; }
 .head-pin-box { margin: 0; border-radius: 0; }
 .site-footer { background: var(--bg); }
-.skel-hero { min-height: calc(100svh - var(--site-header-h, 64px) - clamp(1.25rem, 3vw, 2.5rem) - var(--dock-room, 0px)); padding-inline: 0; }
 
 @media (width >= 760px) and (width < 1100px) {
   .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
