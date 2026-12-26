@@ -1743,10 +1743,6 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .fact-probe { position: absolute; inset: 0 1.25rem auto; display: block; visibility: hidden; }
 /* The thin line at the bottom runs out as the next fact approaches; it is also the timer (rotateFacts in motion.js). */
 .fact-bar { position: absolute; inset: auto 0 0; height: 2px; background: rgb(242 193 78 / 0.5); transform: scaleX(0); transform-origin: left; }
-.fact-bar.run { animation: fact-run 9s linear; }
-:is(.fact.off-screen, .fact.paused, .fact:focus-within) .fact-bar { animation-play-state: paused; }
-@media (hover: hover) { .fact:hover .fact-bar { animation-play-state: paused; } }
-@keyframes fact-run { to { transform: scaleX(1); } }
 .fact-title { font: italic 800 clamp(1.25rem, 3vw, 1.6rem) / 1.15 var(--font-display); text-transform: uppercase; }
 /* Flag + first word of a track name in a fact title: kept together on one line (see factTrack in views.js). */
 .fact-track { white-space: nowrap; }
@@ -2298,7 +2294,6 @@ span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
   .btn-social:hover { --fill: color-mix(in srgb, var(--brand) 82%, #000); border-color: var(--fill); background: var(--fill); color: #fff; } /* a shade darker, so white reads well on it */
   .btn-social:hover .ico-brand { color: #fff; }
 }
-/* Beside each other, the social links and the league's numbers stand on one line at the foot of the hero. */
 @media (width >= 760px) {
   .hero { --foot: 60px; align-items: end; row-gap: 1.75rem; padding-top: 2.25rem; }
   .hero .hero-cta, .hero .counters { min-height: var(--foot); align-items: center; align-content: center; }
@@ -2338,6 +2333,8 @@ span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
 /* Nothing follows it: the footer starts right under it. */
 main:has(> .home-top) { padding-bottom: 0; }
 main:has(> .home-top) ~ .site-footer { margin-top: 0; }
+/* It hardly scrolls, so on computers the top bar does not show how far down the page is. */
+@media (width >= 760px) { body:has(.home-top) .site-header::after { display: none; } }
 /* It fills the window. The hero lies behind all the rows (the fact under the menu, the logo and the circuit, the running
    results, the rounds); the fact and the results are laid over its first row and the last but one. */
 .home-top {
@@ -2370,7 +2367,7 @@ main:has(> .home-top) ~ .site-footer { margin-top: 0; }
 @media (width >= 1100px), (width >= 760px) and (orientation: landscape) {
   .home-top { grid-template-rows: auto minmax(0, 1fr) auto auto; }
   .hero-copy, .hero-track { grid-row: 2; padding-block: 1rem 2.25rem; }
-  .hero-copy { grid-template-rows: minmax(0, 1fr) auto; }
+  .hero-copy { align-content: center; } /* the social links right under the logo, the two of them in the middle */
   .hero-logo { width: min(500px, 100%, 62svh); } /* smaller in a low window, so the rounds still fit in */
   .map3d { min-height: 190px; }
   .hero h1 + .hero-cta, .hero .counters { margin-top: 1.5rem; }

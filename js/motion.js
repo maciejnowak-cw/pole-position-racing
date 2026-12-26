@@ -47,6 +47,7 @@ export function slideIn(el, dir, px = 24) {
 }
 
 /* ---------- Home: the rotating fact ---------- */
+const FACT_MS = 9000; // how long each one stays
 /** cards: every fact as HTML; `at` is the one shown first; `shown(i)` tells the page which one is up now. */
 export function rotateFacts(box, cards, at, shown) {
   const body = box?.querySelector('.fact-body'), bar = box?.querySelector('.fact-bar');
@@ -76,7 +77,8 @@ export function rotateFacts(box, cards, at, shown) {
   let n = 0, width = 0;
   new ResizeObserver(() => { if (box.clientWidth !== width) { width = box.clientWidth; measure(); } }).observe(box);
   document.fonts?.ready.then(() => { if (box.isConnected) measure(); });
-  let busy = false;
+  let busy = false, time = 0;
+  const tell = (ms) => { time = ms; bar.style.transform = `scaleX(${Math.min(1, ms / FACT_MS)})`; };
   const go = async (dir) => {
     if (busy) return;
     busy = true;
@@ -87,17 +89,29 @@ export function rotateFacts(box, cards, at, shown) {
     for (const a of body.getAnimations()) a.cancel();
     slideIn(body, dir, 20);
     shown(order[n]);
-    bar.classList.remove('run');
-    void bar.offsetWidth; // the bar starts over
-    bar.classList.add('run');
+    tell(0); // the bar starts over
     busy = false;
   };
   onSwipe(box, go);
   if (calm()) return;
-  // The bar is the clock: it stops under the mouse, while a link has focus and when the card is off screen.
-  bar.addEventListener('animationend', () => go(1));
-  bar.classList.add('run');
-  new IntersectionObserver(([e]) => box.classList.toggle('off-screen', !e.isIntersecting)).observe(box);
+  // The bar is the clock: it stops under the mouse, while a link has focus and when the card is off screen. It is drawn
+  // here frame by frame: a CSS animation, paused, jumped back from where the browser had already drawn it.
+  const held = matchMedia('(hover: hover)').matches ? ':hover, :focus-within, .paused' : ':focus-within, .paused';
+  let frame = 0, before = 0;
+  const step = (now) => {
+    if (!box.isConnected) return;
+    if (before && !busy && !box.matches(held)) {
+      tell(time + Math.min(100, now - before));
+      if (time >= FACT_MS) go(1);
+    }
+    before = now;
+    frame = requestAnimationFrame(step);
+  };
+  new IntersectionObserver((list) => {
+    cancelAnimationFrame(frame);
+    before = 0;
+    if (list.at(-1).isIntersecting) frame = requestAnimationFrame(step);
+  }).observe(box);
   box.addEventListener('click', (e) => { if (!e.target.closest('a')) box.classList.toggle('paused'); });
 }
 
