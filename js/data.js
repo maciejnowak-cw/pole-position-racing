@@ -252,7 +252,7 @@ export function buildModel(texts) {
       const country = nat.get(r.driver) || '';
       d = blankStats({
         name: r.driver, country, flag: countryCode(country), entries: [], seasons: new Map(), teams: new Map(),
-        tracks: new Map(), titles: [], hatTricks: 0, positions: {},
+        tracks: new Map(), titles: [], teamTitles: [], hatTricks: 0, positions: {},
       });
       driverMap.set(r.driver, d);
     }
@@ -271,6 +271,9 @@ export function buildModel(texts) {
       d.seasons.set(s.n, { points: sd.points, pos: sd.pos, races: sd.races, wins: sd.wins, podiums: sd.podiums, finished: s.finished, team: sd.lastTeam, teamKey: sd.lastTeamKey });
     }
     if (s.champion) driverMap.get(s.champion.name).titles.push(s.n);
+    // The constructors' title counts for the two drivers with the most races for the winning team that season
+    // (points decide a tie, see c.lineup), so not for someone who only stood in.
+    for (const m of s.constructorChampion?.lineup.slice(0, 2) || []) driverMap.get(m.name).teamTitles.push(s.n);
   }
   const drivers = [...driverMap.values()];
   for (const d of drivers) {

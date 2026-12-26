@@ -31,7 +31,7 @@ const DICT = {
     'common.timeline': 'Wyniki wyścig po wyścigu',
 
     'common.driversCount': 'Kierowców', 'common.winnersCount': 'Różnych zwycięzców',
-    'common.driverTitles': 'Tytuły kierowców', 'common.winsList': 'Zwycięstwa', 'common.legend': 'Legenda',
+    'pv.constructors': 'Konstr.', 'common.driverTitles': 'Tytuły kierowców', 'common.winsList': 'Zwycięstwa', 'common.legend': 'Legenda',
     'common.sprint': 'Sprint', 'common.sprintHint': 'Runda z wyścigiem sprinterskim', 'common.lineup': 'Skład', 'common.qualiRecordShort': 'Najszybsze pole',
     'race.sprintNote': 'W tej rundzie odbył się również wyścig sprinterski. Punkty w klasyfikacji zawierają punkty zdobyte w sprincie.',
 
@@ -96,7 +96,7 @@ const DICT = {
     'common.timeline': 'Race-by-race results',
 
     'common.driversCount': 'Drivers', 'common.winnersCount': 'Different winners',
-    'common.driverTitles': 'Drivers’ titles', 'common.winsList': 'Victories', 'common.legend': 'Legend',
+    'pv.constructors': 'Constr.', 'common.driverTitles': 'Drivers’ titles', 'common.winsList': 'Victories', 'common.legend': 'Legend',
     'common.sprint': 'Sprint', 'common.sprintHint': 'Round with a sprint race', 'common.lineup': 'Line-up', 'common.qualiRecordShort': 'Fastest pole',
     'race.sprintNote': 'This round also included a sprint race. Points in the classification include points scored in the sprint.',
 
