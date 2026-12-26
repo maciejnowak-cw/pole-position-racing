@@ -816,11 +816,9 @@ export function stats(model) {
 }
 
 /**
- * Best and worst track by average finishing position (DNFs left out), among tracks with at least
- * two classified finishes. Needs three such tracks, otherwise "best" and "worst" say little.
+ * Best and worst track by average position, among tracks with at least two races. A DNF counts with the place
+ * the league's sheet gives it, behind everyone who finished. Needs three such tracks, otherwise "best" and "worst" say little.
  */
-// Short names for tracks better known by another name than their town.
-const CHIP_TRACK_NAME = { FRA: 'Paul Ricard' };
 // Full track name, plus the short phone name (see PHONE_TRACK_NAME) that CSS swaps in on narrow screens.
 function trackNameSpans(model, code) {
   const full = model.trackName[code] || code, short = PHONE_TRACK_NAME[code];
@@ -830,7 +828,7 @@ function trackNameSpans(model, code) {
 function trackForm(model, d) {
   const byTrack = new Map();
   for (const e of d.entries) {
-    if (!e.pos || e.dnf) continue;
+    if (!e.pos) continue;
     const x = byTrack.get(e.track) || { code: e.track, sum: 0, n: 0 };
     x.sum += e.pos; x.n++; byTrack.set(e.track, x);
   }
@@ -838,10 +836,10 @@ function trackForm(model, d) {
   if (list.length < 3) return [];
   list.sort((a, b) => a.avg - b.avg || b.n - a.n);
   const best = list[0], worst = list[list.length - 1];
-  // Short track name; the average finish is in the hover hint only.
-  const short = (code) => CHIP_TRACK_NAME[code] || TRACK_GEO[code]?.loc || model.trackName[code] || code;
+  // Short track name; the numbers are in the hover hint only.
+  const short = (code) => PHONE_TRACK_NAME[code] || model.trackName[code] || code;
   const one = (key, x) => chip(`${esc(t(key))}: ${trackFlag(x.code)}${esc(short(x.code))}`,
-    { link: href.track(x.code), title: `${model.trackName[x.code] || x.code} · P${fmt.dec(x.avg, 1)} · ${t('common.trackFormHint', { n: x.n })}` });
+    { link: href.track(x.code), title: t('common.trackFormHint', { n: x.n, avg: fmt.dec(x.avg, 1) }) });
   return [one('common.bestTrack', best), one('common.worstTrack', worst)];
 }
 
