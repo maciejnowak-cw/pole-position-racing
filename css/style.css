@@ -349,6 +349,7 @@ a.chip { text-decoration: none; }
 }
 .note-sprint { margin-block-end: 1rem; border-inline-start-color: #6fcfff; background: rgb(80 200 255 / 0.08); }
 .sprint-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #6fcfff; vertical-align: 0.1em; }
+.legend-note .sprint-dot { position: static; } /* in a line of text, not on a flag */
 /* Sprint rounds: a small blue dot on the top-right corner of the flag in the round head. */
 th.c-sprint .round-head > span:first-child { position: relative; display: inline-flex; }
 th.c-sprint .round-head > span:first-child::after {
@@ -728,7 +729,7 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
 .btn-discord { --brand: #5865f2; }
 .btn-youtube { --brand: #ff3b3b; }
 .btn-twitch { --brand: #a970ff; }
-.btn-social .ico-brand { color: var(--brand); }
+.btn-social .ico-brand { color: var(--brand); transition: color 0.2s; }
 @media (width < 760px) {
   .hero-cta:has(.btn-social:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; width: min(100%, 440px); }
   .hero-cta .btn-social { gap: 0.35rem; padding-inline: 0.45rem; font-size: 0.88rem; letter-spacing: 0.04em; }
@@ -2152,7 +2153,7 @@ td.c-pts { font: italic 700 1.2rem var(--font-display); }
 .hof-season { --edge: var(--team); --glow: color-mix(in srgb, var(--team) 18%, transparent); border-top-width: 3px; }
 /* Teams: the same dark card as the preview on hover; the team's colour only edges the top. */
 .team-card, .track-card { border: 1px solid rgb(200 206 220 / 0.2); border-top: 3px solid var(--team, var(--gold)); border-radius: 12px; background: #08080a; } /* circuits: all in the gold of the open page's name in the menu */
-@media (hover: hover) { :is(.team-card, .track-card):hover { border-color: var(--team, var(--gold)) rgb(200 206 220 / 0.45) rgb(200 206 220 / 0.45); } }
+@media (hover: hover) { :is(.team-card, .track-card):hover { border-color: var(--team, var(--gold)); } }
 /* Races, like the rounds in the strip: the gold line runs in under the mouse. */
 .race-card-click { position: relative; }
 .race-card-click::before { content: ''; position: absolute; inset: -1px 0 auto; height: 3px; background: var(--gold-grad); scale: 0 1; transform-origin: 0 50%; transition: scale 0.4s cubic-bezier(.2, .8, .2, 1); }
@@ -2292,10 +2293,11 @@ span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
 }
 
 /* The league's social links stay in the background: no fill and quiet lettering; only the signs keep their colour. */
-.btn-social { transition: border-color 0.2s, color 0.2s; min-height: 40px; border-color: rgb(200 206 220 / 0.1); background: none; color: var(--muted); font-size: 0.98rem; }
+.btn-social { transition: border-color 0.2s, background-color 0.2s, color 0.2s; min-height: 40px; border-color: rgb(200 206 220 / 0.1); background: none; color: var(--muted); font-size: 0.98rem; }
 .btn-social .ico-brand { width: 18px; height: 18px; }
 @media (hover: hover) {
-  .btn-social:hover { border-color: var(--brand); background: none; color: var(--text); }
+  .btn-social:hover { --fill: color-mix(in srgb, var(--brand) 82%, #000); border-color: var(--fill); background: var(--fill); color: #fff; } /* a shade darker, so white reads well on it */
+  .btn-social:hover .ico-brand { color: #fff; }
 }
 /* Beside each other, the social links and the league's numbers stand on one line at the foot of the hero. */
 @media (width >= 760px) {
@@ -2308,16 +2310,14 @@ span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
 @media (width < 760px) { .btn-social { min-height: 44px; } } /* easy to hit with a finger */
 /* The lines around the choice of races and the strip of results only hint at the edge. */
 .hero-rail, .ticker, .tick-label { border-color: rgb(200 206 220 / 0.1); }
-/* The season the rounds belong to, at the head of their row. It shares one column with the circuit's name in the strip
-   below, as wide as the longest name, so both stay centred on each other whatever the round. */
-.rail-season, .tick-label { box-sizing: border-box; width: 8.5rem; justify-content: center; }
+/* The season the rounds belong to, at the head of their row. */
+.rail-season { box-sizing: border-box; width: 8.5rem; justify-content: center; }
 .rail-season { flex: none; display: grid; align-content: center; justify-items: center; margin-inline-start: -0.9rem; color: var(--text); text-decoration: none; text-transform: uppercase; }
 .rail-season b { font: italic 800 1.75rem/1 var(--font-display); background: var(--gold-grad); background-clip: text; -webkit-background-clip: text; color: transparent; padding-inline: 0.1em; }
 .rail-season:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: -4px; }
 @media (hover: hover) { .rail-season small { transition: color 0.2s; } .rail-season:hover small { color: var(--gold-hi); } }
 /* Phones: the strip starts with the flag alone, so more of the results fit (the name stays for screen readers). */
 @media (width < 760px) {
-  .tick-label { width: auto; }
   .tick-label > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (width < 760px) { .rail-season { margin-inline-start: calc(var(--gutter) - 0.9rem); } .rail-season b { font-size: 1.5rem; } }
@@ -2325,6 +2325,7 @@ span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
 /* ---------- Home: room between its parts, so each one reads on its own ---------- */
 .hero-rail button { min-height: 86px; }
 .ticker { min-height: 56px; }
+@media (width >= 760px) { .ticker { padding-inline-start: 0; } .tick-label { padding-inline: 1.25rem; } } /* the circuit stands at the window's edge: more room for the drivers */
 .tick-run { height: 100%; }
 .tick-item { gap: 0.6rem; padding-inline: 1.25rem; }
 @media (width >= 1100px) { .counters { max-width: 640px; } }
