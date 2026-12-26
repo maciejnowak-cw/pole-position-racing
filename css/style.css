@@ -215,8 +215,9 @@ abbr[title] { text-decoration: none; cursor: help; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .lang::before { transition: translate 0.28s cubic-bezier(.6, .1, .2, 1); }
-  .lang button { transition: color 0.28s; }
+  /* Not before the page is there: the chosen language must not fade in on every refresh. */
+  body:not(:has(> main > noscript)) .lang::before { transition: translate 0.28s cubic-bezier(.6, .1, .2, 1); }
+  body:not(:has(> main > noscript)) .lang button { transition: color 0.28s; }
 }
 @media (hover: hover) { .lang button:hover:not([aria-pressed='true']) { color: var(--text); } }
 /* Header controls (language switch, search, menu) in the phone dock's style, at every width: dark glass with a light rim,
@@ -2284,8 +2285,10 @@ span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
 
 /* ---------- Home: one screen ---------- */
 /* Nothing follows it: the footer starts right under it. */
-main:has(> .home-top) { padding-bottom: 0; }
-main:has(> .home-top) ~ .site-footer { margin-top: 0; }
+main:has(> .home-top, > .skeleton > .home-top) { padding-bottom: 0; }
+main:has(> .home-top, > .skeleton > .home-top) ~ .site-footer { margin-top: 0; }
+/* Until the page is there, the empty footer would flash its gold line at the bottom of the window. */
+main:has(> noscript, > .skeleton) ~ .site-footer { visibility: hidden; }
 /* It hardly scrolls, so on computers the top bar does not show how far down the page is. */
 @media (width >= 760px) { body:has(.home-top) .site-header::after { display: none; } }
 /* It fills the window. The hero lies behind all the rows (the fact under the menu, the logo and the circuit, the running
