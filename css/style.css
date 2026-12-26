@@ -1164,11 +1164,12 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 }
 /* Track page: the country flag in front of the track's name, sized to the big letters. */
 .track-title { display: flex; align-items: center; gap: 0.25em; }
-.track-title .flag { width: 0.8em; height: 0.6em; border-radius: 0.06em; }
+/* The flag is as tall as the capitals (0.7em) and stands on their line, which is a touch below the middle of the text's box. */
+.track-title .flag { width: 0.933em; height: 0.7em; border-radius: 0.06em; translate: 0 0.047em; }
 /* Race page: the country stands under the circuit's name (past the flag and its gap) and, but for phones, never reaches further than it. */
 .race-title { --size: clamp(2.2rem, 6vw, 4.2rem); width: fit-content; max-width: 100%; }
 .race-title h1 { font-size: var(--size); }
-.race-title .lead { box-sizing: border-box; width: 0; min-width: 100%; padding-inline-start: calc(var(--size) * 1.05); line-height: 1.25; }
+.race-title .lead { box-sizing: border-box; width: 0; min-width: 100%; padding-inline-start: calc(var(--size) * 1.183); line-height: 1.25; }
 .race-nav .flag { flex: none; margin: 0; }
 /* Phones: previous race on the left, next on the right, side by side – short track name over the season and round. */
 @media (width < 600px) {
@@ -2000,7 +2001,7 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
   .race-head .tower { grid-area: tower; }
 }
 @media (width >= 1100px) {
-  .race-head { grid-template: 'copy map tower' auto / minmax(0, 1.15fr) minmax(0, 1.6fr) 18.5rem; }
+  .race-head { grid-template: 'copy map tower' auto / minmax(0, 1.25fr) minmax(0, 1.6fr) 18.5rem; }
 }
 @media (width < 760px) {
   .tower { --rh: 32px; width: 100%; }
