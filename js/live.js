@@ -50,7 +50,9 @@ function initTower(box, pick) {
 export const placeOf = (canvas, el, { tall = 0 } = {}) => (w, h) => {
   const c = canvas.getBoundingClientRect(), r = el.getBoundingClientRect(), x = r.left - c.left, y = r.top - c.top;
   if (!tall || (innerWidth >= 760 && innerWidth < tall)) return { x, y, w: r.width, h: r.height };
-  return innerWidth < 760 ? { x: x - 16, y, w: r.width + 32, h: r.height } : { x: x - 24, y: 14, w: r.width + 48, h: h - 28 };
+  // The canvas starts behind the top bar; the circuit keeps clear of it.
+  const under = Math.max(0, document.querySelector('.site-header').offsetHeight - (c.top + scrollY));
+  return innerWidth < 760 ? { x: x - 16, y, w: r.width + 32, h: r.height } : { x: x - 24, y: under + 14, w: r.width + 48, h: h - under - 28 };
 };
 
 /** Replays the races in `box` one after another, from races[at]; onRace(i) when another one starts. While hold() is true

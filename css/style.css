@@ -85,14 +85,20 @@ abbr[title] { text-decoration: none; cursor: help; }
 .site-header {
   position: sticky; top: 0; z-index: 30;
   /* See-through and blurred: the colours of the page pass softly underneath. */
-  background: linear-gradient(rgb(6 5 4 / 0.94), rgb(6 5 4 / 0.72));
+  background: linear-gradient(rgb(6 5 4 / calc(0.94 * var(--head-on))), rgb(6 5 4 / calc(0.72 * var(--head-on))));
   -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
 }
+/* The light and the grid at the top of a page run up behind the bar, so it has no background of its own until the page is
+   scrolled (.is-top: initStickyHeads in ui.js). */
+@property --head-on { syntax: '<number>'; inherits: false; initial-value: 1; }
+.site-header { transition: --head-on 0.25s ease; }
+.site-header.is-top { --head-on: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* A gold line along its bottom edge shows how far down the page you are. */
 .site-header::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: var(--gold-grad); transform-origin: 0 50%; scale: 0 1; }
 @supports (animation-timeline: scroll()) {
   .site-header::after { animation: scrolled linear both; animation-timeline: scroll(root); }
 }
+.site-header.is-top::after { opacity: 0; } /* a page with nothing to scroll would show the whole line */
 @keyframes scrolled { from { scale: 0 1; } to { scale: 1 1; } }
 .header-inner {
   max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter);
@@ -235,27 +241,6 @@ main:focus { outline: none; }
 .block-head h2::before {
   content: ''; width: 0.9rem; height: 0.9em; background: var(--gold-grad); clip-path: var(--slant); flex-shrink: 0;
 }
-.more { font: 600 0.9rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); text-decoration: none; white-space: nowrap; }
-@media (hover: hover) { .more:hover { color: var(--gold-hi); text-decoration: underline; } }
-/* A section's "full table" link is just an arrow button (phones and desktop) on the right of its title
-   (the label stays as the link's text for screen readers, at zero size). */
-.block-head:has(> .more) { flex-wrap: nowrap; align-items: center; }
-.block-head > .more {
-  flex: none; position: relative; width: 2.25rem; height: 2.25rem; margin-block: -0.25rem;
-  font-size: 0; letter-spacing: 0; border-radius: 999px; -webkit-tap-highlight-color: transparent;
-  background: rgb(22 22 26 / 0.78); border: 1px solid rgb(255 255 255 / 0.1);
-  box-shadow: 0 6px 18px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.06);
-}
-.block-head > .more > span { display: none; }
-.block-head > .more::after {
-  /* Centred over the button on its own, so the zero-size label text can't push it off centre. */
-  content: ''; position: absolute; inset: 0; margin: auto; width: 1rem; height: 1rem; background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-.block-head > .more:active { background: rgb(242 193 78 / 0.14); }
-@media (hover: hover) { .block-head > .more:hover { color: var(--gold-hi); text-decoration: none; border-color: rgb(242 193 78 / 0.5); } }
-/* Home: the arrow sits beside the title. */
-.grid-home .block-head:has(> .more) { flex-direction: row; align-items: center; justify-content: space-between; }
 .grid-2 { display: grid; gap: 0 clamp(1rem, 3vw, 2rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
 .grid-2 > .block { margin-block: clamp(1.25rem, 3vw, 2rem); }
 /* A page whose heading is hidden starts with a section: no extra gap above it, so it lines up with the other pages. */
@@ -278,9 +263,14 @@ main > .sr-only:first-child + .block { margin-block-start: 0; }
 /* ---------- Atoms ---------- */
 .flag {
   display: inline-block; width: 1.3em; height: 0.975em; line-height: 1; border-radius: 2px; flex-shrink: 0;
-  background-size: cover; background-position: center; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14);
+  background-size: cover; background-position: center;
 }
-.flag-empty { background: var(--surface-3); box-shadow: none; }
+.flag-empty { background: var(--surface-3); }
+/* Flags with black at the edge, drawn here with a lighter black so they do not melt into the page. */
+.flag:is(.fi-be, .fi-de, .fi-ae) { --ink: #353439; }
+.flag.fi-be { background-image: linear-gradient(90deg, var(--ink) 33.3%, #ffd90c 33.3% 66.7%, #f31830 66.7%); }
+.flag.fi-de { background-image: linear-gradient(var(--ink) 33.3%, #f00 33.3% 66.7%, #fc0 66.7%); }
+.flag.fi-ae { background-image: linear-gradient(90deg, #f00 34.4%, transparent 34.4%), linear-gradient(#00732f 33.3%, #fff 33.3% 66.7%, var(--ink) 66.7%); }
 .flag-xl .flag { width: 3.2rem; height: 2.4rem; border-radius: 4px; }
 .who { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .who a, a.who { font-weight: 600; text-decoration: none; }
@@ -746,27 +736,6 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
 }
 
 /* ---------- Home ---------- */
-/* Phones: one column. From 760px both standings side by side with the GOAT list below, from 1100px all three in a row. */
-.grid-home { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 1.25rem; }
-.grid-home .block { margin-block: 1.25rem; }
-@media (width >= 760px) {
-  .grid-home { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1rem, 3vw, 2rem); }
-  /* The titles share a row, so the lists start at the same height even if one title wraps. */
-  .grid-home .block { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; container-type: normal; }
-}
-@media (760px <= width < 1100px) { .grid-home .block:last-child { grid-column: 1 / -1; } }
-@media (width >= 1100px) {
-  .grid-home { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-.mini { list-style: none; margin: 0; }
-.mini li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; }
-
-.mini-who { display: flex; align-items: center; gap: 0.5rem; min-width: 0; overflow: hidden; }
-.mini-who .who { overflow: hidden; }
-.mini-who .who a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mini-team { margin-inline-start: auto; display: inline-flex; }
-.mini-pts { font: italic 700 1.15rem var(--font-display); }
 
 .race-card {
   display: grid; grid-template-columns: minmax(110px, 160px) minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1rem;
@@ -808,25 +777,6 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
   .race-card h3 a, .race-card .kicker { justify-content: center; }
   .race-facts div { justify-items: center; }
   .race-facts dd, .race-facts .pair { justify-content: center; }
-}
-
-.podium { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; }
-.podium li {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.9rem; align-items: center;
-  padding: 0.7rem 1rem;
-}
-
-.podium-who { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; min-width: 0; }
-.podium-who .who a { font-size: 1.05rem; }
-.podium-pts { font: italic 700 1.3rem var(--font-display); white-space: nowrap; }
-/* Phones: driver and team stay on one line – the team as its logo (its name kept for screen readers),
-   a long driver name ends in an ellipsis instead of wrapping. */
-@media (width < 600px) {
-  .podium-who { flex-wrap: nowrap; gap: 0.6rem; }
-  .podium-who .who { min-width: 0; }
-  .podium-who .who a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .podium-who .team { flex: none; }
-  .podium-who .team > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 .champ-banner { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
@@ -971,15 +921,11 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 }
 /* The team logo is taller than the name, so it spans kicker + name to avoid stretching the name row. */
 .team-head .team-id > .tlogo-xl { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
-/* Team page: chart and a soft glow behind the heading in the team's colour instead of gold. */
-.team-page { --team-hi: color-mix(in oklab, var(--team) 65%, #fff); }
+/* A soft glow in the team's colour behind the heading. */
 :is(.team-page > .team-head, .driver-head.has-team)::before {
   content: ''; position: absolute; z-index: -1; pointer-events: none; inset: -7rem auto auto calc(var(--gutter) * -1);
   width: min(620px, 100vw); height: 20rem; background: radial-gradient(closest-side, color-mix(in srgb, var(--team) 22%, transparent), transparent);
 }
-.team-page .bar-peak { background: linear-gradient(to top, var(--team), var(--team-hi)); box-shadow: 0 0 16px color-mix(in srgb, var(--team) 35%, transparent); }
-.team-page .bar-peak .bar-val { color: var(--team-hi); }
-.team-page .bar:not(.bar-peak) { background: color-mix(in oklab, var(--team) 72%, var(--surface)); }
 :is(.team-head, .driver-head.has-team) { border-bottom-color: color-mix(in srgb, var(--team) 40%, var(--line)); }
 :is(.team-head, .driver-head.has-team)::after { background: var(--team); }
 .track-head { align-items: center; }
@@ -1131,9 +1077,11 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 
 /* Season summary: the same cards, side by side when there is room. */
 .season-sum { display: grid; gap: 0.75rem; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
-.season-sum .sum-track { font-size: 0.82rem; gap: 0.35rem; } /* the track is a side note to the driver's name */
-.season-sum .sum-track .flag { width: 1.3em; height: 0.95em; }
-/* A long list of winners (more than five): smaller names and flags. */
+/* As in the milestones: the side note (circuit, place) is in the same size as the driver, so both stand on one line; only the driver is bold. */
+.season-sum .rec-meta, .season-sum .rec-meta .sub { font-size: 1rem; }
+.season-sum .sum-track { font-weight: 400; }
+.season-sum .rec-who:has(.sum-track) { column-gap: 1rem; }
+/* A long list of drivers (more than five): smaller names and flags. */
 .season-sum .rec-many .rec-who { font-size: 0.82rem; gap: 0.2rem 0.6rem; }
 .season-sum .rec-many .who { gap: 0.35rem; }
 .season-sum .rec-many .flag { width: 1.3em; height: 0.95em; }
@@ -1440,13 +1388,9 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 @keyframes skel-pulse { 50% { stroke: #2b2b34; } }
 .skel-counters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-block: 1.5rem; }
 .skel-tile { height: 97px; }
-.skel-fact { display: grid; justify-items: center; gap: 0.7rem; min-height: 118px; padding: 1.1rem; margin-block-end: 1.25rem; }
 .skel-kicker { width: 90px; height: 12px; }
 .skel-line { width: min(380px, 80%); height: 22px; }
 .skel-who { width: min(220px, 60%); height: 16px; }
-.skel-home { display: grid; gap: 0 2rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.skel-block { margin-block: 1.25rem 1.5rem; }
-.skel-head { width: 200px; max-width: 70%; height: 24px; margin-block-end: 1rem; }
 .skel-table { padding: 0.35rem 1rem; }
 .skel-row { display: flex; align-items: center; gap: 0.8rem; padding-block: 0.7rem; border-bottom: 1px solid var(--line); }
 .skel-row:last-child { border-bottom: 0; }
@@ -1456,11 +1400,6 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 @media (width >= 760px) {
   .skel-hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 }
-/* Same breakpoints as .grid-home. */
-@media (width < 1100px) {
-  .skel-home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .skel-home > :nth-child(3) { display: none; }
-}
 @media (width < 760px) {
   .skel-hero { padding-block: 1.75rem; }
   .skel-track { display: none; }
@@ -1468,9 +1407,6 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
   .skel-counters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
   .skel-tile { height: 83px; }
   .skel-tile:nth-child(4) { display: none; }
-  .skel-fact { min-height: 112px; margin-block-end: 2.7rem; }
-  .skel-home { grid-template-columns: minmax(0, 1fr); }
-  .skel-home > :nth-child(2) { display: none; }
 }
 
 /* ---------- Dock (phones): section links at the bottom instead of the top menu ---------- */
@@ -1509,12 +1445,13 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
   @media (prefers-reduced-motion: no-preference) { .site-logo.hop img { animation: logo-hop 0.45s cubic-bezier(.3, 1.6, .5, 1); } }
   main { padding-bottom: 1.25rem; } /* no footer below, and the body already leaves room for the dock */
   /* The top bar slides away with the dock while scrolling down, and pinned table heads move up into its place. */
-  .site-header { transition: translate 0.25s ease; }
+  .site-header { transition: translate 0.25s ease, --head-on 0.25s ease; }
   .dock-off .site-header { translate: 0 -100%; }
   .head-pin { transition: top 0.25s ease; }
   .dock-off .head-pin { top: 0; }
   /* In a browser tab (not the installed app) there is no dock: the sections open from a ☰ button in the top-right
      corner, next to the magnifier. */
+  html.pwa { --dock-room: calc(76px + env(safe-area-inset-bottom)); }
   html:not(.pwa) .dock { display: none; }
   html:not(.pwa) body { padding-bottom: 0; }
   html:not(.pwa) .site-nav { display: flex; order: 4; grid-row: 1; grid-column: 3; justify-self: end; }
@@ -1658,26 +1595,17 @@ th[aria-sort] .th-sort::after {
 th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px solid var(--gold); }
 .head-pin.on .th-sort { pointer-events: auto; }
 
-/* Podium: third, second, then the winner with a short golden flash. */
 @media (prefers-reduced-motion: no-preference) {
-  .podium.wait-view > li { opacity: 0; }
-  .podium.in-view > li { animation: pod-in 0.5s cubic-bezier(.22, 1, .36, 1) backwards; }
-  .podium.in-view > .podium-3 { animation-delay: 0.1s; }
-  .podium.in-view > .podium-2 { animation-delay: 0.32s; }
-  .podium.in-view > .podium-1 { position: relative; overflow: hidden; animation-delay: 0.58s; }
-  .podium.in-view > .podium-1::after, .legend-1.in-view::after {
+  .legend-1.in-view::after {
     content: ''; position: absolute; inset: 0; pointer-events: none; translate: -110% 0;
     background: linear-gradient(105deg, transparent 30%, rgb(255 220 128 / 0.28) 50%, transparent 70%);
   }
-  .podium.in-view > .podium-1::after { animation: sheen 0.9s ease-out 0.95s both; }
   /* Hall of Fame: stars light up one by one; now and then light passes over the leader's card. */
   .legend.wait-view .hof-stars i { opacity: 0.15; }
   .legend.in-view .hof-stars i { animation: star-on 0.45s cubic-bezier(.3, 1.6, .5, 1) calc(0.25s + var(--i, 0) * 0.16s) backwards; }
   .legend-1.in-view { position: relative; overflow: hidden; }
   .legend-1.in-view::after { animation: sheen-loop 9s ease-in-out 1.2s infinite; }
 }
-@keyframes pod-in { from { opacity: 0; translate: 0 14px; } }
-@keyframes sheen { to { translate: 110% 0; } }
 @keyframes sheen-loop { 0% { translate: -110% 0; } 14%, 100% { translate: 110% 0; } }
 @keyframes star-on { from { opacity: 0.15; scale: 0.5; } 60% { filter: drop-shadow(0 0 8px var(--gold)); } }
 .hof-stars i { display: inline-block; font-style: normal; }
@@ -1847,6 +1775,11 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 /* Driver and team profile: career milestones as rows like the records on the statistics page, in two columns when there is room. */
 .milestones { display: grid; column-gap: clamp(1.5rem, 3vw, 2.5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
 .milestones .rec { border-top: 0; border-bottom: 1px solid var(--line); }
+/* The driver is in the same size as the circuit, so both names stand on one line; only the circuit is bold. */
+.milestones .rec-meta { font-size: 1rem; }
+.milestones .rec-who:has(.rec-meta .who) { column-gap: 1rem; } /* the driver's flag belongs to the driver, not to the circuit before it */
+.milestones .rec-meta .who a { font-weight: 400; color: var(--text-2); }
+@media (hover: hover) { .milestones .rec-meta .who a:hover { color: var(--gold-hi); } }
 .milestones .rec-label span { white-space: nowrap; }
 .milestones a.who { font-weight: 600; color: var(--text); text-decoration: none; }
 @media (hover: hover) { .milestones a.who:hover { color: var(--gold-hi); } }
@@ -1991,7 +1924,6 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .skel-back { width: 40px; border-radius: 50%; }
 .skel-pick { border-radius: var(--radius); }
 .skel-tabbar { width: min(560px, 100%); border-radius: var(--radius); }
-.skel-ticker { height: 42px; margin-top: 0.75rem; }
 .skel-cards { display: grid; gap: 0.75rem; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
 .skel-teams { gap: 0.5rem; }
 .skel-tracks { gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); }
@@ -2028,10 +1960,9 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
    The flat map keeps its place and size: the circuit is drawn over it. */
 .page-head { isolation: isolate; }
 .c3d { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: fade-in 0.8s both; }
-.page-head > .c3d { inset: -5.5rem calc(var(--gutter) * -1) 0; width: calc(100% + var(--gutter) * 2); height: calc(100% + 5.5rem); }
+.page-head > .c3d { --up: calc(5.5rem + var(--site-header-h, 64px)); inset: calc(var(--up) * -1) calc(var(--gutter) * -1) 0; width: calc(100% + var(--gutter) * 2); height: calc(100% + var(--up)); } /* up to the window's edge, behind the top bar */
 .has-3d :is(.map3d, .track-hero) .trackmap { opacity: 0; }
 .hero-track { position: relative; max-width: 720px; }
-.map3d .trackmap { height: clamp(260px, 46svh, 430px); }
 .track-hero { position: relative; }
 
 /* Track page: the circuit takes half of the heading and its whole height. */
@@ -2091,7 +2022,6 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .hero-rail .trk-line { stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
 .hero-rail button:not([aria-pressed='true']) .trk-line { stroke: var(--gold-lo); }
 @media (width < 760px) {
-  .map3d .trackmap { height: 180px; }
   .hero-rail { justify-self: stretch; padding-inline: 0; }
   .hero-rail button { flex-basis: 10.8rem; min-height: 60px; gap: 0.6rem; padding-inline: 0.7rem; font-size: 1rem; }
   .hero-rail .trackmap { width: 38px; height: 32px; }
@@ -2114,12 +2044,12 @@ main {
   --surface: var(--bg); --surface-2: #17161b; --line: #3a3842; --line-2: #55525f;
   --muted: #b3ada1; --text-2: #dcd7cc; /* small print is lighter than elsewhere: it has no box to stand on */
 }
-.tile, .mini, .rec-list, .board, .chart, .grid-flow, .podium li, .champ-banner > div, .goat-podium li, .legend, .hof-season, .hof-chips > li,
+.tile, .rec-list, .board, .chart, .grid-flow, .champ-banner > div, .goat-podium li, .legend, .hof-season, .hof-chips > li,
 .track-card, .team-card, .race-card, .tr-item, .tr-more, .table-wrap, .fact, .skel-card, .skel-tile {
   background: none; border: 0 solid var(--line); border-radius: 0;
 }
 .table-wrap { background: var(--bg); }
-.mini, .rec-list, .board, .chart, .grid-flow { padding: 0; }
+.rec-list, .board, .chart, .grid-flow { padding: 0; }
 
 /* What used to be a tile: a clear line on top (--edge), sides that grow fainter downwards (--foot) and some light (--glow). */
 .tile, .champ-banner > div, .goat-podium li, .legend, .hof-season, .race-card-click {
@@ -2139,12 +2069,8 @@ main {
 .skel-hero-track .skel-counters { width: min(560px, 100%); margin-block: 0.9rem 0; }
 .skel-hero-track .skel-tile { height: 60px; }
 .counters .tile { border: 0 solid var(--line); background: none; }
-.fact { margin-block: 0; padding-block: clamp(1.25rem, 3vw, 2rem); background: radial-gradient(45% 100% at 50% 0, rgb(242 193 78 / 0.08), transparent); border-bottom-width: 1px; }
 
-/* Podiums and champions */
-.podium { gap: 0; }
-.podium li { padding-inline: 0.25rem; border-bottom-width: 1px; }
-.podium .podium-1 { background: linear-gradient(90deg, rgb(242 193 78 / 0.12), transparent 60%); border-color: var(--line); }
+/* Champions */
 :is(.goat-podium, .hof-legends) { column-gap: clamp(0.75rem, 2vw, 1.5rem); }
 .champ-banner { gap: clamp(1rem, 2vw, 1.5rem); }
 .legend-1::after { mask-image: linear-gradient(#000, transparent 80%); } /* the passing gleam fades with the light */
@@ -2167,14 +2093,10 @@ main {
 thead tr > :is(th, .stick, .c-pts:last-child) { background: var(--bg); border-bottom: 1px solid var(--line); }
 tbody :is(th, td) { border-top: 0; border-bottom: 1px solid var(--line); }
 
-.mini { border-top: 1px solid var(--line); }
-.mini li { border-radius: 0; padding: 0.5rem 0.75rem; }
-.mini li + li { border-top: 0; }
-.mini li { border-bottom: 1px solid var(--line); }
 .tower { border-radius: 0; }
 .head-pin-box { margin: 0; border-radius: 0; }
 .site-footer { background: var(--bg); }
-.skel-hero { min-height: calc(clamp(260px, 46svh, 430px) + 215px); padding-inline: 0; }
+.skel-hero { min-height: calc(100svh - var(--site-header-h, 64px) - clamp(1.25rem, 3vw, 2.5rem) - var(--dock-room, 0px)); padding-inline: 0; }
 
 @media (width >= 760px) and (width < 1100px) {
   .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
@@ -2182,7 +2104,6 @@ tbody :is(th, td) { border-top: 0; border-bottom: 1px solid var(--line); }
   .hero-cta .btn-social { gap: 0.35rem; padding-inline: 0.8rem; font-size: 0.9rem; }
 }
 @media (width < 760px) {
-  .skel-hero { min-height: 705px; }
   .counters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (width < 600px) {
@@ -2205,10 +2126,10 @@ main { position: relative; }
 /* The page shows through the tables; pinned columns are solid only where a table really scrolls sideways. */
 .table-wrap, thead tr > :is(th, .stick, .c-pts:last-child), tbody tr > :is(*, .stick, .c-pts:last-child) { background-color: transparent; }
 .scrolls-x tr:nth-child(n) > :is(.stick, .c-pts:last-child), .tall thead tr > :is(th, .stick, .c-pts:last-child) { background-color: var(--bg); }
-/* Rows like a race's podium: thin lines between them, gold light on whoever is first, slanted figures for the points. */
+/* Rows: thin lines between them, gold light on whoever is first, slanted figures for the points. */
 .stick-2, td.c-pts:last-child, th.c-pts:last-child { box-shadow: none; }
 .scrolls-x .stick-2 { box-shadow: inset -1px 0 0 var(--line); } .scrolls-x .c-pts:last-child { box-shadow: inset 1px 0 0 var(--line); }
-:is(tbody tr, .mini li):has(> .c-pos :is(.pos-1, .goat), > .pos-1) { background: linear-gradient(90deg, rgb(242 193 78 / 0.12), transparent 60%); }
+tbody tr:has(> .c-pos :is(.pos-1, .goat), > .pos-1) { background: linear-gradient(90deg, rgb(242 193 78 / 0.12), transparent 60%); }
 .scrolls-x tbody tr:has(> .c-pos :is(.pos-1, .goat)) > .stick-1 { background-color: color-mix(in srgb, var(--gold) 12%, var(--bg)); }
 .scrolls-x tbody tr:has(> .c-pos :is(.pos-1, .goat)) > .stick-2 { background: linear-gradient(90deg, rgb(242 193 78 / 0.12), rgb(242 193 78 / 0.06)) var(--bg); }
 td.c-pts { font: italic 700 1.2rem var(--font-display); }
@@ -2394,35 +2315,72 @@ span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
 .rail-season b { font: italic 800 1.75rem/1 var(--font-display); background: var(--gold-grad); background-clip: text; -webkit-background-clip: text; color: transparent; padding-inline: 0.1em; }
 .rail-season:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: -4px; }
 @media (hover: hover) { .rail-season small { transition: color 0.2s; } .rail-season:hover small { color: var(--gold-hi); } }
+/* Phones: the strip starts with the flag alone, so more of the results fit (the name stays for screen readers). */
+@media (width < 760px) {
+  .tick-label { width: auto; }
+  .tick-label > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 @media (width < 760px) { .rail-season { margin-inline-start: calc(var(--gutter) - 0.9rem); } .rail-season b { font-size: 1.5rem; } }
 
 /* ---------- Home: room between its parts, so each one reads on its own ---------- */
 .hero-rail button { min-height: 86px; }
-.ticker, .skel-ticker { min-height: 56px; }
+.ticker { min-height: 56px; }
 .tick-run { height: 100%; }
 .tick-item { gap: 0.6rem; padding-inline: 1.25rem; }
-.fact { padding-block: 3.25rem; }
-.fact-body, .fact-probe > div { gap: 0.7rem; }
-.grid-home { margin-top: 3.5rem; }
-.grid-home .block-head { margin-bottom: 1.25rem; }
-.mini li { padding-block: 0.75rem; }
-@media (width >= 760px) {
-  .hero { row-gap: 3rem; padding-top: 3.25rem; }
-  .hero h1 + .hero-cta, .hero .counters { margin-top: 2.25rem; }
-  .grid-home { column-gap: clamp(1.75rem, 3vw, 2.75rem); }
-  .skel-hero { min-height: calc(clamp(260px, 46svh, 430px) + 285px); }
-}
-@media (width >= 1100px) { .counters { max-width: 640px; } .grid-home h2 { font-size: clamp(1.2rem, 1.85vw, 1.6rem); white-space: nowrap; } } /* titles on one line */
+@media (width >= 1100px) { .counters { max-width: 640px; } }
 @media (width < 760px) {
-  .hero { row-gap: 2.25rem; padding-top: 2.5rem; }
-  .hero h1 + .hero-cta { margin-top: 2rem; }
-  .hero .counters { margin-top: 2rem; }
-  .hero-rail button { min-height: 74px; }
-  .ticker, .skel-ticker { min-height: 52px; }
-  .fact { padding-block: 2.5rem; }
-  .grid-home { margin-top: 2rem; }
-  .grid-home .block { margin-block: 1.5rem; }
-  .grid-home .block-head { margin-bottom: 1rem; }
-  .mini li { padding-block: 0.65rem; }
-  .skel-hero { min-height: 780px; }
+  .hero-rail button { min-height: 66px; }
+  .ticker { min-height: 48px; }
+}
+
+/* ---------- Home: one screen ---------- */
+/* Nothing follows it: the footer starts right under it. */
+main:has(> .home-top) { padding-bottom: 0; }
+main:has(> .home-top) ~ .site-footer { margin-top: 0; }
+/* It fills the window. The hero lies behind all the rows (the fact under the menu, the logo and the circuit, the running
+   results, the rounds); the fact and the results are laid over its first row and the last but one. */
+.home-top {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  --room: calc(100svh - var(--site-header-h, 64px) - var(--dock-room, 0px)); /* between the top bar and the window's edge or the dock */
+  min-height: var(--room); margin-top: calc(clamp(1.25rem, 3vw, 2.5rem) * -1);
+}
+.home-top .hero { grid-area: 1 / 1 / -1 / 1; grid-template-rows: subgrid; row-gap: 0; margin-top: calc(var(--site-header-h, 64px) * -1); padding-top: var(--site-header-h, 64px); } /* starts behind the top bar */
+.home-top .ticker { grid-area: -3 / 1; z-index: 1; border-bottom: 0; }
+.home-top .hero-rail { grid-row: -2; }
+.hero-copy, .hero-track { align-self: stretch; }
+.hero h1 { align-self: center; justify-self: center; }
+.hero-track { display: grid; grid-template-rows: minmax(0, 1fr) auto; max-width: 820px; }
+.map3d { position: relative; } /* takes the height that is left; the flat map must not ask for more */
+.map3d .trackmap { position: absolute; inset: 0; height: 100%; max-height: none; }
+/* The fact is a strip like the results: in the middle, with the timer along its lower edge. */
+.home-top .fact {
+  grid-area: 1 / 1; z-index: 1; display: grid; align-items: center; width: 100vw; min-height: 56px; margin-inline: calc(50% - 50vw); padding: 0 var(--gutter);
+  border-bottom: 1px solid rgb(200 206 220 / 0.1);
+}
+.home-top .fact-probe { display: block; inset-inline: var(--gutter); }
+@media (width >= 760px) {
+  .fact-body, .fact-probe > div { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; align-content: center; gap: 0.25rem 1.25rem; }
+  .fact .kicker { padding-inline-end: 1.25rem; border-inline-end: 1px solid rgb(200 206 220 / 0.2); }
+  .fact-title { font-size: 1.25rem; }
+}
+@media (width < 760px) { .home-top .fact { display: none; } } /* phones: the logo and the circuit get its room */
+/* Computers and tablets on their side: the logo and the circuit beside each other. */
+@media (width >= 1100px), (width >= 760px) and (orientation: landscape) {
+  .home-top { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+  .hero-copy, .hero-track { grid-row: 2; padding-block: 1rem 2.25rem; }
+  .hero-copy { grid-template-rows: minmax(0, 1fr) auto; }
+  .hero-logo { width: min(500px, 100%, 62svh); } /* smaller in a low window, so the rounds still fit in */
+  .map3d { min-height: 190px; }
+  .hero h1 + .hero-cta, .hero .counters { margin-top: 1.5rem; }
+}
+/* Phones and tablets held upright: the logo above the circuit. */
+@media (width < 760px), (width < 1100px) and (orientation: portrait) {
+  .home-top { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+  .home-top .hero { grid-template-columns: minmax(0, 1fr); justify-items: center; background: radial-gradient(90% 45% at 50% 62%, rgb(224 170 70 / 0.19), transparent 75%); }
+  .hero-copy { grid-row: 2; padding-top: clamp(1rem, var(--room) * 0.03, 2.5rem); }
+  .hero-logo { width: clamp(170px, var(--room) * 0.5 - 60px, min(80vw, 440px)); } /* as big as the height allows */
+  .hero-track { grid-row: 3; padding-bottom: clamp(1rem, var(--room) * 0.03, 2.25rem); }
+  .map3d { min-height: 130px; }
+  .hero h1 + .hero-cta { margin-top: clamp(0.9rem, var(--room) * 0.025, 2rem); }
+  .hero .counters { margin-top: 0.5rem; }
 }

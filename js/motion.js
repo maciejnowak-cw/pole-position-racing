@@ -38,7 +38,7 @@ export function initReveals(root) {
       io.unobserve(target);
     }
   }, { threshold: 0.3 });
-  for (const el of root.querySelectorAll('.podium, .grid-flow, .hof-legends > li, .board, .st-records .rec-list')) { el.classList.add('wait-view'); io.observe(el); }
+  for (const el of root.querySelectorAll('.grid-flow, .hof-legends > li, .board, .st-records .rec-list')) { el.classList.add('wait-view'); io.observe(el); }
 }
 
 /** Slides an element in from the side the page moved towards (dir 1: from the right). */

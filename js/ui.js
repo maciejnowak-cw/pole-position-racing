@@ -119,8 +119,6 @@ export function section(title, body, { id = '', action = '', cls = '' } = {}) {
   </section>`;
 }
 
-export const moreLink = (url, label) => `<a class="more" href="${url}" title="${esc(label)}">${esc(label)}<span aria-hidden="true"> →</span></a>`;
-
 /** Menu pages show no visible title block; the heading stays for screen readers and focus after navigation. */
 export const hiddenHead = (title) => `<h1 class="sr-only" tabindex="-1">${esc(title)}</h1>`;
 
@@ -246,6 +244,9 @@ export function initStickyHeads() {
   const pins = new Set();
   const headerH = () => header.offsetHeight;
   const setH = () => document.documentElement.style.setProperty('--site-header-h', `${headerH()}px`);
+  const atTop = () => header.classList.toggle('is-top', scrollY < 4); // the bar is see-through there
+  atTop();
+  addEventListener('scroll', atTop, { passive: true });
   const toggle = () => {
     // Where the pinned head is headed, not where it is mid-slide: the phone header slides away while scrolling down
     // (body.dock-off, the head moves up to 0) and back while scrolling up – measuring the half-slid header there
