@@ -27,9 +27,9 @@
   /* Chart series (validated for the dark surface). */
   --series-a: #b98a2a;
 
-  --radius: 12px;
-  --radius-sm: 6px;
-  --gutter: clamp(16px, 4vw, 32px);
+  --radius: 0.75rem;
+  --radius-sm: 0.375rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
   --maxw: 1320px;
   --header-h: 64px;
   --slant: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
@@ -43,7 +43,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 12px); }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 0.75rem); }
 body {
   margin: 0;
   min-height: 100dvh;
@@ -75,10 +75,10 @@ abbr[title] { text-decoration: none; cursor: help; }
   display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
 }
 .skip {
-  position: fixed; left: 12px; top: -60px; z-index: 100; padding: 0.6rem 1rem;
+  position: fixed; left: 0.75rem; top: -60px; z-index: 100; padding: 0.6rem 1rem;
   background: var(--gold); color: #000; font-weight: 700; border-radius: var(--radius-sm);
 }
-.skip:focus { top: 12px; }
+.skip:focus { top: 0.75rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 /* ---------- Header ---------- */
@@ -86,20 +86,13 @@ abbr[title] { text-decoration: none; cursor: help; }
   position: sticky; top: 0; z-index: 30;
   /* See-through and blurred: the colours of the page pass softly underneath. */
   background: linear-gradient(rgb(6 5 4 / calc(0.94 * var(--head-on))), rgb(6 5 4 / calc(0.72 * var(--head-on))));
-  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(0.875rem) saturate(140%); backdrop-filter: blur(0.875rem) saturate(140%);
 }
 /* The light and the grid at the top of a page run up behind the bar, so it has no background of its own until the page is
    scrolled (.is-top: initStickyHeads in ui.js). */
 @property --head-on { syntax: '<number>'; inherits: false; initial-value: 1; }
 .site-header { transition: --head-on 0.25s ease; }
 .site-header.is-top { --head-on: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
-/* A gold line along its bottom edge shows how far down the page you are. */
-.site-header::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: var(--gold-grad); transform-origin: 0 50%; scale: 0 1; }
-@supports (animation-timeline: scroll()) {
-  .site-header::after { animation: scrolled linear both; animation-timeline: scroll(root); }
-}
-.site-header.is-top::after { opacity: 0; } /* a page with nothing to scroll would show the whole line */
-@keyframes scrolled { from { scale: 0 1; } to { scale: 1 1; } }
 .header-inner {
   max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter);
   min-height: var(--header-h); display: flex; align-items: center; gap: 1rem;
@@ -129,28 +122,28 @@ abbr[title] { text-decoration: none; cursor: help; }
 /* Smallest phones: icon-only menu button (its label stays for screen readers). */
 @media (width < 380px) {
   .header-inner { gap: 0.6rem; }
-  .menu-button { width: 44px; justify-content: center; }
+  .menu-button { width: 2.75rem; justify-content: center; }
   .menu-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 .site-nav { display: flex; align-items: center; }
 .menu-button {
   anchor-name: --menu-button;
-  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 0.9rem;
-  background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.9rem;
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 62.4375rem;
   font: 600 0.95rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
 }
 @media (hover: hover) { .menu-button:hover { border-color: var(--gold); } }
 .header-tools { display: flex; align-items: center; gap: 0.6rem; }
 .search-button {
-  display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0;
-  background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 999px; cursor: pointer;
+  display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0;
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 62.4375rem; cursor: pointer;
 }
 @media (hover: hover) { .search-button:hover { border-color: var(--gold); color: var(--gold-hi); } }
 .back-link {
-  display: inline-grid; place-items: center; width: 40px; height: 40px; margin-block-end: 0.75rem;
+  display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; margin-block-end: 0.75rem;
 }
-.ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ico { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
 .site-menu {
   list-style: none; margin: 0; padding: 0.5rem;
@@ -166,10 +159,10 @@ abbr[title] { text-decoration: none; cursor: help; }
   overflow: auto;
   background: var(--surface); color: var(--text);
   border: 1px solid var(--line-2); border-radius: var(--radius);
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.6);
+  box-shadow: 0 1.5rem 3.75rem rgb(0 0 0 / 0.6);
 }
 .site-menu a {
-  display: flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border-radius: var(--radius-sm);
+  display: flex; align-items: center; min-height: 2.75rem; padding: 0 0.9rem; border-radius: var(--radius-sm);
   font: 600 1.05rem var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: var(--text-2);
   position: relative;
 }
@@ -210,7 +203,7 @@ abbr[title] { text-decoration: none; cursor: help; }
 }
 
 .lang button {
-  position: relative; border: 0; border-radius: 999px; background: transparent;
+  position: relative; border: 0; border-radius: 62.4375rem; background: transparent;
   font: 700 0.85rem var(--font-display); letter-spacing: 0.08em; cursor: pointer;
 }
 
@@ -242,7 +235,7 @@ main:focus { outline: none; }
 .block-head h2::before {
   content: ''; width: 0.9rem; height: 0.9em; background: var(--gold-grad); clip-path: var(--slant); flex-shrink: 0;
 }
-.grid-2 { display: grid; gap: 0 clamp(1rem, 3vw, 2rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
+.grid-2 { display: grid; gap: 0 clamp(1rem, 3vw, 2rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 27.5rem), 1fr)); }
 .grid-2 > .block { margin-block: clamp(1.25rem, 3vw, 2rem); }
 /* A page whose heading is hidden starts with a section: no extra gap above it, so it lines up with the other pages. */
 main > .sr-only:first-child + .block { margin-block-start: 0; }
@@ -252,7 +245,7 @@ main > .sr-only:first-child + .block { margin-block-start: 0; }
   padding-block-end: 1.25rem; margin-block-end: 1.5rem; border-bottom: 1px solid var(--line); position: relative;
 }
 .page-head::after {
-  content: ''; position: absolute; left: 0; bottom: -1px; width: 120px; height: 3px; background: var(--gold-grad);
+  content: ''; position: absolute; left: 0; bottom: -1px; width: 7.5rem; height: 3px; background: var(--gold-grad);
 }
 .page-head h1 {
   font-size: clamp(2.2rem, 6vw, 4.2rem); font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: 0.005em;
@@ -291,15 +284,15 @@ main > .sr-only:first-child + .block { margin-block-start: 0; }
 .team::before { content: ''; width: 4px; height: 1.05em; margin-inline-start: 3px; background: var(--team, var(--muted)); transform: skewX(-16deg); border-radius: 1px; flex-shrink: 0; }
 .team-reserve { color: var(--muted); }
 .team-reserve::before { background: var(--line-2); }
-.tlogo { width: 22px; height: 22px; object-fit: contain; flex-shrink: 0; }
+.tlogo { width: 1.375rem; height: 1.375rem; object-fit: contain; flex-shrink: 0; }
 .tlogo-empty { display: inline-block; }
 .tlogo-invert { filter: brightness(0) invert(1); }
 .tlogo-round { border-radius: 50%; object-fit: cover; }
 /* Historical logos fill their whole canvas, unlike the padded F1 logo files, so shrink them to look the same size. */
 .tlogo-hist { transform: scale(0.8); }
-.tlogo-sm { width: 18px; height: 18px; }
-.tlogo-lg { width: 48px; height: 48px; }
-.tlogo-xl { width: clamp(64px, 12vw, 104px); height: clamp(64px, 12vw, 104px); }
+.tlogo-sm { width: 1.125rem; height: 1.125rem; }
+.tlogo-lg { width: 3rem; height: 3rem; }
+.tlogo-xl { width: clamp(4rem, 12vw, 6.5rem); height: clamp(4rem, 12vw, 6.5rem); }
 
 .pos {
   display: inline-grid; place-items: center; min-width: 2.1rem; height: 1.6rem; padding-inline: 0.45rem;
@@ -346,15 +339,15 @@ a.chip { text-decoration: none; }
 /* Sprint round in a table: a blue dot on the top right corner of the track's flag (instead of a "Sprint" badge). */
 .sprint-flag { position: relative; display: inline-flex; flex: none; vertical-align: middle; }
 .sprint-dot {
-  position: absolute; top: -0.2rem; right: -0.22rem; box-shadow: 0 0 0 1.5px var(--surface), 0 0 6px rgb(80 200 255 / 0.6);
+  position: absolute; top: -0.2rem; right: -0.22rem; box-shadow: 0 0 0 1.5px var(--surface), 0 0 0.375rem rgb(80 200 255 / 0.6);
 }
 .note-sprint { margin-block-end: 1rem; border-inline-start-color: #6fcfff; background: rgb(80 200 255 / 0.08); }
-.sprint-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #6fcfff; vertical-align: 0.1em; }
+.sprint-dot { display: inline-block; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: #6fcfff; vertical-align: 0.1em; }
 .legend-note .sprint-dot { position: static; } /* in a line of text, not on a flag */
 /* Sprint rounds: a small blue dot on the top-right corner of the flag in the round head. */
 th.c-sprint .round-head > span:first-child { position: relative; display: inline-flex; }
 th.c-sprint .round-head > span:first-child::after {
-  content: ''; position: absolute; top: -3px; right: -4px; width: 7px; height: 7px; border-radius: 50%;
+  content: ''; position: absolute; top: -3px; right: -4px; width: 0.4375rem; height: 0.4375rem; border-radius: 50%;
   background: #6fcfff; box-shadow: 0 0 0 2px var(--surface-2);
 }
 .delta.up { color: var(--green); }
@@ -369,7 +362,7 @@ td .pair, th .pair { flex-wrap: nowrap; }
 .time { font-family: var(--font-display); font-style: italic; letter-spacing: 0.02em; }
 
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 1.6rem;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 2.875rem; padding: 0 1.6rem;
   font: italic 700 1.05rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
   background: var(--surface-2); color: var(--text); clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
   border: 0; cursor: pointer; /* also used on <button>, which brings its own border */
@@ -385,7 +378,7 @@ td .pair, th .pair { flex-wrap: nowrap; }
 .empty { color: var(--muted); padding: 1rem 0; }
 
 /* ---------- Tiles ---------- */
-.tiles, .counters { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); margin: 0 0 1rem; }
+.tiles, .counters { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.875rem), 1fr)); margin: 0 0 1rem; }
 .tile {
   padding: 0.85rem 1rem; min-width: 0; margin: 0;
   position: relative; /* keeps the hidden screen-reader number inside: loose, it would widen the page past a sideways-scrolling row */
@@ -418,7 +411,7 @@ td .pair, th .pair { flex-wrap: nowrap; }
 .table-wrap {
   overflow: auto; max-inline-size: 100%; overscroll-behavior-x: contain;
 }
-.tall .table-wrap { max-block-size: min(640px, 75vh); }
+.tall .table-wrap { max-block-size: min(40rem, 75vh); }
 /* A table with more columns to the right: its right edge fades out (a mask on the box itself, so it stays
    put while the table scrolls); views.js scrollHints sets .more-right until the last column is in view. */
 .table-wrap.more-right { mask-image: linear-gradient(to left, rgb(0 0 0 / 0.15), #000 3rem); }
@@ -444,7 +437,7 @@ main > .table-tools { display: none; } /* no table search outside a titled block
     display: flex; align-items: center; gap: 0.4rem; width: fit-content; margin: 0 0 0 auto; padding: 0.35rem 0.8rem; color: var(--text-2); cursor: pointer;
     font: 600 0.76rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase;
   }
-  .table-cols .ico { width: 15px; height: 15px; }
+  .table-cols .ico { width: 0.9375rem; height: 0.9375rem; }
   /* While the search field is open it gets the whole row. */
   .table-tools:has(.table-filter.open) .table-cols { display: none; }
   /* Compact tables: long names (tracks, teams) wrap onto a second line instead of widening the table. */
@@ -472,9 +465,9 @@ tbody tr:first-child > * { border-top: 0; }
 .num { text-align: center !important; font-variant-numeric: tabular-nums; }
 /* Header letter-spacing adds trailing space; balance it so labels centre over the numbers. */
 /* Long tables: a copy of the head sticks under the site header while the real one is scrolled away (initStickyHeads in ui.js). */
-.head-pin { position: sticky; top: var(--site-header-h, 64px); height: 0; z-index: 5; pointer-events: none; }
+.head-pin { position: sticky; top: var(--site-header-h, 4rem); height: 0; z-index: 5; pointer-events: none; }
 .head-pin-box { overflow: hidden; visibility: hidden; }
-.head-pin.on .head-pin-box { visibility: visible; box-shadow: 0 8px 14px -8px rgb(0 0 0 / 0.7); }
+.head-pin.on .head-pin-box { visibility: visible; box-shadow: 0 0.5rem 0.875rem -8px rgb(0 0 0 / 0.7); }
 .head-pin table { table-layout: fixed; }
 thead th.num { padding-inline-start: calc(0.75rem + 0.09em); }
 td.c-pts, th.c-pts { font-family: var(--font-display); font-weight: 700; color: var(--text); }
@@ -508,7 +501,7 @@ thead .stick { z-index: 3; background: var(--surface-2); }
 .round-head .flag { font-size: 0.9rem; }
 .matrix tbody td.c-round { padding-block: 0.35rem; }
 .m {
-  position: relative; display: inline-grid; place-items: center; min-width: 2.2rem; height: 1.7rem; border-radius: 5px;
+  position: relative; display: inline-grid; place-items: center; min-width: 2.2rem; height: 1.7rem; border-radius: 0.3125rem;
   font: 700 0.85rem var(--font-display); text-decoration: none; color: var(--text-2); background: var(--surface-2);
 }
 @media (hover: hover) { a.m:hover { outline: 1px solid var(--gold); color: var(--text); } }
@@ -546,14 +539,14 @@ td > .pos-cell { display: grid; width: fit-content; margin-inline: auto; }
   .st-table thead th.c-pts { font-size: 0.78rem; }
   .st-table tbody td.num { padding-inline: 0.25rem; }
   .st-table .team { gap: 0.3rem; }
-  .st-table .team .tlogo { width: 20px; height: 20px; }
+  .st-table .team .tlogo { width: 1.25rem; height: 1.25rem; }
   .st-table .pos-cell { grid-template-columns: 1.1rem auto 1.1rem; gap: 0.15rem; }
   .st-table :is(td, th).c-pos { padding-inline: 0.2rem; }
   .st-table :is(td, th).c-driver { padding-inline: 0.3rem; }
   /* Drivers' standings: the team shows as its colour stripe and logo only (the name stays for screen readers). */
   .st-drivers tbody .team-reserve { font-size: 0.72rem; }
   .st-drivers tbody td:has(> .team) { padding-inline: 0.3rem; }
-  .st-drivers tbody .team .tlogo { width: 26px; height: 26px; }
+  .st-drivers tbody .team .tlogo { width: 1.625rem; height: 1.625rem; }
   .st-drivers :is(thead th, tbody td):nth-child(3) { text-align: center; }
   .st-drivers :is(td, th).c-driver { padding-inline: 0.25rem; }
   .st-drivers tbody .team:has(.tlogo) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -621,7 +614,7 @@ td > .pos-cell { display: grid; width: fit-content; margin-inline: auto; }
   display: grid; place-items: center; height: 3rem; color: var(--gold); -webkit-tap-highlight-color: transparent;
   transition: background 0.15s, border-color 0.15s;
 }
-.ss-arrow .ico { width: 22px; height: 22px; }
+.ss-arrow .ico { width: 1.375rem; height: 1.375rem; }
 span.ss-arrow { color: var(--line-2); }
 @media (hover: hover) { a.ss-arrow:hover { border-color: var(--gold); background: var(--surface-3); } }
 a.ss-arrow:active { background: var(--surface-3); }
@@ -632,12 +625,12 @@ a.ss-arrow:active { background: var(--surface-3); }
 @media (hover: hover) { .ss-cur:hover { background: var(--surface-3); } }
 .ss-label { font: 700 0.75rem var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .ss-num { font: italic 800 1.6rem/1 var(--font-display); color: var(--gold); }
-.ss-chev { width: 18px; height: 18px; color: var(--muted); transition: rotate 0.25s ease; }
+.ss-chev { width: 1.125rem; height: 1.125rem; color: var(--muted); transition: rotate 0.25s ease; }
 
 .season-pick.open .ss-chev { rotate: 180deg; color: var(--gold); }
 .season-pick { position: relative; z-index: 20; }
 .season-nav {
-  display: none; position: absolute; inset: calc(100% + 6px) 0 auto; max-height: min(60vh, 27rem); overflow-y: auto; overscroll-behavior: contain;
+  display: none; position: absolute; inset: calc(100% + 0.375rem) 0 auto; max-height: min(60vh, 27rem); overflow-y: auto; overscroll-behavior: contain;
   background: var(--bg-2); scrollbar-width: thin;
 }
 .season-pick.open .season-nav { display: block; animation: ss-open 0.2s ease; }
@@ -658,21 +651,21 @@ a.ss-arrow:active { background: var(--surface-3); }
 .sn-who { display: flex; align-items: center; gap: 0.45rem; min-width: 0; font: italic 700 0.98rem var(--font-display); letter-spacing: 0.02em; }
 .sn-who > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sn-who .flag { flex-shrink: 0; }
-.season-nav .sn-logo { flex-shrink: 0; width: 20px; height: 20px; }
+.season-nav .sn-logo { flex-shrink: 0; width: 1.25rem; height: 1.25rem; }
 .season-nav a[aria-current='page'] { position: relative; background: linear-gradient(rgb(242 193 78 / 0.18), rgb(242 193 78 / 0.04)); }
 /* Gold frame of the open season; in the first and the last row it follows the panel's round corners. */
 .season-nav a[aria-current='page']::after { content: ''; position: absolute; inset: 0; border: 1px solid rgb(242 193 78 / 0.38); pointer-events: none; }
 .season-nav a + a[aria-current='page']::after { top: -1px; }
-.season-nav a:first-child::after { border-radius: 21px 21px 0 0; }
-.season-nav a:last-child::after { border-radius: 0 0 21px 21px; }
+.season-nav a:first-child::after { border-radius: 1.3125rem 1.3125rem 0 0; }
+.season-nav a:last-child::after { border-radius: 0 0 1.3125rem 1.3125rem; }
 .season-nav a[aria-current='page'] .sn-badge { background: var(--gold-grad); color: #141006; }
 @keyframes ss-open { from { opacity: 0; translate: 0 -6px; } }
 
 input[type='search'] {
-  min-height: 46px; padding: 0 0.95rem; background: var(--surface); color: var(--text);
+  min-height: 2.875rem; padding: 0 0.95rem; background: var(--surface); color: var(--text);
   border: 1px solid var(--line-2); border-radius: var(--radius-sm); font: inherit; font-size: 1rem;
 }
-input[type='search'] { width: min(100%, 360px); }
+input[type='search'] { width: min(100%, 22.5rem); }
 input[type='search']:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 3px rgb(242 193 78 / 0.2); }
 
 /* ---------- Track maps ---------- */
@@ -711,36 +704,36 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
 /* Logo, league name and social buttons form one block, each centred on the name. */
 .hero-copy { display: grid; justify-items: center; width: fit-content; max-width: 100%; }
 .hero h1 { width: fit-content; max-width: 100%; justify-items: center; }
-.hero-logo { width: min(500px, 100%); height: auto; }
+.hero-logo { width: min(31.25rem, 100%); height: auto; }
 .hero h1 + .hero-cta { margin-top: 1.5rem; }
 .hero-cta { display: flex; flex-wrap: wrap; }
 .hero-track { justify-self: center; width: 100%; }
 /* Phones: logo, name, buttons, then the circuit, all centred. */
 @media (width < 760px) {
   .hero { grid-template: none / minmax(0, 1fr); justify-items: center; min-height: 0; padding-top: 1.75rem; text-align: center; background: radial-gradient(90% 45% at 50% 62%, rgb(224 170 70 / 0.19), transparent 75%); }
-  .hero-logo { width: min(290px, 80%); }
+  .hero-logo { width: min(18.125rem, 80%); }
   .hero h1 + .hero-cta { margin-top: 1.25rem; }
-  .hero-cta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 360px); margin-inline: auto; }
+  .hero-cta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 22.5rem); margin-inline: auto; }
   .hero-cta .btn { padding-inline: 0.75rem; white-space: nowrap; }
 }
 @media (width < 360px) { .hero-cta .btn { font-size: 0.92rem; letter-spacing: 0.05em; padding-inline: 0.5rem; } }
 /* League social buttons: brand-coloured icon, brand-coloured background on hover. */
 .btn-social { gap: 0.55rem; }
-.ico-brand { width: 22px; height: 22px; fill: currentColor; flex-shrink: 0; }
+.ico-brand { width: 1.375rem; height: 1.375rem; fill: currentColor; flex-shrink: 0; }
 .btn-discord { --brand: #5865f2; }
 .btn-youtube { --brand: #ff3b3b; }
 .btn-twitch { --brand: #a970ff; }
 .btn-social .ico-brand { color: var(--brand); transition: color 0.2s; }
 @media (width < 760px) {
-  .hero-cta:has(.btn-social:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; width: min(100%, 440px); }
+  .hero-cta:has(.btn-social:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; width: min(100%, 27.5rem); }
   .hero-cta .btn-social { gap: 0.35rem; padding-inline: 0.45rem; font-size: 0.88rem; letter-spacing: 0.04em; }
-  .hero-cta .btn-social .ico-brand { width: 18px; height: 18px; }
+  .hero-cta .btn-social .ico-brand { width: 1.125rem; height: 1.125rem; }
 }
 
 /* ---------- Home ---------- */
 
 .race-card {
-  display: grid; grid-template-columns: minmax(110px, 160px) minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1rem;
+  display: grid; grid-template-columns: minmax(6.875rem, 10rem) minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1rem;
 }
 /* Calendar cards open the race on a click anywhere (see app.js). */
 .race-card-click { cursor: pointer; transition: border-color 0.2s, scale 0.18s ease-out; }
@@ -764,14 +757,14 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
 @container (width < 400px) { .race-facts div { grid-template-columns: 1fr; gap: 0.1rem; } }
 @container (width < 520px) {
   .race-card { grid-template-columns: 1fr; }
-  .race-card-map { max-width: 220px; }
+  .race-card-map { max-width: 13.75rem; }
   .race-facts div { grid-template-columns: 1fr; gap: 0.1rem; }
 }
 /* Phones: race cards centred (map, round, track name and each winner/pole/fastest lap line). */
 @media (width < 760px) {
   /* Map above the text on every race card (the container query above does not reach the calendar grid). */
   .race-card { grid-template-columns: minmax(0, 1fr); }
-  .race-card-map { max-width: 220px; }
+  .race-card-map { max-width: 13.75rem; }
   .race-facts div { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
   .race-card { justify-items: center; text-align: center; }
   .race-card-map { justify-self: center; width: 100%; }
@@ -781,7 +774,7 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
   .race-facts dd, .race-facts .pair { justify-content: center; }
 }
 
-.champ-banner { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.champ-banner { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 .champ-banner > div { padding: 1rem 1.1rem; display: grid; gap: 0.3rem; }
 .champ-name { font: italic 800 clamp(1.4rem, 3vw, 1.9rem) / 1.1 var(--font-display); text-transform: uppercase; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .champ-name .team { color: var(--text); font-weight: 800; }
@@ -795,10 +788,10 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
 
 /* ---------- Cards ---------- */
 .race-grid, .track-grid, .team-grid {
-  display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
 }
-.race-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
-.track-grid { gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); }
+.race-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 26.25rem), 1fr)); }
+.track-grid { gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 23.125rem), 1fr)); }
 
 .track-card, .team-card {
   display: grid; gap: 0.35rem; align-content: start; padding: 1.1rem; text-decoration: none;
@@ -857,11 +850,11 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
 /* Team page: earlier names with the logo of that era. */
 .old-names { flex-wrap: wrap; gap: 0.35rem 0.6rem; }
 .old-name { display: inline-flex; align-items: center; gap: 0.4rem; }
-.old-names .old-name .tlogo { width: 24px; height: 24px; }
+.old-names .old-name .tlogo { width: 1.5rem; height: 1.5rem; }
 /* The team colour as the card's top border, so it follows the rounded corners. */
 .team-card { padding-block-start: calc(1.3rem - 3px); }
 /* Hover edge in the team colour, matching the strip on top. */
-.team-card-logo { display: flex; height: 52px; align-items: center; justify-content: center; }
+.team-card-logo { display: flex; height: 3.25rem; align-items: center; justify-content: center; }
 .team-card-pos { position: absolute; top: 0.9rem; right: 1rem; font: italic 800 2.2rem var(--font-display); color: var(--line-2); }
 .team-card-name { font: italic 800 1.6rem var(--font-display); text-transform: uppercase; margin-top: 0.4rem; }
 .team-card-stats { display: grid; justify-self: stretch; text-align: center; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 0.6rem 0 0; padding-top: 0.75rem; border-top: 1px solid var(--line); }
@@ -926,19 +919,19 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 /* A soft glow in the team's colour behind the heading. */
 :is(.team-page > .team-head, .driver-head.has-team)::before {
   content: ''; position: absolute; z-index: -1; pointer-events: none; inset: -7rem auto auto calc(var(--gutter) * -1);
-  width: min(620px, 100vw); height: 20rem; background: radial-gradient(closest-side, color-mix(in srgb, var(--team) 22%, transparent), transparent);
+  width: min(38.75rem, 100vw); height: 20rem; background: radial-gradient(closest-side, color-mix(in srgb, var(--team) 22%, transparent), transparent);
 }
 :is(.team-head, .driver-head.has-team) { border-bottom-color: color-mix(in srgb, var(--team) 40%, var(--line)); }
 :is(.team-head, .driver-head.has-team)::after { background: var(--team); }
 .track-head { align-items: center; }
-.track-hero { width: min(100%, 380px); }
+.track-hero { width: min(100%, 23.75rem); }
 /* Wide screens: the map keeps its own column; a long track name wraps onto two lines instead of pushing the map below. */
 @media (min-width: 760px) {
-  .track-head { display: grid; grid-template-columns: minmax(0, 1fr) clamp(220px, 32%, 380px); }
+  .track-head { display: grid; grid-template-columns: minmax(0, 1fr) clamp(13.75rem, 32%, 23.75rem); }
   .track-head h1 { text-wrap: balance; }
   .track-head .track-hero { width: 100%; }
 }
-.track-hero .trackmap, .hero-track .trackmap { max-height: min(300px, 45vh); }
+.track-hero .trackmap, .hero-track .trackmap { max-height: min(18.75rem, 45vh); }
 /* Track page: the facts are part of the heading (small labels, italic values, thin lines, no box), then every season as an equal button, easy to tap. */
 .track-facts { display: grid; grid-auto-flow: column; justify-content: start; margin: 0; }
 .track-facts > div { padding-inline: clamp(1rem, 2vw, 1.6rem); text-align: center; }
@@ -965,7 +958,7 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
   .track-head:not(.track-page) :is(.kicker, h1, .lead) { justify-content: center; text-align: center; }
   .race-title { margin-inline: auto; }
   .race-title .who { flex: none; } /* a long country spreads to both sides of the name's middle */
-  .track-head:not(.track-page) .track-hero .trackmap { max-height: min(230px, 36vh); }
+  .track-head:not(.track-page) .track-hero .trackmap { max-height: min(14.375rem, 36vh); }
 }
 /* Phones: name, map, facts and seasons one under another, the name centred above the map. */
 @media (width < 760px) {
@@ -974,26 +967,26 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
   .track-page .kicker { margin: 0; justify-content: center; text-align: center; }
   .track-page h1 { margin-block: -0.75rem 0; justify-content: center; text-align: center; }
   .track-page .track-hero { order: 1; width: 100%; }
-  .track-page .track-hero .trackmap { max-height: min(230px, 36vh); }
+  .track-page .track-hero .trackmap { max-height: min(14.375rem, 36vh); }
   .track-facts { order: 2; grid-auto-columns: minmax(0, 1fr); justify-content: stretch; }
   .track-facts > div, .track-facts > div:first-child { padding-inline: 0.25rem; }
   .track-facts dt { font-size: 0.68rem; letter-spacing: 0.06em; }
   .track-facts dd { font-size: 1.4rem; }
   .track-seasons { order: 3; }
 }
-.race-card-map .trackmap { max-height: 150px; }
-.track-card .trackmap { max-height: 200px; }
+.race-card-map .trackmap { max-height: 9.375rem; }
+.track-card .trackmap { max-height: 12.5rem; }
 
 /* ---------- Charts ---------- */
 .chart { margin: 0; }
 .bars {
-  display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; height: 210px;
+  display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; height: 13.125rem;
   border-bottom: 1px solid var(--line-2); padding-top: 1.4rem;
   background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), rgb(255 255 255 / 0.04) calc(25% - 1px) 25%);
 }
 .bar-slot { position: relative; display: flex; align-items: flex-end; justify-content: center; min-width: 0; height: 100%; }
 .bar {
-  position: relative; width: min(100%, 34px); height: var(--h); min-height: 2px; background: var(--c);
+  position: relative; width: min(100%, 2.125rem); height: var(--h); min-height: 2px; background: var(--c);
   border-radius: 4px 4px 0 0; cursor: default;
 }
 .bar-zero { min-height: 0; } /* zero draws no bar at all, so it cannot be mistaken for a 1 */
@@ -1005,9 +998,9 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 .bar { opacity: 0.82; }
 .bar.bar-peak, .bar:focus-visible { opacity: 1; }
 @media (hover: hover) { .bar:hover { opacity: 1; } }
-.bar-peak { background: var(--gold-grad, var(--c)); box-shadow: 0 0 16px rgb(242 193 78 / 0.3); }
+.bar-peak { background: var(--gold-grad, var(--c)); box-shadow: 0 0 1rem rgb(242 193 78 / 0.3); }
 .bar-peak .bar-val { font-weight: 800; font-size: 0.82rem; color: var(--gold); }
-.bar-x { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; font: 600 0.72rem var(--font-display); color: var(--muted); white-space: nowrap; }
+.bar-x { position: absolute; top: calc(100% + 0.375rem); left: 50%; translate: -50% 0; font: 600 0.72rem var(--font-display); color: var(--muted); white-space: nowrap; }
 .chart .bars { margin-bottom: 1.6rem; }
 .legend { list-style: none; margin: 0 0 0.5rem; flex-wrap: wrap; font-size: 0.9rem; color: var(--text-2); }
 @container (width < 480px) { .bar-x { font-size: 0.6rem; } .bars { gap: 2px; } }
@@ -1020,18 +1013,18 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 @keyframes bar-val-in { from { opacity: 0; } }
 /* Single-series bar chart with a labelled value axis. */
 .plot { position: relative; padding: 1.4rem 0 0; }
-.plot .bars { height: 200px; padding-top: 0; gap: 2px; background: none; border-bottom: 0; position: relative; }
+.plot .bars { height: 12.5rem; padding-top: 0; gap: 2px; background: none; border-bottom: 0; position: relative; }
 .ticks { position: absolute; inset: 0; pointer-events: none; }
 .tick { position: absolute; left: 0; right: 0; bottom: var(--y); height: 0; border-top: 1px solid rgb(255 255 255 / 0.06); }
 .tick:first-child { border-top-color: var(--line-2); }
 .tick > span { display: none; } /* no value axis: every bar has its own number */
-.plot .bar { width: min(100%, 28px); z-index: 1; }
+.plot .bar { width: min(100%, 1.75rem); z-index: 1; }
 .plot .bar-x { font-size: 0.75rem; color: var(--text-2); }
-@container (width < 480px) { .plot .bars { height: 170px; } .plot .bar-x { font-size: 0.6rem; } .bar-val { font-size: 0.6rem; } .bar-peak .bar-val { font-size: 0.68rem; } }
+@container (width < 480px) { .plot .bars { height: 10.625rem; } .plot .bar-x { font-size: 0.6rem; } .bar-val { font-size: 0.6rem; } .bar-peak .bar-val { font-size: 0.68rem; } }
 .tooltip {
   position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; opacity: 0;
   padding: 0.4rem 0.65rem; border-radius: var(--radius-sm); background: #000; border: 1px solid rgb(242 193 78 / 0.5);
-  font-size: 0.85rem; color: var(--text); white-space: nowrap; box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+  font-size: 0.85rem; color: var(--text); white-space: nowrap; box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.5);
 }
 .tooltip.on { opacity: 1; }
 /* Fastest lap hint takes the purple edge of the F / FL badge. */
@@ -1080,7 +1073,7 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 .rec-val small { font-size: 0.6em; font-weight: 700; color: var(--muted); }
 
 /* Season summary: the same cards, side by side when there is room. */
-.season-sum { display: grid; gap: 0.75rem; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
+.season-sum { display: grid; gap: 0.75rem; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 27.5rem), 1fr)); }
 /* As in the milestones: the side note (circuit, place) is in the same size as the driver, so both stand on one line; only the driver is bold. */
 .season-sum .rec-meta, .season-sum .rec-meta .sub { font-size: 1rem; }
 .season-sum .sum-track { font-weight: 400; }
@@ -1154,7 +1147,7 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 /* Plain links, no button around them; the name is set like the circuits on the home page. */
 /* Arrow, flag, name and round stand on one middle line, that of the capitals (text-box cuts the lines of text down to
    them), with the same gaps on both sides. */
-.race-nav a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 43px; color: var(--text-2); text-decoration: none; padding: 0.6rem 0; transition: color 0.2s; }
+.race-nav a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.6875rem; color: var(--text-2); text-decoration: none; padding: 0.6rem 0; transition: color 0.2s; }
 .race-nav .rn-track { display: inline-flex; align-items: center; gap: 0.45rem; font: italic 700 1.15rem var(--font-display); text-transform: uppercase; }
 .race-nav .rn-track > span:last-child, .race-nav .sub { text-box: trim-both cap alphabetic; }
 .race-nav .sub { font-size: 0.82rem; }
@@ -1329,7 +1322,7 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
   display: grid; justify-items: center; gap: 1.4rem; text-align: center;
   color: var(--text-2); font-size: 0.92rem;
 }
-.footer-logo { display: block; width: 96px; height: auto; }
+.footer-logo { display: block; width: 6rem; height: auto; }
 .footer-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.6rem; }
 .footer-list a { color: var(--text-2); text-decoration: none; }
 @media (hover: hover) { .footer-list a:hover { color: var(--gold-hi); } }
@@ -1337,11 +1330,11 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 .footer-social { gap: 0.6rem; }
 .footer-social a { color: var(--gold); font-weight: 600; }
 .footer-social a:has(.ico-brand) {
-  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+  display: grid; place-items: center; width: 2.625rem; height: 2.625rem; border-radius: 50%;
   border: 1px solid var(--line); background: var(--bg); color: var(--text-2);
   transition: color 0.15s, background-color 0.15s, border-color 0.15s;
 }
-.footer-social .ico-brand { width: 20px; height: 20px; }
+.footer-social .ico-brand { width: 1.25rem; height: 1.25rem; }
 .footer-social .ico-brand + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (hover: hover) { .footer-social a:has(.ico-brand):hover { color: #fff; border-color: transparent; } }
 @media (hover: hover) { .footer-social .footer-discord:hover { background: #5865f2; } }
@@ -1352,7 +1345,7 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
   .footer-inner { grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2.5rem; padding-block: 2.25rem; }
   .footer-logo-link { justify-self: start; }
   /* Keep the icons clear of the fixed "back to top" button in the bottom-right corner. */
-  .footer-social { justify-self: end; margin-right: max(0px, calc(76px - var(--gutter) - max(0px, (100vw - var(--maxw)) / 2))); }
+  .footer-social { justify-self: end; margin-right: max(0px, calc(4.75rem - var(--gutter) - max(0px, (100vw - var(--maxw)) / 2))); }
 }
 @media (width < 600px) {
   .footer-inner { gap: 1.2rem; padding-block: 2.25rem; }
@@ -1361,22 +1354,22 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 
 /* ---------- Not found ---------- */
 /* Centred "off track" screen: a big 404 over a faint dashed circuit, the message, close names, then the way back. */
-.nf { display: grid; justify-items: center; text-align: center; max-width: 640px; margin: clamp(1rem, 4vw, 2.5rem) auto 0; }
-.nf-visual { position: relative; display: grid; place-items: center; width: min(420px, 100%); margin-block-end: 0.5rem; }
-.nf-visual .nf-track { grid-area: 1 / 1; width: 100%; max-height: 240px; opacity: 0.8; }
+.nf { display: grid; justify-items: center; text-align: center; max-width: 40rem; margin: clamp(1rem, 4vw, 2.5rem) auto 0; }
+.nf-visual { position: relative; display: grid; place-items: center; width: min(26.25rem, 100%); margin-block-end: 0.5rem; }
+.nf-visual .nf-track { grid-area: 1 / 1; width: 100%; max-height: 15rem; opacity: 0.8; }
 .nf-track .trk-glow, .nf-track .trk-start { display: none; }
 .nf-track .trk-base { stroke: var(--surface-3); }
 .nf-track .trk-line { stroke: var(--gold); stroke-width: 6; stroke-dasharray: 0.012 0.012; opacity: 0.7; }
 .nf-code {
   grid-area: 1 / 1; font: italic 800 clamp(5.5rem, 22vw, 9rem) / 1 var(--font-display); letter-spacing: 0.02em;
   background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 6px 24px rgb(0 0 0 / 0.7));
+  filter: drop-shadow(0 0.375rem 1.5rem rgb(0 0 0 / 0.7));
 }
 .nf h1 { margin: 0.2rem 0 0; font: italic 800 clamp(2.2rem, 6vw, 3.2rem) / 1.05 var(--font-display); text-transform: uppercase; letter-spacing: 0.01em; }
 .nf-msg { margin: 0.6rem 0 0; color: var(--text-2); font-size: 1.05rem; line-height: 1.5; }
 .nf-hint { margin: 1.75rem 0 0; color: var(--muted); font: 600 0.8rem var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; }
 .nf-list { list-style: none; margin: 0.75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
-.nf-list li { display: inline-flex; align-items: center; padding: 0.55rem 1rem; border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface-2); }
+.nf-list li { display: inline-flex; align-items: center; padding: 0.55rem 1rem; border: 1px solid var(--line-2); border-radius: 62.4375rem; background: var(--surface-2); }
 /* Suggested team names look like the driver and track names next to them (elsewhere teams are muted on purpose). */
 .nf-list .team { color: var(--text); font-weight: 600; }
 .nf-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin: 2rem 0 0; }
@@ -1395,14 +1388,14 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 .skeleton :is(.tag, .pos, .m) { background: var(--sk); }
 .skeleton .team::before { background: var(--sk); }
 .skeleton .ico-brand { border-radius: 50%; background: var(--sk); }
-.sk-chart { height: 222px; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(90deg, transparent 0 1.2%, var(--sk) 1.2% 5.4%, transparent 5.4% 6.6%) bottom / 100% 60% no-repeat; }
+.sk-chart { height: 13.875rem; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(90deg, transparent 0 1.2%, var(--sk) 1.2% 5.4%, transparent 5.4% 6.6%) bottom / 100% 60% no-repeat; }
 .skeleton *, .skeleton *::before, .skeleton *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: no-preference) {
   /* The whole page breathes at once; the logo on the home page is the real one, so it stays still. */
   .skeleton > :not(.home-top), .skeleton > .home-top > :not(.hero), .skeleton .hero > *, .skeleton .hero-cta { animation: sk-breathe 1.6s ease-in-out infinite !important; }
   .skeleton .hero > .hero-copy { animation: none !important; }
 }
-@media (width < 760px) { .sk-chart { height: 192px; } }
+@media (width < 760px) { .sk-chart { height: 12rem; } }
 @keyframes sk-breathe { 50% { opacity: 0.55; } }
 
 /* ---------- Dock (phones): section links at the bottom instead of the top menu ---------- */
@@ -1416,18 +1409,18 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
   :root .site-header .lang { order: 1; justify-self: start; margin: 0; }
   :root .site-header .site-logo { order: 2; justify-self: center; margin: 0; }
   :root .site-header .search-button { order: 3; justify-self: end; }
-  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
   /* A floating pill above the bottom edge, like the language switch: near-black, a thin grey frame, the open section in gold. */
   .dock {
     position: fixed; z-index: 30; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
-    inset: auto max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-    padding: 5px; border-radius: 999px;
-    background: rgb(8 8 10 / 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    inset: auto max(0.75rem, env(safe-area-inset-right)) calc(0.625rem + env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+    padding: 0.3125rem; border-radius: 62.4375rem;
+    background: rgb(8 8 10 / 0.92); backdrop-filter: blur(0.875rem); -webkit-backdrop-filter: blur(0.875rem);
     border: 1px solid rgb(200 206 220 / 0.2);
-    box-shadow: 0 10px 30px rgb(0 0 0 / 0.7);
+    box-shadow: 0 0.625rem 1.875rem rgb(0 0 0 / 0.7);
     transition: translate 0.25s ease;
   }
-  .dock-off .dock { translate: 0 calc(100% + 14px + env(safe-area-inset-bottom)); }
+  .dock-off .dock { translate: 0 calc(100% + 0.875rem + env(safe-area-inset-bottom)); }
   .dock.dock-follow { transition: none; } /* moved by the scroll itself near the page bottom (see app.js) */
   .site-footer { display: none; }
   /* Driver race history: short track name on one line; round and badges stay together (on the same line when they fit). */
@@ -1447,19 +1440,19 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
   .dock-off .head-pin { top: 0; }
   /* In a browser tab (not the installed app) there is no dock: the sections open from a ☰ button in the top-right
      corner, next to the magnifier. */
-  html.pwa { --dock-room: calc(76px + env(safe-area-inset-bottom)); }
+  html.pwa { --dock-room: calc(4.75rem + env(safe-area-inset-bottom)); }
   html:not(.pwa) .dock { display: none; }
   html:not(.pwa) body { padding-bottom: 0; }
   html:not(.pwa) .site-nav { display: flex; order: 4; grid-row: 1; grid-column: 3; justify-self: end; }
   html:not(.pwa) .site-header .search-button { grid-row: 1; grid-column: 3; margin-inline-end: calc(44px + 0.5rem); }
-  html:not(.pwa) .menu-button { width: 44px; padding: 0; justify-content: center; }
+  html:not(.pwa) .menu-button { width: 2.75rem; padding: 0; justify-content: center; }
   html:not(.pwa) .menu-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .dock > a, .dock-more-btn {
-    display: grid; place-items: center; min-width: 0; height: 48px; padding: 0; border: 0; background: none; font: inherit;
-    color: rgb(245 242 234 / 0.72); border-radius: 999px; -webkit-tap-highlight-color: transparent; cursor: pointer;
+    display: grid; place-items: center; min-width: 0; height: 3rem; padding: 0; border: 0; background: none; font: inherit;
+    color: rgb(245 242 234 / 0.72); border-radius: 62.4375rem; -webkit-tap-highlight-color: transparent; cursor: pointer;
     transition: color 0.18s ease 0.06s; /* turns dark as the gold pill slides under it */
   }
-  .dock svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .dock svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   /* The open section's icon is dark on the gold pill, one element (.dock-pill) that glides between icons. */
   .dock > a[aria-current='page'], .dock-more-btn.is-current { color: #141006; }
   /* With the sheet open the pill sits on the "more" button (app.js); the open section keeps a gold icon. */
@@ -1475,7 +1468,7 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
   .dock.dragging > :is(a, .dock-more-btn), .dock.dragging > :is(a, .dock-more-btn):active { background: none; }
   .dock > :is(a, .dock-more-btn) { position: relative; z-index: 1; }
   .dock-pill {
-    position: absolute; top: 5px; left: 0; height: 48px; border-radius: 999px; pointer-events: none;
+    position: absolute; top: 0.3125rem; left: 0; height: 3rem; border-radius: 62.4375rem; pointer-events: none;
     background: var(--gold-grad); opacity: 0;
     transition: translate 0.32s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.2s ease;
   }
@@ -1484,25 +1477,25 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
   @media (prefers-reduced-motion: reduce) { .dock-pill { transition-duration: 0.01s; } }
   /* Sheet that opens above the "more" button, at the right edge of the dock. */
   .dock-more {
-    position: fixed; inset: auto max(12px, env(safe-area-inset-right)) calc(76px + env(safe-area-inset-bottom)) auto; margin: 0;
-    min-width: 13rem; padding: 6px; display: none; gap: 2px;
-    background: #0a0a0c; color: var(--text); border: 1px solid rgb(200 206 220 / 0.2); border-radius: 22px; /* like the ☰ menu in a browser tab */
-    box-shadow: 0 20px 50px rgb(0 0 0 / 0.75);
+    position: fixed; inset: auto max(0.75rem, env(safe-area-inset-right)) calc(4.75rem + env(safe-area-inset-bottom)) auto; margin: 0;
+    min-width: 13rem; padding: 0.375rem; display: none; gap: 2px;
+    background: #0a0a0c; color: var(--text); border: 1px solid rgb(200 206 220 / 0.2); border-radius: 1.375rem; /* like the ☰ menu in a browser tab */
+    box-shadow: 0 1.25rem 3.125rem rgb(0 0 0 / 0.75);
   }
   .dock-more:popover-open { display: grid; }
   .dock-more a {
-    display: flex; align-items: center; gap: 0.75rem; min-height: 46px; padding: 0 1.1rem; border-radius: 999px;
+    display: flex; align-items: center; gap: 0.75rem; min-height: 2.875rem; padding: 0 1.1rem; border-radius: 62.4375rem;
     color: var(--text); text-decoration: none; font: italic 700 1.15rem var(--font-display); text-transform: uppercase;
     -webkit-tap-highlight-color: transparent;
   }
-  .dock-more a svg { width: 22px; height: 22px; color: var(--muted); }
+  .dock-more a svg { width: 1.375rem; height: 1.375rem; color: var(--muted); }
   .dock-more a[aria-current='page'], .dock-more a[aria-current='page'] svg { color: var(--gold-hi); }
   .dock-more a[aria-current='page'] { background: rgb(242 193 78 / 0.16); }
   .dock-more a:active { background: rgb(200 206 220 / 0.09); }
   @media (prefers-reduced-motion: no-preference) {
     .dock-more:popover-open { animation: dock-more-in 0.18s ease-out; transform-origin: bottom right; }
   }
-  @keyframes dock-more-in { from { opacity: 0; transform: translateY(6px) scale(0.97); } }
+  @keyframes dock-more-in { from { opacity: 0; transform: translateY(0.375rem) scale(0.97); } }
 }
 
 /* ---------- Pull to refresh (touch screens, see initPullToRefresh in app.js) ---------- */
@@ -1512,22 +1505,22 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 /* Pull to refresh: while the data loads the logo pulses with a soft gold glow. */
 .site-logo.ptr-busy img { animation: ptr-glow 0.35s ease-in-out infinite alternate; }
 @keyframes logo-hop { 40% { translate: 0 -4px; scale: 1.08; } }
-@keyframes ptr-glow { to { filter: brightness(1.25) drop-shadow(0 0 8px rgb(242 193 78 / 0.55)); } }
+@keyframes ptr-glow { to { filter: brightness(1.25) drop-shadow(0 0 0.5rem rgb(242 193 78 / 0.55)); } }
 @media (prefers-reduced-motion: reduce) { .site-logo.ptr-busy img { animation-duration: 2s; } }
 /* The refresh circle: slides down under the top bar with the finger, its gold arc filling up with the pull;
    it spins while the data loads. */
 .ptr-spin {
   --pull: 0;
-  position: fixed; z-index: 29; left: 50%; top: var(--site-header-h, 64px); /* under the top bar: it slides out from behind it */
-  width: 40px; height: 40px; margin-left: -20px; display: grid; place-items: center; pointer-events: none;
+  position: fixed; z-index: 29; left: 50%; top: var(--site-header-h, 4rem); /* under the top bar: it slides out from behind it */
+  width: 2.5rem; height: 2.5rem; margin-left: -20px; display: grid; place-items: center; pointer-events: none;
   background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 50%;
-  box-shadow: 0 8px 20px rgb(0 0 0 / 0.5);
-  opacity: 0; translate: 0 calc(-60px + var(--pull) * 76px); scale: calc(0.6 + var(--pull) * 0.4);
+  box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 0.5);
+  opacity: 0; translate: 0 calc(-60px + var(--pull) * 4.75rem); scale: calc(0.6 + var(--pull) * 0.4);
   transition: opacity 0.2s, translate 0.25s ease, scale 0.25s ease;
 }
 .ptr-spin.on { opacity: 1; transition: opacity 0.1s; } /* follows the finger directly */
 .ptr-spin.busy { transition: translate 0.2s ease, scale 0.2s ease; }
-.ptr-spin svg { width: 24px; height: 24px; fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; rotate: -90deg; }
+.ptr-spin svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; rotate: -90deg; }
 .ptr-spin circle { stroke-dasharray: calc(var(--pull) * 75) 100; transition: stroke 0.15s; }
 .ptr-spin.ready circle { stroke: var(--gold); }
 .ptr-spin.busy svg { animation: ptr-turn 0.8s linear infinite; }
@@ -1556,10 +1549,10 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 .site-header { view-transition-name: site-header; }
 
 /* ---------- Movement (motion.js) ---------- */
-.hero-track .trackmap { height: min(300px, 45vh); }
+.hero-track .trackmap { height: min(18.75rem, 45vh); }
 
 /* Strip with the result of the round picked above, running slowly to the left. */
-.ticker { display: flex; align-items: stretch; width: 100vw; min-height: 42px; margin-inline: calc(50% - 50vw); padding-inline-start: calc(max(var(--gutter), (100vw - var(--maxw)) / 2 + var(--gutter)) - 0.9rem); overflow: hidden; border-block: 1px solid var(--line); }
+.ticker { display: flex; align-items: stretch; width: 100vw; min-height: 2.625rem; margin-inline: calc(50% - 50vw); padding-inline-start: calc(max(var(--gutter), (100vw - var(--maxw)) / 2 + var(--gutter)) - 0.9rem); overflow: hidden; border-block: 1px solid var(--line); }
 .tick-label {
   flex: none; display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.9rem; text-decoration: none; color: var(--text);
   border-right: 1px solid var(--line); font: italic 700 0.95rem var(--font-display); text-transform: uppercase; white-space: nowrap;
@@ -1586,9 +1579,9 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 @media (hover: hover) { .th-sort:hover { color: var(--text); } }
 th[aria-sort] .th-sort { color: var(--gold); }
 th[aria-sort] .th-sort::after {
-  content: ''; position: absolute; left: 50%; bottom: -0.42rem; translate: -50% 0; border: 4px solid transparent; border-top: 5px solid var(--gold); border-bottom: 0;
+  content: ''; position: absolute; left: 50%; bottom: -0.42rem; translate: -50% 0; border: 4px solid transparent; border-top: 0.3125rem solid var(--gold); border-bottom: 0;
 }
-th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px solid var(--gold); }
+th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 0.3125rem solid var(--gold); }
 .head-pin.on .th-sort { pointer-events: auto; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1603,17 +1596,17 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
   .legend-1.in-view::after { animation: sheen-loop 9s ease-in-out 1.2s infinite; }
 }
 @keyframes sheen-loop { 0% { translate: -110% 0; } 14%, 100% { translate: 110% 0; } }
-@keyframes star-on { from { opacity: 0.15; scale: 0.5; } 60% { filter: drop-shadow(0 0 8px var(--gold)); } }
+@keyframes star-on { from { opacity: 0.15; scale: 0.5; } 60% { filter: drop-shadow(0 0 0.5rem var(--gold)); } }
 .hof-stars i { display: inline-block; font-style: normal; }
 
 /* Driver page: each season's bar in the colour of that season's team. */
 .chart-teams .bar { background: color-mix(in oklab, var(--team) 78%, var(--surface)); }
-.chart-teams .bar-peak { background: linear-gradient(to top, var(--team), color-mix(in oklab, var(--team) 65%, #fff)); box-shadow: 0 0 16px color-mix(in srgb, var(--team) 35%, transparent); }
+.chart-teams .bar-peak { background: linear-gradient(to top, var(--team), color-mix(in oklab, var(--team) 65%, #fff)); box-shadow: 0 0 1rem color-mix(in srgb, var(--team) 35%, transparent); }
 .chart-teams .bar-peak .bar-val { color: var(--text); }
 .chart-key { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1rem; color: var(--text-2); font-size: 0.85rem; }
 .chart-key li { display: inline-flex; align-items: center; gap: 0.4rem; }
 .chart-key .tlogo { width: 1.25rem; height: 1.25rem; }
-.chart-key li::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--team); }
+.chart-key li::before { content: ''; width: 0.625rem; height: 0.625rem; border-radius: 3px; background: var(--team); }
 
 /* Race page: from the grid to the flag. */
 .grid-flow {
@@ -1696,14 +1689,14 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 
 /* ---------- Quick search dialog ---------- */
 .search-dialog {
-  width: min(560px, calc(100vw - 2rem)); max-height: min(70dvh, 560px); margin: 12dvh auto auto; padding: 0; color: var(--text); overflow: hidden;
+  width: min(35rem, calc(100vw - 2rem)); max-height: min(70dvh, 35rem); margin: 12dvh auto auto; padding: 0; color: var(--text); overflow: hidden;
 }
 .search-dialog[open] { display: flex; flex-direction: column; }
 .search-dialog::backdrop { background: rgb(0 0 0 / 0.6); backdrop-filter: blur(3px); }
 .search-box { display: flex; align-items: center; gap: 0.7rem; border-bottom: 1px solid var(--line); }
 .search-box .ico { color: var(--muted); flex-shrink: 0; }
 .search-box input {
-  flex: 1; min-width: 0; min-height: 48px; border: 0; outline: 0; background: transparent; color: var(--text);
+  flex: 1; min-width: 0; min-height: 3rem; border: 0; outline: 0; background: transparent; color: var(--text);
   padding: 0; font: 500 1.1rem var(--font-body, inherit);
 }
 .search-box input:focus { box-shadow: none; } /* the window's own frame shows the focus */
@@ -1713,16 +1706,16 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .search-list:empty { display: none; }
 .search-recent { display: flex; align-items: center; justify-content: space-between; padding: 0.35rem 0.6rem 0 1.15rem; color: var(--muted); font: 600 0.72rem var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; }
 .search-recent[hidden] { display: none; }
-.search-recent button { min-height: 40px; padding: 0 0.6rem; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.search-recent button { min-height: 2.5rem; padding: 0 0.6rem; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 @media (hover: hover) { .search-recent button:hover { color: var(--gold-hi); } }
 .search-recent + .search-list { padding-top: 0; }
 .search-recent[hidden] + .search-list { padding-top: 0.4rem; }
 .search-list a {
-  display: flex; align-items: center; gap: 0.75rem; min-height: 44px; padding: 0 0.75rem;
+  display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0 0.75rem;
   color: var(--text-2); text-decoration: none;
 }
 .search-list [aria-selected='true'] a { color: var(--text); }
-.search-ico { display: inline-flex; width: 28px; justify-content: center; flex-shrink: 0; }
+.search-ico { display: inline-flex; width: 1.75rem; justify-content: center; flex-shrink: 0; }
 .search-ico .flag { width: 1.4em; height: 1.05em; }
 .search-season { font: italic 800 0.85rem var(--font-display); color: var(--gold); }
 .search-name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1762,10 +1755,10 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
   max-width: var(--maxw); margin: 0.75rem auto 0; padding: 0.6rem var(--gutter);
   background: var(--red-bg); border-block: 1px solid rgb(255 107 107 / 0.35); color: #ffd6d6; font-size: 0.92rem; text-align: center;
 }
-.stale-banner .btn { min-height: 36px; padding-block: 0.3rem; }
+.stale-banner .btn { min-height: 2.25rem; padding-block: 0.3rem; }
 
 /* Driver and team profile: career milestones as rows like the records on the statistics page, in two columns when there is room. */
-.milestones { display: grid; column-gap: clamp(1.5rem, 3vw, 2.5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.milestones { display: grid; column-gap: clamp(1.5rem, 3vw, 2.5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 23.75rem), 1fr)); }
 .milestones .rec { border-top: 0; border-bottom: 1px solid var(--line); }
 /* The driver is in the same size as the circuit, so both names stand on one line; only the circuit is bold. */
 .milestones .rec-meta { font-size: 1rem; }
@@ -1798,7 +1791,7 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .table-filter-field { position: relative; flex: 1 1 14rem; max-width: 22rem; display: flex; align-items: center; }
 .table-filter-field .ico { position: absolute; left: 0.85rem; color: var(--muted); pointer-events: none; }
 .table-filter input {
-  width: 100%; min-height: 44px; padding: 0 0.9rem 0 2.5rem; color: var(--text); font: inherit;
+  width: 100%; min-height: 2.75rem; padding: 0 0.9rem 0 2.5rem; color: var(--text); font: inherit;
 }
 .table-filter input::placeholder { color: var(--muted); }
 .table-filter-count:empty { display: none; }
@@ -1814,18 +1807,18 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .table-filter.is-compact:not(.block-head > *) { width: fit-content; margin: 0; }
 .table-filter.is-compact:not(.block-head > *) .table-filter-count { order: 0; }
 .is-compact .table-filter-toggle {
-  display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; cursor: pointer; color: var(--muted);
+  display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; cursor: pointer; color: var(--muted);
 }
 @media (hover: hover) { .is-compact .table-filter-toggle:hover { border-color: var(--gold); color: var(--gold-hi); } }
-.is-compact .table-filter-toggle .ico { width: 18px; height: 18px; }
+.is-compact .table-filter-toggle .ico { width: 1.125rem; height: 1.125rem; }
 .is-compact:not(.open) .table-filter-field, .is-compact.open .table-filter-toggle { display: none; }
 .is-compact .table-filter-field { flex: 0 1 15rem; }
-.is-compact input { min-height: 36px; font-size: 0.95rem; }
+.is-compact input { min-height: 2.25rem; font-size: 0.95rem; }
 .is-compact .table-filter-count { white-space: nowrap; order: -1; }
 @media (prefers-reduced-motion: no-preference) {
   .is-compact.open .table-filter-field { animation: filter-open 0.22s ease-out; }
 }
-@keyframes filter-open { from { max-width: 36px; } to { max-width: 15rem; } }
+@keyframes filter-open { from { max-width: 2.25rem; } to { max-width: 15rem; } }
 .is-compact .table-filter-field { max-width: 15rem; overflow: hidden; }
 .table-filter-none { margin: 0.75rem 0 0; color: var(--muted); }
 /* Phones: the open search stays on the title row (the title does not move) and skips the match count. */
@@ -1839,7 +1832,7 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 
 /* Driver preview card on hover (mouse only) */
 .driver-preview {
-  position: fixed; left: 0; top: 0; z-index: 70; width: 320px; pointer-events: none; opacity: 0; visibility: hidden; color: var(--text);
+  position: fixed; left: 0; top: 0; z-index: 70; width: 20rem; pointer-events: none; opacity: 0; visibility: hidden; color: var(--text);
 }
 .driver-preview.on { opacity: 1; visibility: visible; }
 @media (prefers-reduced-motion: no-preference) { .driver-preview { transition: opacity 0.15s, visibility 0.15s; } }
@@ -1849,7 +1842,7 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 .pv-head .flag { width: 2.1rem; height: 1.55rem; border-radius: 3px; }
 .pv-name { font: italic 800 1.35rem/1.05 var(--font-display); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pv-sub { color: var(--muted); font-size: 0.8rem; }
-.pv-goat { font: 700 0.72rem var(--font-display); letter-spacing: 0.08em; border-radius: 999px; color: var(--text-2); white-space: nowrap; }
+.pv-goat { font: 700 0.72rem var(--font-display); letter-spacing: 0.08em; border-radius: 62.4375rem; color: var(--text-2); white-space: nowrap; }
 .pv-goat-top { border-color: rgb(242 193 78 / 0.5); color: var(--gold); }
 .pv-team { font-size: 0.9rem; grid-area: 2 / 1 / auto / 3; }
 /* The GOAT position and the titles, one under another at the right edge, beside the name and the team. */
@@ -1872,7 +1865,7 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 
 /* Driver and team pages: the circuits, most points first. */
 .tr-item { --c: var(--gold); }
-.track-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 0.5rem; }
+.track-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 0.5rem; }
 .tr-item {
   display: grid; grid-template-rows: 3.4rem auto auto; justify-items: center; align-items: center; gap: 0.15rem; min-width: 0; padding: 0.7rem 0.3rem 0.5rem; color: var(--text-2); font: 600 0.8rem var(--font-body); cursor: pointer;
 }
@@ -1919,24 +1912,24 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
    The flat map keeps its place and size: the circuit is drawn over it. */
 .page-head { isolation: isolate; }
 .c3d { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: fade-in 0.8s both; }
-.page-head > .c3d { --up: calc(5.5rem + var(--site-header-h, 64px)); inset: calc(var(--up) * -1) calc(var(--gutter) * -1) 0; width: calc(100% + var(--gutter) * 2); height: calc(100% + var(--up)); } /* up to the window's edge, behind the top bar */
+.page-head > .c3d { --up: calc(5.5rem + var(--site-header-h, 4rem)); inset: calc(var(--up) * -1) calc(var(--gutter) * -1) 0; width: calc(100% + var(--gutter) * 2); height: calc(100% + var(--up)); } /* up to the window's edge, behind the top bar */
 .has-3d :is(.map3d, .track-hero) .trackmap { opacity: 0; }
-.hero-track { position: relative; max-width: 720px; }
+.hero-track { position: relative; max-width: 45rem; }
 .track-hero { position: relative; }
 
 /* Track page: the circuit takes half of the heading and its whole height. */
 @media (width >= 760px) { .track-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } }
 
 /* Race page: name, circuit, and the order on the road (live.js tower). */
-.tower { --rh: 27px; min-width: 0; overflow: hidden; }
+.tower { --rh: 1.6875rem; min-width: 0; overflow: hidden; }
 .tower ol { position: relative; list-style: none; margin: 0; padding: 0; height: calc(var(--n) * var(--rh)); overflow: hidden; }
 .tower li {
-  position: absolute; inset: 0 0 auto; height: var(--rh); display: grid; grid-template-columns: 1.9rem 33px minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding-right: 0.7rem;
+  position: absolute; inset: 0 0 auto; height: var(--rh); display: grid; grid-template-columns: 1.9rem 2.0625rem minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding-right: 0.7rem;
   translate: 0 calc(var(--at) * var(--rh)); transition: translate 0.55s cubic-bezier(.2, .8, .2, 1), opacity 0.4s; font-size: 0.95rem;
 }
 .tower li b { text-align: end; color: var(--muted); font: italic 700 1rem var(--font-display); }
-.tower .tlogo { width: 20px; height: 20px; }
-.tower .team { gap: 6px; } /* the slash in the team's colour, then the logo */
+.tower .tlogo { width: 1.25rem; height: 1.25rem; }
+.tower .team { gap: 0.375rem; } /* the slash in the team's colour, then the logo */
 .tower .who, .tower .who a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tower li small { color: var(--muted); font: 700 0.9rem var(--font-display); }
 .tower small.gain { color: var(--green); } .tower small.drop { color: #ff9a86; } .tower small.pts { color: var(--gold); font-size: 1rem; }
@@ -1946,7 +1939,7 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 @keyframes tower-up { from { background: rgb(79 209 139 / 0.3); } }
 @keyframes tower-down { from { background: rgb(255 154 134 / 0.2); } }
 @media (width >= 760px) {
-  .race-head { grid-template: 'copy tower' auto 'map tower' minmax(260px, 1fr) / minmax(0, 1fr) 17rem; gap: 0.5rem 1.5rem; }
+  .race-head { grid-template: 'copy tower' auto 'map tower' minmax(16.25rem, 1fr) / minmax(0, 1fr) 17rem; gap: 0.5rem 1.5rem; }
   .race-head > div:first-child { grid-area: copy; }
   .race-head .track-hero { grid-area: map; }
   .race-head .tower { grid-area: tower; }
@@ -1955,7 +1948,7 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
   .race-head { grid-template: 'copy map tower' auto / minmax(0, 1.25fr) minmax(0, 1.6fr) 18.5rem; }
 }
 @media (width < 760px) {
-  .tower { --rh: 32px; width: 100%; }
+  .tower { --rh: 2rem; width: 100%; }
   .tower ol { height: calc(5 * var(--rh)); } /* the first five; everyone is in the table below */
 }
 
@@ -1966,7 +1959,7 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 }
 .hero-rail::-webkit-scrollbar { display: none; }
 .hero-rail button {
-  position: relative; flex: 1 0 10.5rem; display: flex; align-items: center; justify-content: center; gap: 0.8rem; min-height: 68px; padding: 0.6rem 0.9rem;
+  position: relative; flex: 1 0 10.5rem; display: flex; align-items: center; justify-content: center; gap: 0.8rem; min-height: 4.25rem; padding: 0.6rem 0.9rem;
   border: 0; background: none; color: var(--text-2); font: italic 700 1.1rem/1.15 var(--font-display); text-transform: uppercase; text-align: start; white-space: nowrap; cursor: pointer; transition: color 0.2s, background-color 0.2s;
 }
 .hero-rail button::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--gold-grad); scale: 0 1; transform-origin: 0 50%; transition: scale 0.4s cubic-bezier(.2, .8, .2, 1); }
@@ -1976,13 +1969,13 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 5px so
 @media (hover: hover) { .hero-rail button:hover { color: var(--gold-hi); } }
 .hero-rail .flag { width: 0.96em; height: 0.72em; margin-inline-end: 0.35em; vertical-align: -0.19em; } /* as tall as the capitals beside it */
 .hero-rail small { display: block; color: var(--muted); font: 600 0.75rem var(--font-display); letter-spacing: 0.08em; }
-.hero-rail .trackmap { flex: none; width: 48px; height: 38px; }
+.hero-rail .trackmap { flex: none; width: 3rem; height: 2.375rem; }
 .hero-rail .trk-glow, .hero-rail .trk-start { display: none; }
 .hero-rail .trk-line { stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
 .hero-rail button:not([aria-pressed='true']) .trk-line { stroke: var(--gold-lo); }
 @media (width < 760px) {
-  .hero-rail button { flex-basis: 10.8rem; min-height: 60px; gap: 0.6rem; padding-inline: 0.7rem; font-size: 1rem; }
-  .hero-rail .trackmap { width: 38px; height: 32px; }
+  .hero-rail button { flex-basis: 10.8rem; min-height: 3.75rem; gap: 0.6rem; padding-inline: 0.7rem; font-size: 1rem; }
+  .hero-rail .trackmap { width: 2.375rem; height: 2rem; }
 }
 
 /* ---------- Sections glide in, cards tilt towards the mouse (live.js) ---------- */
@@ -2105,7 +2098,7 @@ td.c-pts { font: italic 700 1.2rem var(--font-display); }
 :is(.goat-podium .gp-3, .legend-3) { --edge: #b46c3a; --glow: rgb(200 206 216 / 0.07); border-top-width: 3px; }
 .hof-season { --edge: var(--team); --glow: color-mix(in srgb, var(--team) 18%, transparent); border-top-width: 3px; }
 /* Teams: the same dark card as the preview on hover; the team's colour only edges the top. */
-.team-card, .track-card { border: 1px solid rgb(200 206 220 / 0.2); border-top: 3px solid var(--team, var(--gold)); border-radius: 12px; background: #08080a; } /* circuits: all in the gold of the open page's name in the menu */
+.team-card, .track-card { border: 1px solid rgb(200 206 220 / 0.2); border-top: 3px solid var(--team, var(--gold)); border-radius: 0.75rem; background: #08080a; } /* circuits: all in the gold of the open page's name in the menu */
 @media (hover: hover) { :is(.team-card, .track-card):hover { border-color: var(--team, var(--gold)); } }
 /* Races, like the rounds in the strip: the gold line runs in under the mouse. */
 .race-card-click { position: relative; }
@@ -2116,16 +2109,16 @@ td.c-pts { font: italic 700 1.2rem var(--font-display); }
 }
 
 /* Labels and season links: round and see-through, like the season picker. */
-.chip { padding: 0.25rem 0.85rem; border: 1px solid rgb(200 206 220 / 0.2); border-radius: 999px; background-color: rgb(200 206 220 / 0.03); }
-.ts-list .chip, .track-page .ts-list .chip { border-color: rgb(200 206 220 / 0.2); border-radius: 999px; background-color: rgb(200 206 220 / 0.03); }
+.chip { padding: 0.25rem 0.85rem; border: 1px solid rgb(200 206 220 / 0.2); border-radius: 62.4375rem; background-color: rgb(200 206 220 / 0.03); }
+.ts-list .chip, .track-page .ts-list .chip { border-color: rgb(200 206 220 / 0.2); border-radius: 62.4375rem; background-color: rgb(200 206 220 / 0.03); }
 .chip-gold { border-color: rgb(242 193 78 / 0.3); background-color: rgb(242 193 78 / 0.12); }
 
 @media (hover: hover) { a.chip:hover { border-color: rgb(200 206 220 / 0.45); background-color: rgb(200 206 220 / 0.09); color: var(--gold-hi); } }
 .tower { border: 0; background: none; }
 
 @media (width < 760px) {
-  .tablist [role='tab'] { border: 1px solid rgb(200 206 220 / 0.2); border-radius: 999px; background: rgb(200 206 220 / 0.03); }
-  .tab-ink { border: 0; border-radius: 999px; background: rgb(242 193 78 / 0.16); }
+  .tablist [role='tab'] { border: 1px solid rgb(200 206 220 / 0.2); border-radius: 62.4375rem; background: rgb(200 206 220 / 0.03); }
+  .tab-ink { border: 0; border-radius: 62.4375rem; background: rgb(242 193 78 / 0.16); }
 }
 @media (width < 600px) {
   .tiles-rail { overflow-x: auto; }
@@ -2180,16 +2173,16 @@ td.c-pts { font: italic 700 1.2rem var(--font-display); }
 
 /* ---------- Buttons: round and see-through, with a thin grey frame ---------- */
 .lang, .site-header :is(.search-button, .menu-button), .back-link {
-  background: rgb(200 206 220 / 0.03); border: 1px solid rgb(200 206 220 / 0.2); border-radius: 999px; box-shadow: none;
+  background: rgb(200 206 220 / 0.03); border: 1px solid rgb(200 206 220 / 0.2); border-radius: 62.4375rem; box-shadow: none;
 }
 .site-header :is(.search-button, .menu-button), .back-link { color: var(--text); }
 .lang { gap: 0; padding: 0; } .lang button { min-width: 44px; min-height: 42px; }
-.lang::before { inset: 0 auto 0 0; width: 50%; border-radius: 999px; background: var(--gold-grad); } /* the gold of the line under the open page in the menu */
+.lang::before { inset: 0 auto 0 0; width: 50%; border-radius: 62.4375rem; background: var(--gold-grad); } /* the gold of the line under the open page in the menu */
 .lang:has([data-lang='en'][aria-pressed='true'])::before, .lang[data-drag='en']::before { translate: 100% 0; } .lang[data-drag='pl']::before { translate: 0 0; }
 .lang button[aria-pressed='true'], .lang[data-drag='pl'] [data-lang='pl'], .lang[data-drag='en'] [data-lang='en'] { color: #141006; }
 .lang[data-drag] button:not([data-lang='pl']), .lang[data-drag='en'] [data-lang='pl'] { color: rgb(245 242 234 / 0.72); } .lang[data-drag='en'] [data-lang='en'] { color: #141006; }
 .btn-social, .table-filter input, .table-cols, .is-compact .table-filter-toggle {
-  clip-path: none; border: 1px solid rgb(200 206 220 / 0.2); border-radius: 999px; background: rgb(200 206 220 / 0.03);
+  clip-path: none; border: 1px solid rgb(200 206 220 / 0.2); border-radius: 62.4375rem; background: rgb(200 206 220 / 0.03);
 }
 .table-cols[aria-pressed='true'] { background: rgb(242 193 78 / 0.16); }
 .hero-cta { gap: 0.9rem; }
@@ -2201,7 +2194,7 @@ td.c-pts { font: italic 700 1.2rem var(--font-display); }
 @media (1100px <= width < 1260px) { .hero-cta { gap: 0.7rem; } .hero-cta .btn-social { padding-inline: 1.05rem; } } /* all three in one row */
 /* The season switch: the same round, see-through buttons as in the bar. */
 .season-step { gap: 0.6rem; }
-.ss-arrow, .ss-cur { border: 1px solid rgb(200 206 220 / 0.2); border-radius: 999px; background: rgb(200 206 220 / 0.03); }
+.ss-arrow, .ss-cur { border: 1px solid rgb(200 206 220 / 0.2); border-radius: 62.4375rem; background: rgb(200 206 220 / 0.03); }
 span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
 @media (hover: hover) { :is(a.ss-arrow, .ss-cur):hover { border-color: rgb(200 206 220 / 0.45); background: rgb(200 206 220 / 0.09); } }
 /* Open: the same gold light fading down as on the champions' panels, and the same as the chosen row in the list. */
@@ -2215,10 +2208,10 @@ span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
 .site-menu a:active { background: rgb(200 206 220 / 0.09); }
 
 /* Quick search: the same panel; the chosen result in a soft gold pill, like the menu's current page. */
-.search-dialog, .search-dialog:focus-within { border: 1px solid rgb(200 206 220 / 0.2); border-radius: 22px; background: #0a0a0c; box-shadow: 0 20px 50px rgb(0 0 0 / 0.75); }
+.search-dialog, .search-dialog:focus-within { border: 1px solid rgb(200 206 220 / 0.2); border-radius: 1.375rem; background: #0a0a0c; box-shadow: 0 1.25rem 3.125rem rgb(0 0 0 / 0.75); }
 .search-box { padding: 0.5rem 1.25rem; border-bottom-color: rgb(200 206 220 / 0.14); }
 .search-list { padding: 0.5rem; }
-.search-list a { border-radius: 999px; padding-inline: 1rem; }
+.search-list a { border-radius: 62.4375rem; padding-inline: 1rem; }
 .search-list [aria-selected='true'] a { background: rgb(242 193 78 / 0.16); box-shadow: none; }
 .search-list [aria-selected='true'] .search-name { color: var(--gold-hi); }
 .search-recent { padding-inline: 1.5rem 0.9rem; }
@@ -2226,8 +2219,8 @@ span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
 /* Driver and team preview: a plain dark card; the team's colour only edges the top. */
 .driver-preview {
   --accent: var(--pv-accent, #8d8a97); /* grey for a driver without a team */
-  padding: 0.9rem 1.1rem 1rem; border: 1px solid rgb(200 206 220 / 0.2); border-top: 3px solid var(--accent); border-radius: 12px;
-  background: #08080a; box-shadow: 0 20px 50px rgb(0 0 0 / 0.75);
+  padding: 0.9rem 1.1rem 1rem; border: 1px solid rgb(200 206 220 / 0.2); border-top: 3px solid var(--accent); border-radius: 0.75rem;
+  background: #08080a; box-shadow: 0 1.25rem 3.125rem rgb(0 0 0 / 0.75);
 }
 .pv-goat { padding: 0.2rem 0.7rem; border: 0; background: rgb(200 206 220 / 0.1); font-style: italic; }
 .pv-goat-top { background: rgb(242 193 78 / 0.16); }
@@ -2241,25 +2234,25 @@ span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
 .counters .tile :is(dt, dd) { margin: 0; }
 .counters .tile-value { display: block; padding-inline: 0.1em; font-size: clamp(2rem, 3vw, 2.5rem); line-height: 1; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @media (width >= 1100px) {
-  .counters { display: flex; justify-content: space-between; max-width: 570px; margin-top: 1.75rem; }
+  .counters { display: flex; justify-content: space-between; max-width: 35.625rem; margin-top: 1.75rem; }
   .counters .tile { flex-direction: row-reverse; align-items: baseline; gap: 0.35rem; padding-inline: 0; }
 }
 
 /* The league's social links stay in the background: no fill and quiet lettering; only the signs keep their colour. */
-.btn-social { transition: border-color 0.2s, background-color 0.2s, color 0.2s; min-height: 40px; border-color: rgb(200 206 220 / 0.1); background: none; color: var(--muted); font-size: 0.98rem; }
-.btn-social .ico-brand { width: 18px; height: 18px; }
+.btn-social { transition: border-color 0.2s, background-color 0.2s, color 0.2s; min-height: 2.5rem; border-color: rgb(200 206 220 / 0.1); background: none; color: var(--muted); font-size: 0.98rem; }
+.btn-social .ico-brand { width: 1.125rem; height: 1.125rem; }
 @media (hover: hover) {
   .btn-social:hover { --fill: color-mix(in srgb, var(--brand) 82%, #000); border-color: var(--fill); background: var(--fill); color: #fff; } /* a shade darker, so white reads well on it */
   .btn-social:hover .ico-brand { color: #fff; }
 }
 @media (width >= 760px) {
-  .hero { --foot: 60px; align-items: end; row-gap: 1.75rem; padding-top: 2.25rem; }
+  .hero { --foot: 3.75rem; align-items: end; row-gap: 1.75rem; padding-top: 2.25rem; }
   .hero .hero-cta, .hero .counters { min-height: var(--foot); align-items: center; align-content: center; }
   .hero h1 + .hero-cta, .hero .counters { margin-top: 1.25rem; }
   .hero .hero-cta { margin-bottom: 0; }
 }
-@media (width >= 1100px) { .hero { --foot: 44px; } }
-@media (width < 760px) { .btn-social { min-height: 44px; } } /* easy to hit with a finger */
+@media (width >= 1100px) { .hero { --foot: 2.75rem; } }
+@media (width < 760px) { .btn-social { min-height: 2.75rem; } } /* easy to hit with a finger */
 /* The lines around the choice of races and the strip of results only hint at the edge. */
 .hero-rail, .ticker, .tick-label { border-color: rgb(200 206 220 / 0.1); }
 /* The season the rounds belong to, at the head of their row. */
@@ -2274,17 +2267,17 @@ span.ss-arrow { border-color: rgb(200 206 220 / 0.1); background: none; }
 @media (width < 760px) { .rail-season { margin-inline-start: calc(var(--gutter) - 0.9rem); padding-inline: 0.9rem; } /* starts where the flag above it does */ .rail-season b { font-size: 1.5rem; } }
 
 /* ---------- Home: room between its parts, so each one reads on its own ---------- */
-.hero-rail button { min-height: 86px; }
-.ticker { min-height: 56px; }
+.hero-rail button { min-height: 5.375rem; }
+.ticker { min-height: 3.5rem; }
 /* The circuit stands at the window's edge: more room for the drivers. Its column is as wide as the longest name and the
    season below shares it, so both stay centred on each other and neither moves when the round changes. */
 @media (width >= 760px) { .ticker { padding-inline-start: 0; } .tick-label, .rail-season { box-sizing: border-box; min-width: 9rem; justify-content: center; padding-inline: 1.25rem; } }
 .tick-run { height: 100%; }
 .tick-item { gap: 0.6rem; padding-inline: 1.25rem; }
-@media (width >= 1100px) { .counters { max-width: 640px; } }
+@media (width >= 1100px) { .counters { max-width: 40rem; } }
 @media (width < 760px) {
-  .hero-rail button { min-height: 66px; }
-  .ticker { min-height: 48px; }
+  .hero-rail button { min-height: 4.125rem; }
+  .ticker { min-height: 3rem; }
 }
 
 /* ---------- Home: one screen ---------- */
@@ -2293,29 +2286,27 @@ main:has(> .home-top, > .skeleton > .home-top) { padding-bottom: 0; }
 main:has(> .home-top, > .skeleton > .home-top) ~ .site-footer { margin-top: 0; }
 /* Until the page is there, the empty footer would flash its gold line at the bottom of the window. */
 main:has(> noscript, > .skeleton) ~ .site-footer { visibility: hidden; }
-/* It hardly scrolls, so on computers the top bar does not show how far down the page is. */
-@media (width >= 760px) { body:has(.home-top) .site-header::after { display: none; } }
 /* It fills the window. The hero lies behind all the rows (the fact under the menu, the logo and the circuit, the running
    results, the rounds); the fact and the results are laid over its first row and the last but one. */
 .home-top {
   display: grid; grid-template-columns: minmax(0, 1fr);
-  --room: calc(100svh - var(--site-header-h, 64px) - var(--dock-room, 0px)); /* between the top bar and the window's edge or the dock */
+  --room: calc(100svh - var(--site-header-h, 4rem) - var(--dock-room, 0px)); /* between the top bar and the window's edge or the dock */
   min-height: var(--room); margin-top: calc(clamp(1.25rem, 3vw, 2.5rem) * -1);
 }
-.home-top .hero { grid-area: 1 / 1 / -1 / 1; grid-template-rows: subgrid; row-gap: 0; margin-top: calc(var(--site-header-h, 64px) * -1); padding-top: var(--site-header-h, 64px); } /* starts behind the top bar */
+.home-top .hero { grid-area: 1 / 1 / -1 / 1; grid-template-rows: subgrid; row-gap: 0; margin-top: calc(var(--site-header-h, 4rem) * -1); padding-top: var(--site-header-h, 4rem); } /* starts behind the top bar */
 .home-top .ticker { grid-area: -3 / 1; z-index: 1; border-bottom: 0; }
 .home-top .hero-rail { grid-row: -2; }
 .hero-copy, .hero-track { align-self: stretch; }
 .hero h1 { align-self: center; justify-self: center; }
-.hero-track { display: grid; grid-template-rows: minmax(0, 1fr) auto; max-width: 820px; }
+.hero-track { display: grid; grid-template-rows: minmax(0, 1fr) auto; max-width: 51.25rem; }
 .map3d { position: relative; } /* takes the height that is left; the flat map must not ask for more */
 .map3d .trackmap { position: absolute; inset: 0; height: 100%; max-height: none; }
 /* The fact stands in the middle, with the timer under it, just as long as its text: both share one column. */
 .home-top .fact {
-  grid-area: 1 / 1; z-index: 1; display: grid; justify-content: center; align-items: center; width: 100vw; min-height: 56px; margin-inline: calc(50% - 50vw); padding: 0 var(--gutter);
+  grid-area: 1 / 1; z-index: 1; display: grid; justify-content: center; align-items: center; width: 100vw; min-height: 3.5rem; margin-inline: calc(50% - 50vw); padding: 0 var(--gutter);
 }
 .home-top :is(.fact-body:not(.fact-probe), .fact-bar) { grid-area: 1 / 1; }
-.home-top .fact-bar { position: relative; inset: auto; align-self: end; margin-bottom: 6px; }
+.home-top .fact-bar { position: relative; inset: auto; align-self: end; margin-bottom: 0.375rem; }
 .home-top .fact-probe { display: block; inset-inline: var(--gutter); }
 @media (width >= 760px) {
   .fact-body, .fact-probe > div { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; align-content: center; gap: 0.25rem 1.25rem; }
@@ -2328,8 +2319,8 @@ main:has(> noscript, > .skeleton) ~ .site-footer { visibility: hidden; }
   .home-top { grid-template-rows: auto minmax(0, 1fr) auto auto; }
   .hero-copy, .hero-track { grid-row: 2; padding-block: 1rem 2.25rem; }
   .hero-copy { align-content: center; } /* the social links right under the logo, the two of them in the middle */
-  .hero-logo { width: min(500px, 100%, 62svh); } /* smaller in a low window, so the rounds still fit in */
-  .map3d { min-height: 190px; }
+  .hero-logo { width: min(31.25rem, 100%, 62svh); } /* smaller in a low window, so the rounds still fit in */
+  .map3d { min-height: 11.875rem; }
   .hero h1 + .hero-cta, .hero .counters { margin-top: 1.5rem; }
 }
 /* Phones and tablets held upright: the logo above the circuit. */
@@ -2337,9 +2328,54 @@ main:has(> noscript, > .skeleton) ~ .site-footer { visibility: hidden; }
   .home-top { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
   .home-top .hero { grid-template-columns: minmax(0, 1fr); justify-items: center; background: radial-gradient(90% 45% at 50% 62%, rgb(224 170 70 / 0.19), transparent 75%); }
   .hero-copy { grid-row: 2; padding-top: clamp(1rem, var(--room) * 0.03, 2.5rem); }
-  .hero-logo { width: clamp(170px, var(--room) * 0.5 - 60px, min(80vw, 440px)); } /* as big as the height allows */
+  .hero-logo { width: clamp(10.625rem, var(--room) * 0.5 - 3.75rem, min(80vw, 27.5rem)); } /* as big as the height allows */
   .hero-track { grid-row: 3; padding-bottom: clamp(1rem, var(--room) * 0.03, 2.25rem); }
-  .map3d { min-height: 130px; }
+  .map3d { min-height: 8.125rem; }
   .hero h1 + .hero-cta { margin-top: clamp(0.9rem, var(--room) * 0.025, 2rem); }
   .hero .counters { margin-top: 0.5rem; }
+}
+
+/* ---------- Large monitors: the pages grow with the window ---------- */
+/* --u stands for 1rem and grows with the window's width and height: 16px up to about 1800px (laptops keep their sizes),
+   17.6px at 1920, about 26px on a 1440p monitor. */
+@media (width >= 1800px) {
+  :root { --u: clamp(1rem, min(1.32vw - 7.7px, 2svh), 2.25rem); --bar: clamp(16px, min(1.32vw - 7.7px, 2svh), 20.8px); --header-h: calc(var(--bar) * 4); }
+  /* The top bar: the same on every page, so the menu does not move when another page opens. */
+  .site-logo img { height: calc(var(--bar) * 2.125); }
+  .site-header.is-wide .site-menu a { min-height: calc(var(--bar) * 2.5); padding-inline: calc(var(--bar) * 0.6); font-size: calc(var(--bar) * 0.98); }
+  .lang button { min-width: calc(var(--bar) * 2.75); min-height: calc(var(--bar) * 2.625); font-size: calc(var(--bar) * 0.85); }
+  .site-header .search-button { width: calc(var(--bar) * 2.75); height: calc(var(--bar) * 2.75); }
+  .site-header .search-button .ico { width: calc(var(--bar) * 1.25); height: calc(var(--bar) * 1.25); }
+
+  /* Every other page grows less, so its tables still show enough rows: about 1.35 times on a 1440p monitor. It is the base
+     font that grows, and the sizes in this file are in rem to follow it. */
+  :root:not(:has(.home-top)) { font-size: clamp(100%, min(0.79vw + 1.4px, 1.8svh), 25px); --maxw: 82.5rem; --gutter: 2rem; }
+
+  .home-top, body:has(.home-top) .header-inner { --maxw: calc(var(--u) * 82.5); }
+  .home-top .hero-logo { width: min(var(--u) * 31.25, 100%, 62svh); }
+  .home-top .hero-cta { gap: calc(var(--u) * 0.9); }
+  .home-top .btn-social { min-height: calc(var(--u) * 2.5); padding-inline: calc(var(--u) * 1.6); gap: calc(var(--u) * 0.55); font-size: calc(var(--u) * 0.98); }
+  .home-top .btn-social .ico-brand { width: calc(var(--u) * 1.125); height: calc(var(--u) * 1.125); }
+  .home-top .hero-track { max-width: calc(var(--u) * 51.25); }
+  .home-top .counters { max-width: calc(var(--u) * 40); }
+  .home-top .counters .tile { gap: calc(var(--u) * 0.35); }
+  .home-top .counters .tile-value { font-size: calc(var(--u) * 2.5); }
+  .home-top .counters dt { font-size: calc(var(--u) * 0.86); }
+
+  .home-top .fact { min-height: calc(var(--u) * 3.5); font-size: var(--u); }
+  .home-top :is(.fact-body, .fact-probe > div) { column-gap: calc(var(--u) * 1.25); }
+  .home-top .fact .kicker { padding-inline-end: calc(var(--u) * 1.25); font-size: calc(var(--u) * 0.82); }
+  .home-top .fact-title { font-size: calc(var(--u) * 1.25); }
+  .home-top .fact-who .who > .flag, .home-top .tick-label .flag { width: calc(var(--u) * 1.25); height: calc(var(--u) * 0.94); }
+  .home-top .tlogo { width: calc(var(--u) * 1.375); height: calc(var(--u) * 1.375); }
+
+  .home-top .ticker { min-height: calc(var(--u) * 3.5); }
+  .home-top :is(.tick-label, .rail-season) { min-width: calc(var(--u) * 9); }
+  .home-top .tick-label { font-size: calc(var(--u) * 0.95); }
+  .home-top .tick-item { gap: calc(var(--u) * 0.6); padding-inline: calc(var(--u) * 1.25); font-size: calc(var(--u) * 0.92); }
+  .home-top .tick-item b { font-size: var(--u); }
+  .home-top .hero-rail button { min-height: calc(var(--u) * 5.375); gap: calc(var(--u) * 0.8); font-size: calc(var(--u) * 1.1); }
+  .home-top .hero-rail .trackmap { width: calc(var(--u) * 3); height: calc(var(--u) * 2.375); }
+  .home-top .hero-rail small { font-size: calc(var(--u) * 0.75); }
+  .home-top .rail-season b { font-size: calc(var(--u) * 1.75); }
 }

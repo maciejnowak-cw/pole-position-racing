@@ -180,13 +180,13 @@ export function createStage(canvas, { code, cars = [], area, ambient = false, on
     const order = [...state].sort((a, b) => a.off - b.off || (u >= 1 || u <= 0 ? 0 : b.d - a.d) || (u >= 1 ? a.car.rank - b.car.rank : a.car.grid - b.car.grid));
     const tag = state.find((x) => x.car.name === picked) || order[0];
     if (tag && u > 0.01) {
-      const q = on(tag.d, 0), y = q[1] - 46;
-      ctx.font = "700 14px 'Barlow Condensed', sans-serif";
-      const w = ctx.measureText(tag.car.name).width + 22, x = Math.min(Math.min(W, box.x + box.w + 24) - w - 8, Math.max(8, q[0] + 8));
-      ctx.strokeStyle = 'rgb(255 255 255 / 0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(q[0], q[1] - 5); ctx.lineTo(q[0], y); ctx.lineTo(x, y); ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x + 7, y - 12); ctx.lineTo(x + w, y - 12); ctx.lineTo(x + w - 7, y + 12); ctx.lineTo(x, y + 12); ctx.fill();
-      ctx.fillStyle = tag.car.color; ctx.beginPath(); ctx.moveTo(x + 7, y - 12); ctx.lineTo(x + 12, y - 12); ctx.lineTo(x + 5, y + 12); ctx.lineTo(x, y + 12); ctx.fill();
-      ctx.fillStyle = '#100e0a'; ctx.textBaseline = 'middle'; ctx.fillText(tag.car.name, x + 14, y + 1);
+      const z = Math.min(2, size), q = on(tag.d, 0), y = q[1] - 46 * z, h = 12 * z, cut = 7 * z; // bigger with the circuit on a large monitor
+      ctx.font = `700 ${14 * z}px 'Barlow Condensed', sans-serif`;
+      const w = ctx.measureText(tag.car.name).width + 22 * z, x = Math.min(Math.min(W, box.x + box.w + 24) - w - 8, Math.max(8, q[0] + 8));
+      ctx.strokeStyle = 'rgb(255 255 255 / 0.7)'; ctx.lineWidth = z; ctx.beginPath(); ctx.moveTo(q[0], q[1] - 5 * z); ctx.lineTo(q[0], y); ctx.lineTo(x, y); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x + cut, y - h); ctx.lineTo(x + w, y - h); ctx.lineTo(x + w - cut, y + h); ctx.lineTo(x, y + h); ctx.fill();
+      ctx.fillStyle = tag.car.color; ctx.beginPath(); ctx.moveTo(x + cut, y - h); ctx.lineTo(x + 12 * z, y - h); ctx.lineTo(x + 5 * z, y + h); ctx.lineTo(x, y + h); ctx.fill();
+      ctx.fillStyle = '#100e0a'; ctx.textBaseline = 'middle'; ctx.fillText(tag.car.name, x + 14 * z, y + z);
     }
     if (now - sent > 180 || calm()) {
       sent = now;
