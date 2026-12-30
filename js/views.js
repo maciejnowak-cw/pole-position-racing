@@ -160,7 +160,7 @@ export function initTabs(root) {
       Object.assign(ink.style, { translate: `${b.offsetLeft}px 0`, width: `${b.offsetWidth}px`, top: `${b.offsetTop}px`, height: `${b.offsetHeight}px` });
     };
     const ro = new ResizeObserver(() => mark(false));
-    for (const b of btns) ro.observe(b);
+    for (const b of [row, ...btns]) ro.observe(b); // the row too: centred tabs move when it gets wider
     mark(false);
     const select = (b, focus) => {
       const was = btns.findIndex((x) => x.getAttribute('aria-selected') === 'true'), now = btns.indexOf(b);
