@@ -265,7 +265,7 @@ function buildFooter() {
   if (cfg.links?.rules) social.push(`<li><a href="${esc(cfg.links.rules)}" target="_blank" rel="noopener">${esc(t('nav.rules'))}</a></li>`);
   const quick = NAV.filter(([p]) => p).map(([p, key]) => `<li><a href="#/${p}">${esc(t(key))}</a></li>`).join('');
   // One centred column on phones, one row on desktop: logo, page links, social links.
-  box.innerHTML = `<a class="footer-logo-link" href="./" aria-label="Pole Position Racing"><img src="assets/logo.webp" alt="" width="680" height="340" class="footer-logo"></a>
+  box.innerHTML = `<a class="footer-logo-link" href="./" aria-label="Pole Position Racing"><img src="assets/logo.webp" alt="" width="340" height="170" class="footer-logo"></a>
     <nav aria-label="${esc(t('footer.quick'))}"><ul class="footer-list">${quick}</ul></nav>
     ${social.length ? `<ul class="footer-list footer-social" aria-label="${esc(t('footer.follow'))}">${social.join('')}</ul>` : ''}`;
 }
@@ -300,9 +300,9 @@ addEventListener('visibilitychange', () => { if (document.visibilityState === 'h
 // them at once instead of filling them in one by one after it appears (and after the slide-in animation).
 // (FLAG_URL is declared further down, next to warmOffline.)
 const TEAM_LOGOS = [
-  'alpine.png', 'astonmartin.png', 'audi.png', 'cadillac.png', 'ferrari.png', 'haasf1team.png', 'mclaren.png', 'mercedes.png',
-  'racingbulls.png', 'redbullracing.png', 'williams.png',
-  'hist/alfaromeo.jpg', 'hist/alphatauri.svg', 'hist/kicksauber.png', 'hist/racingpoint.svg', 'hist/renault.png',
+  'alpine.webp', 'astonmartin.webp', 'audi.webp', 'cadillac.webp', 'ferrari.webp', 'haasf1team.webp', 'mclaren.webp', 'mercedes.webp',
+  'racingbulls.webp', 'redbullracing.webp', 'williams.webp',
+  'hist/alfaromeo.jpg', 'hist/alphatauri.svg', 'hist/kicksauber.webp', 'hist/racingpoint.svg', 'hist/renault.webp',
 ].map((f) => `assets/teams/${f}`);
 const warm = new Map();
 function warmImages(m) {
@@ -568,8 +568,8 @@ function initPullToRefresh() {
 
 async function loadConfig() {
   try {
-    const res = await fetch('config.json', { cache: 'no-store' });
-    if (res.ok) cfg = { ...DEFAULT_CFG, ...(await res.json()) };
+    const res = await window.pprConfig; // requested in index.html
+    if (res?.ok) cfg = { ...DEFAULT_CFG, ...(await res.json()) };
   } catch { /* use defaults */ }
 }
 

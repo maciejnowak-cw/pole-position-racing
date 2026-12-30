@@ -42,6 +42,7 @@ for (const f of shell) if (!existsSync(file(f))) problem(`sw.js wymienia plik, k
 for (const f of jsFiles) {
   if (!shell.includes(`js/${f}`)) problem(`sw.js nie zapisuje do trybu offline: js/${f}`);
   if (!index.includes(`"./js/${f}": "./js/${f}?v=`)) problem(`Mapa importów w index.html nie zawiera: js/${f}`);
+  if (!index.includes(`<link rel="modulepreload" href="js/${f}?v=`)) problem(`index.html nie wczytuje z góry: js/${f}`);
 }
 const versions = new Set([...index.matchAll(/\?v=([0-9A-Za-z]+)/g)].map((m) => m[1]));
 versions.add(sw.match(/const VERSION = '([^']*)'/)[1]);
@@ -172,7 +173,7 @@ for (const lang of ['pl', 'en']) {
   }
 }
 for (const [src, where] of assets) if (!existsSync(file(src.split('?')[0]))) problem(`Brak pliku: ${src}`, where);
-for (const [, f] of app.matchAll(/'((?:hist\/)?\w+\.(?:png|jpg|svg))'/g)) if (!existsSync(file(`assets/teams/${f}`))) problem(`Brak logo: assets/teams/${f}`, 'js/app.js');
+for (const [, f] of app.matchAll(/'((?:hist\/)?\w+\.(?:webp|png|jpg|svg))'/g)) if (!existsSync(file(`assets/teams/${f}`))) problem(`Brak logo: assets/teams/${f}`, 'js/app.js');
 
 finish();
 console.log(`✓ Wszystko w porządku: ${built} stron (PL i EN), ${links.size} linków, ${assets.size} obrazków.`);

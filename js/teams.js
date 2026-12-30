@@ -49,8 +49,8 @@ const HISTORIC = {
   'alphatauri':   { src: 'hist/alphatauri.svg', invert: true, color: '#5E8FAA' },
   'alpha tauri':  { src: 'hist/alphatauri.svg', invert: true, color: '#5E8FAA' },
   'racing point': { src: 'hist/racingpoint.svg',              color: '#F596C8' },
-  'renault':      { src: 'hist/renault.png',    invert: true, color: '#FFF500' },
-  'kick sauber':  { src: 'hist/kicksauber.png',               color: '#52E252' },
+  'renault':      { src: 'hist/renault.webp',    invert: true, color: '#FFF500' },
+  'kick sauber':  { src: 'hist/kicksauber.webp',               color: '#52E252' },
 };
 const historic = (name) => HISTORIC[(name || '').trim().toLowerCase()];
 
@@ -59,7 +59,7 @@ export function logoFor(key, name) {
   const hist = historic(name);
   if (hist) return hist;
   const info = teamInfo(key);
-  return info.logo ? { src: `${info.logo}.png` } : null;
+  return info.logo ? { src: `${info.logo}.webp` } : null;
 }
 
 /** Stripe colour for a team: the era's livery colour for a historical name, else the lineage colour. */

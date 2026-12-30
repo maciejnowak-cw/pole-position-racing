@@ -87,7 +87,7 @@ export function createStage(canvas, { code, cars = [], area, ambient = false, on
 
   function frame(now) {
     raf = 0;
-    if (!canvas.isConnected) { ro.disconnect(); io.disconnect(); removeEventListener('pointermove', look); return; }
+    if (!canvas.isConnected) { leave(); return; }
     const dt = Math.min(50, now - (last || now)); last = now;
     if (!calm()) clock += dt;
     draw(now);
@@ -205,9 +205,16 @@ export function createStage(canvas, { code, cars = [], area, ambient = false, on
     draw(performance.now()); wake();
   });
   ro.observe(canvas);
-  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); });
+  const io = new IntersectionObserver(([e]) => { if (!canvas.isConnected) { leave(); return; } seen = e.isIntersecting; if (seen) wake(); }); // also told when the canvas leaves the page
   io.observe(canvas);
-  document.addEventListener('visibilitychange', () => { if (canvas.isConnected && !document.hidden) wake(); });
+  const back = () => { if (!document.hidden) wake(); };
+  document.addEventListener('visibilitychange', back);
+  // The page was left: nothing may hold on to this circuit any more.
+  function leave() {
+    ro.disconnect(); io.disconnect();
+    removeEventListener('pointermove', look);
+    document.removeEventListener('visibilitychange', back);
+  }
   return {
     set(next, list) { track = ground(next); load(list); wake(); },
     pick(name) { picked = name; wake(); },
