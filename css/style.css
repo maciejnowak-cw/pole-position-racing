@@ -2127,6 +2127,13 @@ td.c-pts { font: italic 700 1.2rem var(--font-display); }
 @media (width < 600px) {
   .tiles-rail { overflow-x: auto; }
   .tiles-rail .tile:first-child::before { content: none; }
+  /* The first thing read on a driver, team or track page: bigger than the figures further down. */
+  .tiles-rail > .tile { flex: 0 0 auto; min-width: calc((100% - 1rem) / 2.4); } /* a longer label widens its box, never takes a second line */
+  .tiles-rail .tile dt { font-size: 1rem; white-space: nowrap; }
+  .tiles-rail .tile dd { margin-top: 0.2rem; }
+  .tiles-rail .tile-value { font-size: 1.9rem; }
+  .tiles-rail .tile-value:has(.who) { font-size: 1.65rem; }
+  .tiles-rail .tile-sub { font-size: 1rem; }
   .hof-season { border-top: 0; background: linear-gradient(90deg, var(--glow), transparent 70%); }
 }
 .goat-podium .gp-1 { background: linear-gradient(var(--glow), transparent); box-shadow: none; }
