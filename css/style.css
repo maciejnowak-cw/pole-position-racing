@@ -653,8 +653,8 @@ a.ss-arrow:active { background: var(--surface-3); }
 .sn-who .flag { flex-shrink: 0; }
 .season-nav .sn-logo { flex-shrink: 0; width: 1.25rem; height: 1.25rem; }
 .season-nav a[aria-current='page'] { position: relative; background: linear-gradient(rgb(242 193 78 / 0.18), rgb(242 193 78 / 0.04)); }
-/* Gold frame of the open season; in the first and the last row it follows the panel's round corners. */
-.season-nav a[aria-current='page']::after { content: ''; position: absolute; inset: 0; border: 1px solid rgb(242 193 78 / 0.38); pointer-events: none; }
+/* Faint gold frame of the open season, fading out downwards like the row's fill; in the first and the last row it follows the panel's round corners. */
+.season-nav a[aria-current='page']::after { content: ''; position: absolute; inset: 0; border: 1px solid rgb(242 193 78 / 0.2); mask-image: linear-gradient(#000, transparent); pointer-events: none; }
 .season-nav a + a[aria-current='page']::after { top: -1px; }
 .season-nav a:first-child::after { border-radius: 1.3125rem 1.3125rem 0 0; }
 .season-nav a:last-child::after { border-radius: 0 0 1.3125rem 1.3125rem; }
@@ -1865,17 +1865,17 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 0.3125
 
 /* Driver and team pages: the circuits, most points first. */
 .tr-item { --c: var(--gold); }
-.track-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 0.5rem; }
+.track-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.75rem, 1fr)); gap: 0.6rem 0.5rem; }
 .tr-item {
-  display: grid; grid-template-rows: 3.4rem auto auto; justify-items: center; align-items: center; gap: 0.15rem; min-width: 0; padding: 0.7rem 0.3rem 0.5rem; color: var(--text-2); font: 600 0.8rem var(--font-body); cursor: pointer;
+  display: grid; grid-template-rows: 4.3rem auto auto; justify-items: center; align-items: center; gap: 0.2rem; min-width: 0; padding: 0.8rem 0.35rem 0.6rem; color: var(--text-2); font: 600 0.9rem var(--font-body); cursor: pointer;
 }
-.tr-item svg { width: 3.8rem; height: 3.4rem; overflow: visible; }
+.tr-item svg { width: 4.85rem; height: 4.3rem; overflow: visible; }
 .tr-item path { fill: none; stroke: var(--c); stroke-width: 2.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .tr-name { display: flex; align-items: center; justify-content: center; gap: 0.35rem; max-width: 100%; margin-top: 0.2rem; white-space: nowrap; }
 .tr-name > span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .tr-name .flag { width: 1.15em; height: 0.86em; }
 .tr-item small { color: var(--muted); font: 600 0.75em var(--font-body); }
-.tr-item b { color: var(--text); font: italic 700 1.05rem/1 var(--font-display); }
+.tr-item b { color: var(--text); font: italic 700 1.2rem/1 var(--font-display); }
 .tr-none b { color: var(--muted); }
 .tr-item[aria-expanded='true'] { border-color: var(--c); }
 @media (hover: hover) { .tr-item:hover { background: var(--surface-3); color: var(--text); } }
@@ -1894,10 +1894,11 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 0.3125
     scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
   }
   .track-results::-webkit-scrollbar { display: none; }
-  .track-results > .tr-item { flex: 0 0 calc((100% - 1rem) / 2.8); scroll-snap-align: start; }
+  .track-results > .tr-item { flex: 0 0 calc((100% - 1rem) / 2.3); scroll-snap-align: start; }
   .track-results + .tr-more { margin-top: 0.5rem; }
-  .tr-item { grid-template-rows: 2.5rem auto auto; padding: 0.55rem 0.2rem 0.4rem; font-size: 0.75rem; }
-  .tr-item svg { width: 2.9rem; height: 2.5rem; }
+  .tr-item { grid-template-rows: 3.6rem auto auto; padding: 0.7rem 0.25rem 0.55rem; font-size: 0.88rem; }
+  .tr-item svg { width: 4.2rem; height: 3.6rem; }
+  .tr-item b { font-size: 1.2rem; }
   .tr-item path { stroke-width: 2px; }
   .tr-more { padding: 0.7rem 0.5rem; }
   .tr-more dl { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem 0.25rem; }
@@ -1935,6 +1936,9 @@ th[aria-sort='ascending'] .th-sort::after { border-top: 0; border-bottom: 0.3125
 .tower small.gain { color: var(--green); } .tower small.drop { color: #ff9a86; } .tower small.pts { color: var(--gold); font-size: 1rem; }
 .tower li.out { opacity: 0.45; }
 @media (hover: hover) { .tower li:hover { background: color-mix(in srgb, var(--team) 32%, transparent); } }
+.tower li.held { background: color-mix(in srgb, var(--team) 32%, transparent); }
+/* Touch screens: drivers here are held to pick them out (motion.js onHold), so no text selection, link preview or link dragging. */
+@media (pointer: coarse) { .can-hold, .can-hold a { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; } }
 @media (prefers-reduced-motion: no-preference) { .tower li.up { animation: tower-up 0.9s; } .tower li.down { animation: tower-down 0.9s; } }
 @keyframes tower-up { from { background: rgb(79 209 139 / 0.3); } }
 @keyframes tower-down { from { background: rgb(255 154 134 / 0.2); } }

@@ -3,7 +3,7 @@ import { colorFor, RESERVE } from './teams.js';
 import { TRACK_GEO } from './track-geo.js';
 import { esc, driverLink, teamLogo } from './ui.js';
 import { createStage } from './stage.js';
-import { calm } from './motion.js';
+import { calm, onHold } from './motion.js';
 
 /** Canvas for a 3D circuit. It goes inside the heading; the flat map stays in the page for the time before the canvas is drawn. */
 export const canvas3d = () => '<canvas class="c3d" aria-hidden="true"></canvas>';
@@ -25,8 +25,10 @@ function initTower(box, pick) {
   const list = el.querySelector('ol');
   const rows = new Map([...list.children].map((li) => [li.dataset.car, li]));
   let shown = '';
-  list.addEventListener('pointerover', (e) => pick(e.target.closest('li')?.dataset.car || null));
-  list.addEventListener('pointerleave', () => pick(null));
+  // A mouse picks out the driver it is over, a finger the one it holds; a quick tap on the name opens the profile.
+  list.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') pick(e.target.closest('li')?.dataset.car || null); });
+  list.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pick(null); });
+  onHold(list, 'li', (li) => pick(li?.dataset.car || null));
   return ({ phase, order }) => {
     const key = phase + order.map((c) => c.name + c.out).join();
     if (key === shown) return;

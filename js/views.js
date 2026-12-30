@@ -900,7 +900,7 @@ function teamKeyRow(seasonsList) {
   return `<ul class="chart-key">${[...seen.values()].map(({ s, c }) => `<li style="--team:${c}">${s.teamKey === RESERVE ? esc(t('common.reserve')) : `${teamLogo(s.teamKey, '', s.team)}${esc(s.team)}`}</li>`).join('')}</ul>`;
 }
 
-export function driver(model, name) {
+export function driver(model, name, { tab } = {}) {
   const d = model.driverMap.get(name);
   if (!d) return notFound(t('driver.notFound'), model, name);
   const seasonsList = [...d.seasons.entries()];
@@ -1006,6 +1006,13 @@ export function driver(model, name) {
       numCol(t('common.points'), (r) => r.pts, { cls: 'c-pts' }),
     ],
   });
+  // The tables share one place, a tab each; the open one is in the address.
+  const tabList = [
+    { slug: 'seasons', label: t('common.seasons'), html: seasonTable },
+    { slug: 'teams', label: t('nav.teams'), html: teamTable },
+    mates.length && { slug: 'teammates', label: t('driver.matesTab'), html: mateTable },
+    { slug: 'history', label: t('common.history'), html: historyTable },
+  ].filter(Boolean);
   // The heading's line and glow take the colour of the driver's current team
   // (gold for reserve drivers and those not in the current season).
   const teamNow = driverColor(model, d);
@@ -1013,7 +1020,7 @@ export function driver(model, name) {
     <div class="driver-id">
       <span class="flag-xl">${flag(d.flag, fmt.country(d.flag) || d.country)}</span>
       <div>
-        <p class="kicker">${esc(fmt.country(d.flag) || d.country)} · S${d.firstSeason}${d.lastSeason !== d.firstSeason ? `–S${d.lastSeason}` : ''}</p>
+        <p class="kicker">${esc(fmt.country(d.flag) || d.country)}</p>
         <h1 tabindex="-1">${esc(d.name)}</h1>
         <p class="lead">${d.lastSeason < Math.max(...model.seasonNums) ? teamBadge(RESERVE) : teamBadge(d.lastTeamKey, d.lastTeam)}</p>
         <p class="badges">${badges}</p>
@@ -1028,12 +1035,7 @@ export function driver(model, name) {
     ${section(t('common.finishes'), dist, { id: 'd-fin' })}
   </div>
   ${section(t('common.byTrack'), trackResults(model, d), { id: 'd-tracks' })}
-  ${section(t('driver.seasonTable'), seasonTable, { id: 'd-seasons' })}
-  <div class="grid-2">
-    ${section(t('common.byTeam'), teamTable, { id: 'd-teams' })}
-    ${section(t('common.teammates'), mateTable, { id: 'd-mates' })}
-  </div>
-  ${section(t('common.history'), historyTable, { id: 'd-hist', cls: 'tall' })}</div>`;
+  <div class="block">${tabs(tabList, { selected: Math.max(0, tabList.findIndex((x) => x.slug === tab)), base: href.driver(d.name) })}</div></div>`;
   return { title: d.name, html, init: profileInit };
 }
 
@@ -1092,7 +1094,7 @@ function milestonesHtml(model, items) {
   }).join('')}</ol>`;
 }
 
-export function team(model, key) {
+export function team(model, key, { tab } = {}) {
   const tm = model.teamMap.get(key);
   if (!tm) return notFound(t('team.notFound'), model, key);
   const driverRows = [...tm.drivers.values()].sort((a, b) => b.points - a.points);
@@ -1146,6 +1148,31 @@ export function team(model, key) {
     ${statTile(t('common.mostPoints'), driverLink(model, mostPts.name), fmt.int(mostPts.points))}
     ${mostWins.wins ? statTile(t('common.mostWins'), driverLink(model, mostWins.name), fmt.int(mostWins.wins)) : ''}
   </dl>`;
+  // The tables share one place, a tab each; the open one is in the address.
+  const tabList = [
+    { slug: 'seasons', label: t('common.seasons'), html: table({
+      caption: `${t('common.seasons')} — ${tm.info.name}`, rows: seasonRows, colsToggle: false,
+      columns: [
+        { label: t('common.season'), type: 'num', rowHeader: true, sticky: 1, cls: 'c-pos', value: (r) => r.season, html: (r) => seasonTag(r.season, { champion: r.finished && r.pos === 1, label: t('common.constructorChampion') }) },
+        { label: t('common.pos'), type: 'num', keep: true, value: (r) => r.pos, html: (r) => posBadge(r.pos) },
+        { label: t('common.drivers'), sort: false, html: (r) => `<span class="list">${[...r.drivers].map((x) => driverLink(model, x)).join('')}</span>` },
+        numCol(t('common.wins'), (r) => r.wins), numCol(t('common.podiums'), (r) => r.podiums),
+        numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' }),
+      ],
+    }) },
+    { slug: 'drivers', label: t('common.drivers'), html: table({
+      caption: `${t('team.drivers')} — ${tm.info.name}`, rows: driverRows, colsToggle: false,
+      columns: [driverCol(model), numCol(t('common.races'), (r) => r.races), numCol(t('common.wins'), (r) => r.wins, { keep: true }), numCol(t('common.podiums'), (r) => r.podiums), numCol(t('common.polesShort'), (r) => r.poles, { abbr: t('common.poles') }), numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' })],
+    }) },
+    tm.winsList.length && { slug: 'wins', label: t('common.winsList'), html: table({
+      caption: `${t('common.winsList')} — ${tm.info.name}`, rows: [...tm.winsList].reverse(), cls: 'wins-table',
+      columns: [
+        { label: t('common.season'), type: 'num', sticky: 1, cls: 'c-pos', value: (r) => r.race, html: (r) => seasonTag(r.season) },
+        { label: t('common.track'), rowHeader: true, value: (r) => model.trackName[r.track] || r.track, html: (r) => `<a class="who" href="${href.race(r.race)}">${trackFlag(r.track)}${trackNameSpans(model, r.track)}</a>` },
+        { label: t('common.driver'), keep: true, cls: 'c-nowrap', value: (r) => r.driver, html: (r) => driverLink(model, r.driver) },
+      ],
+    }) },
+  ].filter(Boolean);
   const html = `<div class="team-page" style="--team:${tm.info.color}">${backLink('#/teams')}<header class="page-head team-head">
     <div class="team-id">${teamLogo(key, 'tlogo-xl')}<div><p class="kicker">${esc(tm.info.full)}</p><h1 tabindex="-1">${esc(tm.info.name)}</h1>
     ${names.length > 1 ? `<p class="lead old-names">${names.map((n) => `<span class="old-name">${teamLogo(key, '', n)}${esc(n)}</span>`).join('<span aria-hidden="true">→</span>')}</p>` : ''}
@@ -1159,28 +1186,7 @@ export function team(model, key) {
     items: seasonRows.map((r) => ({ label: `S${r.season}`, value: r.points, tip: `${t('common.season')} ${r.season}: ${fmt.int(r.points)} ${t('common.pts')} · P${r.pos}` })),
   }), { id: 't-points' })}
   ${section(t('common.byTrack'), trackResults(model, { tracks: teamTracks }), { id: 't-tracks' })}
-  ${section(t('common.seasons'), table({
-    caption: `${t('common.seasons')} — ${tm.info.name}`, rows: seasonRows, colsToggle: false,
-    columns: [
-      { label: t('common.season'), type: 'num', rowHeader: true, sticky: 1, cls: 'c-pos', value: (r) => r.season, html: (r) => seasonTag(r.season, { champion: r.finished && r.pos === 1, label: t('common.constructorChampion') }) },
-      { label: t('common.pos'), type: 'num', keep: true, value: (r) => r.pos, html: (r) => posBadge(r.pos) },
-      { label: t('common.drivers'), sort: false, html: (r) => `<span class="list">${[...r.drivers].map((x) => driverLink(model, x)).join('')}</span>` },
-      numCol(t('common.wins'), (r) => r.wins), numCol(t('common.podiums'), (r) => r.podiums),
-      numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' }),
-    ],
-  }), { id: 't-seasons' })}
-  ${section(t('team.drivers'), table({
-    caption: `${t('team.drivers')} — ${tm.info.name}`, rows: driverRows, colsToggle: false,
-    columns: [driverCol(model), numCol(t('common.races'), (r) => r.races), numCol(t('common.wins'), (r) => r.wins, { keep: true }), numCol(t('common.podiums'), (r) => r.podiums), numCol(t('common.polesShort'), (r) => r.poles, { abbr: t('common.poles') }), numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' })],
-  }), { id: 't-drivers' })}
-  ${section(t('common.winsList'), table({
-      caption: `${t('common.winsList')} — ${tm.info.name}`, rows: [...tm.winsList].reverse(), cls: 'wins-table',
-      columns: [
-        { label: t('common.season'), type: 'num', sticky: 1, cls: 'c-pos', value: (r) => r.race, html: (r) => seasonTag(r.season) },
-        { label: t('common.track'), rowHeader: true, value: (r) => model.trackName[r.track] || r.track, html: (r) => `<a class="who" href="${href.race(r.race)}">${trackFlag(r.track)}${trackNameSpans(model, r.track)}</a>` },
-        { label: t('common.driver'), keep: true, cls: 'c-nowrap', value: (r) => r.driver, html: (r) => driverLink(model, r.driver) },
-      ],
-    }), { id: 't-wins', cls: 'tall' })}
+  <div class="block">${tabs(tabList, { selected: Math.max(0, tabList.findIndex((x) => x.slug === tab)), base: href.team(key) })}</div>
 </div>`;
   return { title: tm.info.name, html, init: profileInit };
 }
@@ -1220,7 +1226,7 @@ function recordTile(model, label, rec) {
   return statTile(label, `<span class="time">${esc(rec.time)}</span>`, `${who}<span class="tag"><span>S${rec.season}</span></span>`, { accent: true });
 }
 
-export function track(model, code) {
+export function track(model, code, { tab } = {}) {
   const tr = model.trackMap.get(code);
   if (!tr) return notFound(t('track.notFound'), model, code);
   const geo = TRACK_GEO[code];
@@ -1252,6 +1258,27 @@ export function track(model, code) {
     ${mostPoles?.poles ? statTile(t('common.mostPoles'), driverLink(model, mostPoles.name), fmt.int(mostPoles.poles)) : ''}
     ${statTile(t('common.mostPoints'), driverLink(model, mostPts.name), fmt.int(mostPts.points))}
   </dl>`;
+  // The tables share one place, a tab each; the open one is in the address.
+  const tabList = [
+    { slug: 'drivers', label: t('common.drivers'), html: table({
+      caption: `${t('track.driverTable')} — ${tr.name}`, rows: tr.driverList, colsToggle: false,
+      columns: [posCol((r) => tr.driverList.indexOf(r) + 1), driverCol(model), numCol(t('common.races'), (r) => r.races), numCol(t('common.wins'), (r) => r.wins), numCol(t('common.podiums'), (r) => r.podiums), numCol(t('common.polesShort'), (r) => r.poles, { abbr: t('common.poles') }), numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' })],
+    }) },
+    { slug: 'teams', label: t('nav.teams'), html: table({
+      caption: `${t('track.teamTable')} — ${tr.name}`, rows: tr.teamList, colsToggle: false,
+      columns: [posCol((r) => tr.teamList.indexOf(r) + 1), { label: t('common.team'), rowHeader: true, value: (r) => teamInfo(r.key).name, html: (r) => teamBadge(r.key, teamInfo(r.key).name) }, numCol(t('common.wins'), (r) => r.wins, { keep: true }), numCol(t('common.podiums'), (r) => r.podiums), numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' })],
+    }) },
+    { slug: 'seasons', label: t('common.seasons'), html: table({
+      caption: `${t('track.bySeason')} — ${tr.name}`, rows: [...tr.races].reverse(), colsToggle: false,
+      columns: [
+        { label: t('common.season'), type: 'num', sticky: 1, cls: 'c-pos', value: (r) => r.id, html: (r) => seasonTag(r.season) },
+        { label: t('common.round'), type: 'num', value: (r) => r.round, html: (r) => `<a href="${href.race(r.id)}">R${r.round}</a>${sprintBadge(r)}` },
+        { label: t('common.winner'), rowHeader: true, value: (r) => r.winner?.driver, html: (r) => driverTeam(model, r.winner) },
+        { label: t('common.pole'), value: (r) => r.pole?.driver || '', html: (r) => driverTeam(model, r.pole) },
+        { label: t('common.fastestLap'), value: (r) => r.fastest?.driver || '', html: (r) => driverTeam(model, r.fastest) },
+      ],
+    }) },
+  ];
   // The heading is the short name everyone uses ("Imola"); the full official name goes in the gold line above it.
   const short = tr.name;
   const html = `${backLink('#/tracks')}<header class="page-head track-head track-page">
@@ -1265,26 +1292,7 @@ export function track(model, code) {
     ${canvas3d()}
   </header>
   ${tiles}
-  ${section(t('track.bySeason'), table({
-    caption: `${t('track.bySeason')} — ${tr.name}`, rows: [...tr.races].reverse(), colsToggle: false,
-    columns: [
-      { label: t('common.season'), type: 'num', sticky: 1, cls: 'c-pos', value: (r) => r.id, html: (r) => seasonTag(r.season) },
-      { label: t('common.round'), type: 'num', value: (r) => r.round, html: (r) => `<a href="${href.race(r.id)}">R${r.round}</a>${sprintBadge(r)}` },
-      { label: t('common.winner'), rowHeader: true, value: (r) => r.winner?.driver, html: (r) => driverTeam(model, r.winner) },
-      { label: t('common.pole'), value: (r) => r.pole?.driver || '', html: (r) => driverTeam(model, r.pole) },
-      { label: t('common.fastestLap'), value: (r) => r.fastest?.driver || '', html: (r) => driverTeam(model, r.fastest) },
-    ],
-  }), { id: 'tr-seasons' })}
-  <div class="grid-2">
-    ${section(t('track.driverTable'), table({
-      caption: `${t('track.driverTable')} — ${tr.name}`, rows: tr.driverList, colsToggle: false,
-      columns: [posCol((r) => tr.driverList.indexOf(r) + 1), driverCol(model), numCol(t('common.races'), (r) => r.races), numCol(t('common.wins'), (r) => r.wins), numCol(t('common.podiums'), (r) => r.podiums), numCol(t('common.polesShort'), (r) => r.poles, { abbr: t('common.poles') }), numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' })],
-    }), { id: 'tr-drivers', cls: 'tall' })}
-    ${section(t('track.teamTable'), table({
-      caption: `${t('track.teamTable')} — ${tr.name}`, rows: tr.teamList, colsToggle: false,
-      columns: [posCol((r) => tr.teamList.indexOf(r) + 1), { label: t('common.team'), rowHeader: true, value: (r) => teamInfo(r.key).name, html: (r) => teamBadge(r.key, teamInfo(r.key).name) }, numCol(t('common.wins'), (r) => r.wins, { keep: true }), numCol(t('common.podiums'), (r) => r.podiums), numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' })],
-    }), { id: 'tr-teams', cls: 'tall' })}
-  </div>`;
+  <div class="block">${tabs(tabList, { selected: Math.max(0, tabList.findIndex((x) => x.slug === tab)), base: href.track(code) })}</div>`;
   return { title: tr.name, html, init: (root) => {
     const head = root.querySelector('.track-head');
     initLap3d(head, code, head.querySelector('.track-hero'));

@@ -108,9 +108,9 @@ const pages = new Set(['', 'standings', 'seasons', 'goat', 'drivers', 'stats', '
 for (const tab of ['summary', 'drivers', 'constructors', 'results', 'calendar']) pages.add(`standings/${tab}`);
 for (const n of model.seasonNums) { pages.add(`season/${n}`); for (const tab of ['summary', 'drivers', 'constructors', 'results', 'calendar']) pages.add(`season/${n}/${tab}`); }
 const strip = (h) => h.replace(/^#\//, '');
-for (const d of model.drivers) pages.add(strip(href.driver(d.name)));
-for (const tm of model.teams) pages.add(strip(href.team(tm.key)));
-for (const tr of model.tracks) pages.add(strip(href.track(tr.code)));
+for (const d of model.drivers) for (const tab of ['', '/teams', '/teammates', '/history']) pages.add(strip(href.driver(d.name)) + tab);
+for (const tm of model.teams) for (const tab of ['', '/drivers', '/wins']) pages.add(strip(href.team(tm.key)) + tab);
+for (const tr of model.tracks) for (const tab of ['', '/teams', '/seasons']) pages.add(strip(href.track(tr.code)) + tab);
 for (const r of model.raceList) pages.add(strip(href.race(r.id)));
 for (const [re] of ROUTES) if (![...pages].some((p) => re.test(p))) problem(`Żadna sprawdzana strona nie pasuje do adresu ${re}`);
 

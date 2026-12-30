@@ -14,10 +14,9 @@ const stat = (label, value) => `<div><dt>${esc(label)}</dt><dd>${value}</dd></di
 const titles = (label, n) => (n ? `<span class="pv-goat pv-goat-top">★ ${esc(label)} ×${n}</span>` : '');
 
 function driverContent(d, model) {
-  const seasons = `S${d.firstSeason}${d.lastSeason !== d.firstSeason ? `–S${d.lastSeason}` : ''}`;
   return `<div class="pv-head">
       ${flag(d.flag)}
-      <div><p class="pv-name">${esc(d.name)}</p><p class="pv-sub">${esc(fmt.country(d.flag) || d.country || '')} · ${seasons}</p></div>
+      <div><p class="pv-name">${esc(d.name)}</p><p class="pv-sub">${esc(fmt.country(d.flag) || d.country || '')}</p></div>
       <div class="pv-badges">
         <span class="pv-goat ${d.goat <= 3 ? 'pv-goat-top' : ''}">#${d.goat} GOAT</span>
         ${titles(t('common.champion'), d.titles.length)}
@@ -100,7 +99,7 @@ export function initDriverPreview(modelGetter) {
     const link = e.target.closest?.(LINKS);
     if (!link || link === current) return;
     // No preview for the driver or team whose page is already open.
-    if (location.hash === link.getAttribute('href')) return;
+    if (`${location.hash}/`.startsWith(`${link.getAttribute('href')}/`)) return; // also with one of its tabs open
     // Team cards on the Teams page already show the same numbers.
     if (link.matches('.team-card-name')) return;
     clearTimeout(timer);

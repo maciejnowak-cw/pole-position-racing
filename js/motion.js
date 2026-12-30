@@ -28,6 +28,44 @@ export function onSwipe(box, go) {
   }, { passive: true });
 }
 
+/** Touch screens: calls back with the element matching `sel` in `box` once a finger has rested on it for a moment, and
+    with null when the finger is lifted. In between it stays the same one, wherever the finger or the element goes, and has
+    the class "held". Lifting the finger is then no tap; a quick tap and scrolling the page work as usual. */
+export function onHold(box, sel, change) {
+  let held = null, timer = 0, x = 0, y = 0, lifted = -1e9;
+  const drop = () => {
+    clearTimeout(timer);
+    if (!held) return false;
+    held.classList.remove('held');
+    held = null; lifted = performance.now();
+    change(null);
+    return true;
+  };
+  box.classList.add('can-hold'); // no text selection or link preview (style.css)
+  box.addEventListener('touchstart', (e) => {
+    drop();
+    const el = e.target.closest(sel);
+    if (!el || e.touches.length > 1) return;
+    x = e.touches[0].clientX; y = e.touches[0].clientY;
+    timer = setTimeout(() => { held = el; el.classList.add('held'); change(el); }, 220);
+  }, { passive: true });
+  box.addEventListener('touchmove', (e) => {
+    if (held) { // no scrolling, pull to refresh or page swipe meanwhile
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+    } else if (Math.hypot(e.touches[0].clientX - x, e.touches[0].clientY - y) > 10) clearTimeout(timer);
+  }, { passive: false });
+  box.addEventListener('touchend', (e) => {
+    if (!drop()) return;
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+  });
+  box.addEventListener('touchcancel', drop);
+  box.addEventListener('click', (e) => { if (performance.now() - lifted < 400) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  // The browser's own long-press menu would end the hold.
+  box.addEventListener('contextmenu', (e) => { if (held || e.pointerType === 'touch') e.preventDefault(); });
+}
+
 /** Adds "in-view" to each element once it is on screen; until then it has "wait-view" (see style.css). */
 export function initReveals(root) {
   if (calm() || !('IntersectionObserver' in window)) return;
@@ -159,7 +197,7 @@ export function initGridFlow(root) {
     };
     new ResizeObserver(lay).observe(svg);
     lay();
-    // Under the mouse for a moment; a click or tap keeps the driver picked until the next one.
+    // Under the mouse or a resting finger for a moment; a click or tap keeps the driver picked until the next one.
     let kept = null;
     const show = (i) => {
       box.classList.toggle('picked', i != null);
@@ -170,6 +208,7 @@ export function initGridFlow(root) {
     const of = (e) => e.target.closest?.('[data-i]')?.dataset.i ?? null;
     box.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') show(of(e) ?? kept); });
     box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(kept); });
+    onHold(box, '[data-i]', (el) => show(el?.dataset.i ?? kept)); // before the click below, which it stops after a hold
     box.addEventListener('click', (e) => {
       const i = of(e);
       kept = i === kept ? null : i;
