@@ -837,12 +837,12 @@ input[type='search']:focus { border-color: var(--gold); outline: none; box-shado
   .track-card-facts { grid-area: facts; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0.7rem; padding-top: 0; }
   .tc-fact, .tc-winner, .tc-fact:nth-child(n) { grid-column: auto; padding: 0.6rem 0.25rem; gap: 0.2rem; }
   .tc-fact:nth-child(n + 2) { border-inline-start: 1px solid var(--line); }
-  .tc-fact dt { font-size: 0.56rem; letter-spacing: 0.06em; }
+  .tc-fact dt { font-size: min(0.69rem, 3.1vw); letter-spacing: 0.03em; }
   .tc-time { font-size: 1.02rem; gap: 0.3rem; }
   .tc-who, .tc-winner .tc-who { gap: 0.35rem; font-size: 0.8rem; }
   .tc-winner .tc-who { flex-direction: column; gap: 0.25rem; }
   .tc-who .who { gap: 0.3rem; }
-  .tc-fact .tag { min-width: 1.9rem; height: 1.05rem; font-size: 0.62rem; }
+  .tc-fact .tag { min-width: 1.9rem; height: 1.1rem; font-size: 0.69rem; }
   .tc-fact .tc-time .tag { display: none; } /* no room beside the time; the season shows on the track page */
 }
 
@@ -889,10 +889,10 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
   .team-card-pos { grid-area: pos; position: static; font-size: 1.6rem; }
   .team-card-stats { grid-area: stats; margin-top: 0.6rem; padding-top: 0.55rem; gap: 0.25rem; }
   .team-card-stats > div { display: flex; align-items: baseline; justify-content: center; gap: 0.35rem; }
-  .team-card-stats dt { font-size: 0.62rem; }
+  .team-card-stats dt { font-size: 0.69rem; letter-spacing: 0.06em; }
   .team-card-stats dd { font-size: 1rem; }
   .team-card-legend { grid-area: legend; margin-top: 0.55rem; padding-top: 0.5rem; }
-  .tcl-label { font-size: 0.62rem; }
+  .tcl-label { font-size: 0.69rem; }
   .team-card-legend .tcl-label { flex-basis: auto; } /* in one row, like "PUNKTY 3102" above */
 }
 
@@ -908,11 +908,16 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
   .driver-head .driver-id, .team-head .team-id { width: 100%; }
   :is(.driver-head .driver-id, .team-head .team-id) > div > .badges {
     grid-column: 1 / -1; flex-wrap: nowrap; gap: 0.4rem; min-width: 0;
-    margin: 1rem calc(var(--gutter) * -1) 0; padding-inline: var(--gutter);
+    margin: 0.35rem calc(var(--gutter) * -1) -0.65rem; padding: 0.65rem var(--gutter); /* room above and below for the chips' touch area */
     overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none;
   }
   .page-head .badges::-webkit-scrollbar { display: none; }
   .page-head .badges .chip { flex: none; font-size: 0.68rem; padding: 0.1rem 0.5rem; white-space: nowrap; }
+  /* Easier to hit with a finger, looking the same: the area around the text takes the tap too. */
+  .page-head .badges a.chip { position: relative; }
+  .page-head .badges a.chip::before { content: ''; position: absolute; inset: -0.65rem -0.2rem; }
+  th .th-sort::before { inset-block-end: -0.95rem; }
+  td .who a { padding-block: 0.4rem; margin-block: -0.4rem; }
 }
 /* The team logo is taller than the name, so it spans kicker + name to avoid stretching the name row. */
 .team-head .team-id > .tlogo-xl { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
@@ -1263,7 +1268,7 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
   .hof-drv, .hof-cons { justify-items: start; align-content: start; gap: 0.2rem; }
   /* The drivers' champion is shorter than the constructors' block: centre it in the row's height. */
   .hof-drv { align-self: center; }
-  .hof-drv > .kicker, .hof-cons .kicker { display: block; font-size: 0.62rem; line-height: 1.2; }
+  .hof-drv > .kicker, .hof-cons .kicker { display: block; font-size: 0.69rem; line-height: 1.2; }
   .hof-champ { margin: 0; font-size: 1.05rem; gap: 0.4rem; }
   .hof-meta { justify-content: start; font-size: 0.85rem; }
   .hof-cons { margin: 0; padding: 0 0 0 0.75rem; border-top: 0; border-left: 1px solid var(--line); }
