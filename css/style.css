@@ -99,20 +99,13 @@ abbr[title] { text-decoration: none; cursor: help; }
 }
 .header-inner > * { flex-shrink: 0; white-space: nowrap; }
 .site-logo { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; margin-inline-end: auto; }
-.site-logo img { height: 34px; width: auto; }
-.site-name { font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.03em; text-transform: uppercase; }
-.site-name b { color: var(--gold); font-weight: 800; }
-.is-wide .site-name { display: none; }
-/* Until the menu is built and measured (config still loading) the header shows neither the name nor the menu
+.site-logo img { height: 34px; width: auto; max-width: none; flex: none; } /* never squeezed: when the full menu leaves it no room, layoutNav() shows the menu button instead */
+/* Until the menu is built and measured (config still loading) the header does not show the menu
    button: on a wide screen the button would flash and vanish. It keeps its space so nothing shifts on phones. */
-.site-header:not(.nav-ready) .site-name { display: none; }
 .site-header:not(.nav-ready) .menu-button { visibility: hidden; }
-/* Phones: logo mark only, so menu, search and language fit on one row. */
-@media (width < 560px) { .site-name { display: none; } }
-/* Phones: language switch right after the logo (instead of the site name), search and menu on the right,
+/* Phones: language switch right after the logo, search and menu on the right,
    with the menu button at the far right edge. */
 @media (width < 760px) {
-  .site-header:not(.is-wide) .site-name { display: none; }
   .site-header:not(.is-wide) .site-logo { order: 1; margin-inline-end: 0; }
   .site-header:not(.is-wide) .header-tools { display: contents; }
   .site-header:not(.is-wide) .lang { order: 2; margin-inline-end: auto; }
@@ -1409,7 +1402,6 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
   .site-nav { display: none; }
   /* Header: language switch on the left, the league logo in the middle, the magnifier in the top-right corner. */
   :root .site-header .header-inner { display: grid; grid-template-columns: 1fr auto 1fr; }
-  :root .site-header .site-name { display: none; }
   :root .site-header .header-tools { display: contents; }
   :root .site-header .lang { order: 1; justify-self: start; margin: 0; }
   :root .site-header .site-logo { order: 2; justify-self: center; margin: 0; }
@@ -2370,7 +2362,11 @@ main:has(> noscript, > .skeleton) ~ .site-footer { visibility: hidden; }
      font that grows, and the sizes in this file are in rem to follow it. */
   :root:not(:has(.home-top)) { font-size: clamp(100%, min(0.79vw + 1.4px, 1.8svh), 25px); --maxw: 82.5rem; --gutter: 2rem; }
 
-  .home-top, body:has(.home-top) .header-inner { --maxw: calc(var(--u) * 82.5); }
+  .home-top { --maxw: calc(var(--u) * 82.5); }
+  /* The home page's top bar is as wide as on the other pages: --pg is their base font size (the rule above). */
+  body:has(.home-top) .header-inner { --pg: clamp(1rem, min(0.79vw + 1.4px, 1.8svh), 25px); --maxw: calc(var(--pg) * 82.5); --gutter: calc(var(--pg) * 2); gap: var(--pg); }
+  body:has(.home-top) .header-tools { gap: calc(var(--pg) * 0.6); }
+  body:has(.home-top) .site-header.is-wide .site-menu { gap: calc(var(--pg) * 0.1); }
   .home-top .hero-logo { width: min(var(--u) * 31.25, 100%, 62svh); }
   .home-top .hero-cta { gap: calc(var(--u) * 0.9); }
   .home-top .btn-social { min-height: calc(var(--u) * 2.5); padding-inline: calc(var(--u) * 1.6); gap: calc(var(--u) * 0.55); font-size: calc(var(--u) * 0.98); }
