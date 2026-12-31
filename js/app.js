@@ -349,7 +349,7 @@ function render({ animate = false, soft = false, restore = null } = {}) {
   const update = () => {
     main.innerHTML = view.html;
     view.init?.(main, { soft });
-    V.initTabs(main);
+    V.initTabs(main, (panel) => { initTableSort(panel); initTableFilters(panel); });
     initTableSort(main);
     initTableFilters(main);
     if (!soft) { initCharts(main); initReveals(main); } // a quiet data refresh does not play them again

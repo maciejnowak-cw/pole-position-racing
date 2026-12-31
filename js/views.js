@@ -74,17 +74,25 @@ function raceCard(model, race, { clickable = false } = {}) {
 
 /* ARIA tabs (arrow keys move between tabs, Home/End jump). */
 let tabSeq = 0;
+const unbuilt = new Map(); // panel id -> function that makes its html
 const FOCUSABLE = /<(?:a|button|input)\s|<div class="bar\b/; // a panel without any of these is a Tab stop itself, so it can be reached
 /**
  * Tab set; `selected` is the index of the tab open on arrival (defaults to the first).
  * With `base` (a page URL) and a `slug` on every tab, the open tab is kept in the address: base + '/' + slug
  * (the `home` tab needs no suffix), so a refresh or a shared link opens the same tab.
+ * A tab's `html` can be a function: a closed tab is then built only when it is opened (see fill in initTabs).
  */
 function tabs(list, { selected = 0, base = '', home = list[0].slug } = {}) {
   const id = `tabs-${++tabSeq}`;
+  const panel = (x, i) => {
+    const later = typeof x.html === 'function' && i !== selected;
+    if (later) unbuilt.set(`${id}-p${i}`, x.html);
+    const html = later ? '' : typeof x.html === 'function' ? x.html() : x.html;
+    return `<div role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}" ${later || FOCUSABLE.test(html) ? '' : 'tabindex="0"'} ${i !== selected ? 'hidden' : ''}>${html}</div>`;
+  };
   return `<div class="tabs" data-tabs ${base ? `data-base="${base}" data-default="${home}"` : ''}>
     <div class="tablist" role="tablist"><span class="tab-ink" aria-hidden="true"></span>${list.map((x, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === selected}" tabindex="${i === selected ? 0 : -1}" ${x.slug ? `data-slug="${x.slug}"` : ''}>${esc(x.label)}</button>`).join('')}</div>
-    ${list.map((x, i) => `<div role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}" ${FOCUSABLE.test(x.html) ? '' : 'tabindex="0"'} ${i !== selected ? 'hidden' : ''}>${x.html}</div>`).join('')}
+    ${list.map(panel).join('')}
   </div>`;
 }
 // Rows that scroll sideways on phones get classes for the edges where more cards are hidden
@@ -121,7 +129,19 @@ function scrollHints(root) {
   }
 }
 
-export function initTabs(root) {
+/** ready(panel) prepares the tables of a tab built on opening, the way the page's own are. */
+export function initTabs(root, ready) {
+  const waiting = new Map(unbuilt); // this page's; those of the page before are dropped
+  unbuilt.clear();
+  const fill = (panel) => {
+    const make = waiting.get(panel.id);
+    if (!make) return;
+    waiting.delete(panel.id);
+    panel.innerHTML = make();
+    if (!FOCUSABLE.test(panel.innerHTML)) panel.tabIndex = 0;
+    ready?.(panel);
+    scrollHints(panel);
+  };
   for (const pick of root.querySelectorAll('.season-pick:not([data-ready])')) {
     pick.dataset.ready = '';
     const btn = pick.querySelector('.ss-cur');
@@ -163,10 +183,11 @@ export function initTabs(root) {
       Object.assign(ink.style, { translate: `${b.offsetLeft}px 0`, width: `${b.offsetWidth}px`, top: `${b.offsetTop}px`, height: `${b.offsetHeight}px` });
     };
     const ro = new ResizeObserver(() => mark(false));
-    for (const b of [row, ...btns]) ro.observe(b); // the row too: centred tabs move when it gets wider
+    for (const b of [row, ...btns]) ro.observe(b);
     mark(false);
     const select = (b, focus) => {
       const was = btns.findIndex((x) => x.getAttribute('aria-selected') === 'true'), now = btns.indexOf(b);
+      fill(box.querySelector('#' + b.getAttribute('aria-controls')));
       for (const x of btns) {
         const on = x === b;
         x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
@@ -942,7 +963,8 @@ export function driver(model, name, { tab } = {}) {
     label: `${t('common.finishes')} — ${d.name}`,
     items: [...Array.from({ length: maxPos }, (_, i) => ({ label: `${i + 1}`, value: d.positions[i + 1] || 0, tip: `P${i + 1}: ${d.positions[i + 1] || 0}×` })), { label: 'DNF', value: d.positions.DNF || 0, tip: `DNF: ${d.positions.DNF || 0}×` }],
   });
-  const seasonTable = table({
+  // Each table is made when its tab is opened: a long career's race history alone is most of the page.
+  const seasonTable = () => table({
     caption: `${t('driver.seasonTable')} — ${d.name}`, rows: seasonsList, colsToggle: false,
     columns: [
       { label: t('common.season'), type: 'num', rowHeader: true, sticky: 1, cls: 'c-pos', value: ([n]) => n, html: ([n, s]) => seasonTag(n, { champion: s.finished && s.pos === 1 }) },
@@ -955,7 +977,7 @@ export function driver(model, name, { tab } = {}) {
     ],
   });
   const teamRows = [...d.teams.values()].sort((a, b) => b.races - a.races);
-  const teamTable = table({
+  const teamTable = () => table({
     caption: `${t('common.byTeam')} — ${d.name}`, rows: teamRows, colsToggle: false,
     columns: [
       { label: t('common.team'), rowHeader: true, value: (r) => r.name, html: (r) => teamBadge(r.key, r.name) },
@@ -965,7 +987,7 @@ export function driver(model, name, { tab } = {}) {
   });
   const mates = teammateBattles(model, d.name);
   const wl = (w, l) => `<span class="wl"><span class="${w > l ? 'win' : ''}">${w}</span>–<span class="${l > w ? 'loss' : ''}">${l}</span></span>`;
-  const mateTable = table({
+  const mateTable = () => table({
     // Phones: no "races together" column (and no switch to show it), so the head-to-heads have room.
     caption: `${t('common.teammates')} — ${d.name}`, rows: mates, colsToggle: false,
     columns: [
@@ -1000,7 +1022,7 @@ export function driver(model, name, { tab } = {}) {
   ];
   const milestones = milestonesHtml(model, msList);
   const historyRows = d.entries.toReversed();
-  const historyTable = table({
+  const historyTable = () => table({
     caption: `${t('common.history')} — ${d.name}`, rows: historyRows, colsToggle: false,
     columns: [
       { label: t('common.season'), type: 'num', sticky: 1, cls: 'c-pos', value: (r) => r.race, html: (r) => seasonTag(r.season) },
@@ -1156,9 +1178,9 @@ export function team(model, key, { tab } = {}) {
     ${statTile(t('common.mostPoints'), driverLink(model, mostPts.name), fmt.int(mostPts.points))}
     ${mostWins.wins ? statTile(t('common.mostWins'), driverLink(model, mostWins.name), fmt.int(mostWins.wins)) : ''}
   </dl>`;
-  // The tables share one place, a tab each; the open one is in the address.
+  // The tables share one place, a tab each, made when it is opened; the open one is in the address.
   const tabList = [
-    { slug: 'seasons', label: t('common.seasons'), html: table({
+    { slug: 'seasons', label: t('common.seasons'), html: () => table({
       caption: `${t('common.seasons')} — ${tm.info.name}`, rows: seasonRows, colsToggle: false,
       columns: [
         { label: t('common.season'), type: 'num', rowHeader: true, sticky: 1, cls: 'c-pos', value: (r) => r.season, html: (r) => seasonTag(r.season, { champion: r.finished && r.pos === 1, label: t('common.constructorChampion') }) },
@@ -1168,11 +1190,11 @@ export function team(model, key, { tab } = {}) {
         numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' }),
       ],
     }) },
-    { slug: 'drivers', label: t('common.drivers'), html: table({
+    { slug: 'drivers', label: t('common.drivers'), html: () => table({
       caption: `${t('team.drivers')} — ${tm.info.name}`, rows: driverRows, colsToggle: false,
       columns: [driverCol(model), numCol(t('common.races'), (r) => r.races), numCol(t('common.wins'), (r) => r.wins, { keep: true }), numCol(t('common.podiums'), (r) => r.podiums), numCol(t('common.polesShort'), (r) => r.poles, { abbr: t('common.poles') }), numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' })],
     }) },
-    tm.winsList.length && { slug: 'wins', label: t('common.winsList'), html: table({
+    tm.winsList.length && { slug: 'wins', label: t('common.winsList'), html: () => table({
       caption: `${t('common.winsList')} — ${tm.info.name}`, rows: tm.winsList.toReversed(), cls: 'wins-table',
       columns: [
         { label: t('common.season'), type: 'num', sticky: 1, cls: 'c-pos', value: (r) => r.race, html: (r) => seasonTag(r.season) },
@@ -1266,17 +1288,17 @@ export function track(model, code, { tab } = {}) {
     ${mostPoles?.poles ? statTile(t('common.mostPoles'), driverLink(model, mostPoles.name), fmt.int(mostPoles.poles)) : ''}
     ${statTile(t('common.mostPoints'), driverLink(model, mostPts.name), fmt.int(mostPts.points))}
   </dl>`;
-  // The tables share one place, a tab each; the open one is in the address.
+  // The tables share one place, a tab each, made when it is opened; the open one is in the address.
   const tabList = [
-    { slug: 'drivers', label: t('common.drivers'), html: table({
+    { slug: 'drivers', label: t('common.drivers'), html: () => table({
       caption: `${t('track.driverTable')} — ${tr.name}`, rows: tr.driverList, colsToggle: false,
       columns: [posCol((r) => tr.driverList.indexOf(r) + 1), driverCol(model), numCol(t('common.races'), (r) => r.races), numCol(t('common.wins'), (r) => r.wins), numCol(t('common.podiums'), (r) => r.podiums), numCol(t('common.polesShort'), (r) => r.poles, { abbr: t('common.poles') }), numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' })],
     }) },
-    { slug: 'teams', label: t('nav.teams'), html: table({
+    { slug: 'teams', label: t('nav.teams'), html: () => table({
       caption: `${t('track.teamTable')} — ${tr.name}`, rows: tr.teamList, colsToggle: false,
       columns: [posCol((r) => tr.teamList.indexOf(r) + 1), { label: t('common.team'), rowHeader: true, value: (r) => teamInfo(r.key).name, html: (r) => teamBadge(r.key, teamInfo(r.key).name) }, numCol(t('common.wins'), (r) => r.wins, { keep: true }), numCol(t('common.podiums'), (r) => r.podiums), numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' })],
     }) },
-    { slug: 'seasons', label: t('common.seasons'), html: table({
+    { slug: 'seasons', label: t('common.seasons'), html: () => table({
       caption: `${t('track.bySeason')} — ${tr.name}`, rows: tr.races.toReversed(), colsToggle: false,
       columns: [
         { label: t('common.season'), type: 'num', sticky: 1, cls: 'c-pos', value: (r) => r.id, html: (r) => seasonTag(r.season) },

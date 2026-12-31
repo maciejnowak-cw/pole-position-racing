@@ -4,7 +4,7 @@
 // Own images (logos): saved copy first, so they never wait for the network; every publish saves them anew.
 // Own fonts and flags: saved copy first, kept from one publish to the next (they never change under their address).
 // League data from Google Sheets is not touched here; the page keeps its own copy of it.
-const VERSION = '202612311212'; // set by scripts/release.py on every publish
+const VERSION = '202612311401'; // set by scripts/release.py on every publish
 const CACHE = `ppr-${VERSION}`;
 const SHELL = [
   './', 'index.html', 'config.json', 'manifest.webmanifest', 'css/style.css',

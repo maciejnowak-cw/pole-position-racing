@@ -2144,9 +2144,6 @@ td.c-pts { font: italic 700 1.2rem var(--font-display); }
 .tower { border: 0; background: none; }
 
 @media (width < 760px) {
-  /* Tabs that all fit are centred; a longer row starts at the left edge and scrolls. */
-  .tablist [role='tab']:first-of-type { margin-inline-start: auto; }
-  .tablist [role='tab']:last-of-type { margin-inline-end: auto; }
   .tablist [role='tab'] { border: 1px solid rgb(200 206 220 / 0.2); border-radius: 62.4375rem; background: rgb(200 206 220 / 0.03); }
   .tab-ink { border: 0; border-radius: 62.4375rem; background: rgb(242 193 78 / 0.16); }
 }
