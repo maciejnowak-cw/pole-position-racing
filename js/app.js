@@ -176,6 +176,15 @@ function buildDock() {
   if (!dock.dataset.ready) dock.addEventListener('click', (e) => { // buildDock runs again on a language change
     const a = e.target.closest('a[data-nav]');
     if (!a || e.defaultPrevented) return;
+    // The icon of the page that is already open (whichever of its tabs) takes you back to its top.
+    const page = (hash) => hash.replace(/^#\/?/, '').split('/')[0].replace(/^drivers$/, 'goat');
+    if (page(a.hash) === page(location.hash)) {
+      e.preventDefault();
+      dock.querySelector('.dock-more:popover-open')?.hidePopover();
+      glideToTop();
+      document.querySelector('main h1')?.focus({ preventScroll: true });
+      return;
+    }
     // Which way along the dock the tap went: the new page slides in from that side (see onNav, style.css).
     const slot = (el) => (el?.closest('.dock-more') ? dock.querySelector('.dock-more-btn') : el);
     const items = [...dock.querySelectorAll(':scope > a, :scope > .dock-more-btn')];
