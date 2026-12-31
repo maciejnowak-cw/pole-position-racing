@@ -74,6 +74,7 @@ function raceCard(model, race, { clickable = false } = {}) {
 
 /* ARIA tabs (arrow keys move between tabs, Home/End jump). */
 let tabSeq = 0;
+const FOCUSABLE = /<(?:a|button|input)\s|<div class="bar\b/; // a panel without any of these is a Tab stop itself, so it can be reached
 /**
  * Tab set; `selected` is the index of the tab open on arrival (defaults to the first).
  * With `base` (a page URL) and a `slug` on every tab, the open tab is kept in the address: base + '/' + slug
@@ -83,7 +84,7 @@ function tabs(list, { selected = 0, base = '', home = list[0].slug } = {}) {
   const id = `tabs-${++tabSeq}`;
   return `<div class="tabs" data-tabs ${base ? `data-base="${base}" data-default="${home}"` : ''}>
     <div class="tablist" role="tablist"><span class="tab-ink" aria-hidden="true"></span>${list.map((x, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === selected}" tabindex="${i === selected ? 0 : -1}" ${x.slug ? `data-slug="${x.slug}"` : ''}>${esc(x.label)}</button>`).join('')}</div>
-    ${list.map((x, i) => `<div role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}" tabindex="0" ${i !== selected ? 'hidden' : ''}>${x.html}</div>`).join('')}
+    ${list.map((x, i) => `<div role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}" ${FOCUSABLE.test(x.html) ? '' : 'tabindex="0"'} ${i !== selected ? 'hidden' : ''}>${x.html}</div>`).join('')}
   </div>`;
 }
 // Rows that scroll sideways on phones get classes for the edges where more cards are hidden
@@ -110,6 +111,8 @@ function scrollHints(root) {
       box.classList.toggle('more-below', !!box.closest('.tall') && box.scrollTop < box.scrollHeight - box.clientHeight - 2);
       box.classList.toggle('scrolls-x', box.scrollWidth > box.clientWidth + 2);
       box.classList.toggle('more-right', box.scrollLeft < box.scrollWidth - box.clientWidth - 2);
+      // A stop for the Tab key only while there is something to scroll with the arrows.
+      if (box.scrollWidth > box.clientWidth + 2 || box.scrollHeight > box.clientHeight + 2) box.tabIndex = 0; else box.removeAttribute('tabindex');
     };
     box.addEventListener('scroll', edges, { passive: true });
     new ResizeObserver(edges).observe(box);
@@ -450,16 +453,21 @@ export function home(model, cfg) {
     const hero = root.querySelector('.hero'), strip = hero.querySelector('.hero-rail'), tick = root.querySelector('.ticker');
     const rounds = [...strip.querySelectorAll('button')];
     let ticked = last, placed = false; // the page opens with the strip already at its round; only later changes glide
+    let current = 0;
+    const centre = (behavior) => { const b = rounds[current]; strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior }); };
     const mark = (i) => {
+      current = i;
       heroRace = races[i].id;
       if (ticked !== races[i]) { ticked = races[i]; tick.innerHTML = tickerBody(model, ticked); }
       rounds.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-      const b = rounds[i];
-      strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: !placed || calm() ? 'auto' : 'smooth' });
+      centre(!placed || calm() ? 'auto' : 'smooth');
       placed = true;
     };
     const at = heroAt(soft ? heroRace : last.id); // a quiet data refresh keeps the round someone picked
     mark(at);
+    // A turned phone or a resized window: the round stays in view.
+    let width = strip.clientWidth;
+    new ResizeObserver(() => { if (strip.clientWidth !== width) { width = strip.clientWidth; centre('auto'); } }).observe(strip);
     const show = initRace3d(hero, hero.querySelector('.map3d'), races, { at, hold: () => tick.matches(':hover, :focus-within'), onRace: mark });
     strip.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show?.(rounds.indexOf(b)); });
   } };

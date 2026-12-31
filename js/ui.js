@@ -181,7 +181,7 @@ export function table({ caption, columns, rows, hideCaption = true, cls = '', em
     </button>` : '';
   // Search box and "All columns" share one row above the table (on wider screens the search box moves to the title row).
   const tools = box || more ? `<div class="table-tools">${box}${more}</div>` : '';
-  return `${tools}<div class="table-wrap ${cls}" role="region" aria-labelledby="${id}-cap" tabindex="0">
+  return `${tools}<div class="table-wrap ${cls}" role="region" aria-labelledby="${id}-cap">
     <table id="${id}">
       <caption id="${id}-cap" class="${hideCaption ? 'vh' : ''}">${esc(caption)}</caption>
       <thead><tr>${head}</tr></thead>

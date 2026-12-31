@@ -60,7 +60,7 @@
   --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   accent-color: var(--gold);
-  scrollbar-color: #4a4a55 var(--bg);
+  scrollbar-color: #6c6c79 var(--bg); /* 3:1 against the page, so it can be seen */
   scrollbar-width: thin;
 }
 
@@ -1198,7 +1198,7 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 @media (width < 600px) {
   .race-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
   .race-nav a { display: grid; align-items: center; column-gap: 0.55rem; row-gap: 0.5rem; min-width: 0; }
-  .race-nav .rn-track { min-width: 0; }
+  .race-nav .rn-track { min-width: 0; font-size: min(1.15rem, 5.2vw); } /* the smallest phones: "Red Bull Ring" still fits */
   .race-nav .rn-track > span:last-child { min-width: 0; padding-block: 0.3em; margin-block: -0.3em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* the padding keeps the accents */
   .race-nav .sub { font-size: 0.8rem; }
   .race-nav .rn-arrow { grid-row: 1 / span 2; }
@@ -1597,6 +1597,7 @@ a:is(.team-card-name, .track-card-name):focus-visible { outline: none; }
 /* Column heads sort the table: quiet until used, then a small arrow and gold text. */
 .th-sort { all: unset; box-sizing: border-box; position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .th-sort::before { content: ''; position: absolute; inset: -0.65rem -0.5rem; } /* the whole cell takes the click */
+th:last-child .th-sort::before { inset-inline-end: -0.4rem; } /* not past the table's edge, which would make it scroll sideways */
 .th-sort:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 2px; }
 @media (hover: hover) { .th-sort:hover { color: var(--text); } }
 th[aria-sort] .th-sort { color: var(--gold); }
