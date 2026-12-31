@@ -101,11 +101,11 @@ export function rotateFacts(box, cards, at, shown) {
     probe.innerHTML = cards.map((c) => `<div>${c}</div>`).join('');
     box.append(probe);
     const all = [...probe.children].map((x) => x.offsetHeight);
-    const limit = [...all].sort((a, b) => a - b)[Math.floor(all.length * 0.7)];
+    const limit = all.toSorted((a, b) => a - b)[Math.floor(all.length * 0.7)];
     fits = all.map((x) => x <= limit + 1);
     const h = Math.max(limit, all[order[n]]);
     probe.remove();
-    probe.innerHTML = '';
+    probe.replaceChildren();
     body.style.minHeight = `${h}px`;
   };
   // A random order that starts with the fact on screen.

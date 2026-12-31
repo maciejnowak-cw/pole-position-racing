@@ -263,7 +263,7 @@ function leagueFacts(model) {
   }
 
   // Driver records (leader of each).
-  const top = (f) => [...model.drivers].sort((a, b) => f(b) - f(a) || b.points - a.points)[0];
+  const top = (f) => model.drivers.toSorted((a, b) => f(b) - f(a) || b.points - a.points)[0];
   const rec = (key, f) => { const d = top(f); if (d && f(d) > 1) add(t(key, { n: f(d) }), driverLink(model, d.name), '', href.driver(d.name)); };
   rec('fact.winStreak', (d) => d.winStreak);
   rec('fact.pointsStreak', (d) => d.pointsStreak);
@@ -339,7 +339,7 @@ function leagueFacts(model) {
     return { tr, wins, n: tr.races.length, pct: wins / tr.races.length };
   });
   const trackWho = (tr) => `<span class="who">${trackFlag(tr.code)}<span>${esc(fmt.country(TRACK_COUNTRY[tr.code]))}</span></span>`;
-  const hi = [...conv].sort((a, b) => b.pct - a.pct || b.n - a.n)[0], lo = [...conv].sort((a, b) => a.pct - b.pct || b.n - a.n)[0];
+  const hi = conv.toSorted((a, b) => b.pct - a.pct || b.n - a.n)[0], lo = conv.toSorted((a, b) => a.pct - b.pct || b.n - a.n)[0];
   if (hi && hi.pct >= 0.6) add(t('fact.poleWins', { track: track(hi.tr.code), pct: `${Math.round(hi.pct * 100)}%` }), trackWho(hi.tr), `${hi.wins} / ${hi.n}`, href.track(hi.tr.code)); // flag only by the country below
   if (lo && lo !== hi && lo.pct <= 0.25) add(t(lo.wins ? 'fact.poleLoses' : 'fact.poleNever', { track: track(lo.tr.code), pct: `${Math.round(lo.pct * 100)}%` }), trackWho(lo.tr), `${lo.wins} / ${lo.n}`, href.track(lo.tr.code)); // flag only by the country below
 
@@ -579,7 +579,7 @@ export function season(model, n, { standings = false, tab = '' } = {}) {
     : `<div class="champ-banner champ-banner-live"><div><p class="kicker">${t('common.leader')}</p><p class="champ-name">${driverLink(model, leader.name)}</p><p class="sub champ-meta">${teamBadge(leader.lastTeamKey, leader.lastTeam)}</p></div><div><p class="kicker">${t('common.constructorLeader')}</p><p class="champ-name">${s.constructors[0] ? teamBadge(s.constructors[0].key, s.constructors[0].name) : '—'}</p>${lineup(model, s.constructors[0])}</div></div>`;
   const seasonBase = (x) => (x === model.currentSeason ? '#/standings' : href.season(x));
   // Drop-down list of all seasons, newest first: drivers' champion (or leader) | slanted season badge | constructors' champion (or leader).
-  const nav = `<nav class="season-nav" id="season-nav" aria-label="${esc(t('common.seasons'))}">${[...model.seasonNums].reverse().map((x) => {
+  const nav = `<nav class="season-nav" id="season-nav" aria-label="${esc(t('common.seasons'))}">${model.seasonNums.toReversed().map((x) => {
     const base = seasonBase(x), sx = model.seasons.get(x);
     const done = sx.finished && sx.champion;
     const who = done ? sx.champion : sx.drivers[0];
@@ -671,7 +671,7 @@ function spotlight(model, label, rows, value) {
 export function stats(model) {
   const min = 10;
   const qualified = model.drivers.filter((d) => d.races >= min);
-  const by = (list, f, asc = false) => [...list].sort((a, b) => (asc ? f(a) - f(b) : f(b) - f(a)) || b.points - a.points).filter((d) => f(d) != null);
+  const by = (list, f, asc = false) => list.toSorted((a, b) => (asc ? f(a) - f(b) : f(b) - f(a)) || b.points - a.points).filter((d) => f(d) != null);
   const wins = by(model.drivers, (d) => d.wins), pods = by(model.drivers, (d) => d.podiums), poles = by(model.drivers, (d) => d.poles);
   const titles = by(model.drivers.filter((d) => d.titles.length), (d) => d.titles.length);
   const minNote = t('stats.minRaces', { n: min });
@@ -727,11 +727,11 @@ export function stats(model) {
   // Season records: best single-season tallies, and title margins of finished seasons.
   const seasonRows = [];
   for (const s of model.seasons.values()) for (const d of s.drivers) seasonRows.push({ ...d, season: s.n });
-  const bestOf = (f) => [...seasonRows].sort((a, b) => f(b) - f(a) || b.points - a.points || a.season - b.season)[0];
+  const bestOf = (f) => seasonRows.toSorted((a, b) => f(b) - f(a) || b.points - a.points || a.season - b.season)[0];
   const margins = [...model.seasons.values()].filter((s) => s.finished && s.drivers.length > 1)
     .map((s) => ({ season: s.n, a: s.drivers[0], b: s.drivers[1], gap: s.drivers[0].points - s.drivers[1].points }));
-  const widest = [...margins].sort((x, y) => y.gap - x.gap || x.season - y.season)[0];
-  const closest = [...margins].sort((x, y) => x.gap - y.gap || x.season - y.season)[0];
+  const widest = margins.toSorted((x, y) => y.gap - x.gap || x.season - y.season)[0];
+  const closest = margins.toSorted((x, y) => x.gap - y.gap || x.season - y.season)[0];
   // One record per row, in a card like the rankings above: what the record is, who holds it (and when), the figure on the right.
   const pts = (n) => `${fmt.int(n)}<small> ${esc(t('common.pts'))}</small>`;
   const rec = (label, who, value, meta = '') => `<li class="rec"><span class="rec-label">${esc(label)}</span><span class="rec-who">${who}${meta ? ` <span class="rec-meta">${meta}</span>` : ''}</span><span class="rec-val">${value}</span></li>`;
@@ -991,7 +991,7 @@ export function driver(model, name, { tab } = {}) {
     ...[50, 100, 150, 200, 250, 300].filter((n) => d.entries.length >= n).map((n) => [['ms.starts', { n }], d.entries[n - 1]]),
   ];
   const milestones = milestonesHtml(model, msList);
-  const historyRows = [...d.entries].reverse();
+  const historyRows = d.entries.toReversed();
   const historyTable = table({
     caption: `${t('common.history')} — ${d.name}`, rows: historyRows, colsToggle: false,
     columns: [
@@ -1165,7 +1165,7 @@ export function team(model, key, { tab } = {}) {
       columns: [driverCol(model), numCol(t('common.races'), (r) => r.races), numCol(t('common.wins'), (r) => r.wins, { keep: true }), numCol(t('common.podiums'), (r) => r.podiums), numCol(t('common.polesShort'), (r) => r.poles, { abbr: t('common.poles') }), numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' })],
     }) },
     tm.winsList.length && { slug: 'wins', label: t('common.winsList'), html: table({
-      caption: `${t('common.winsList')} — ${tm.info.name}`, rows: [...tm.winsList].reverse(), cls: 'wins-table',
+      caption: `${t('common.winsList')} — ${tm.info.name}`, rows: tm.winsList.toReversed(), cls: 'wins-table',
       columns: [
         { label: t('common.season'), type: 'num', sticky: 1, cls: 'c-pos', value: (r) => r.race, html: (r) => seasonTag(r.season) },
         { label: t('common.track'), rowHeader: true, value: (r) => model.trackName[r.track] || r.track, html: (r) => `<a class="who" href="${href.race(r.race)}">${trackFlag(r.track)}${trackNameSpans(model, r.track)}</a>` },
@@ -1204,7 +1204,7 @@ export function tracks(model) {
     </div>`;
   // Short names on the cards ("Imola"), in A–Z order of those names.
   const shortName = (tr) => PHONE_TRACK_NAME[tr.code] || tr.name;
-  const cards = [...model.tracks].sort((a, b) => shortName(a).localeCompare(shortName(b))).map((tr) => `<article class="track-card">
+  const cards = model.tracks.toSorted((a, b) => shortName(a).localeCompare(shortName(b))).map((tr) => `<article class="track-card">
       ${trackMap(tr.code)}
       <a class="track-card-name" href="${href.track(tr.code)}">${trackFlag(tr.code)}<span>${esc(shortName(tr))}</span></a>
       <span class="sub">${fmt.country(TRACK_COUNTRY[tr.code])} · ${t('common.racesCount', { n: tr.races.length })}</span>
@@ -1235,7 +1235,7 @@ export function track(model, code, { tab } = {}) {
   const last = tr.lastRace;
   // One chip per season, linking to that season's race here (the main race if a sprint was also held).
   const bySeason = new Map();
-  for (const r of [...tr.races].sort((a, b) => a.id - b.id)) {
+  for (const r of tr.races.toSorted((a, b) => a.id - b.id)) {
     const cur = bySeason.get(r.season);
     if (!cur || (cur.sprint && !r.sprint)) bySeason.set(r.season, r);
   }
@@ -1269,7 +1269,7 @@ export function track(model, code, { tab } = {}) {
       columns: [posCol((r) => tr.teamList.indexOf(r) + 1), { label: t('common.team'), rowHeader: true, value: (r) => teamInfo(r.key).name, html: (r) => teamBadge(r.key, teamInfo(r.key).name) }, numCol(t('common.wins'), (r) => r.wins, { keep: true }), numCol(t('common.podiums'), (r) => r.podiums), numCol(t('common.points'), (r) => r.points, { cls: 'c-pts' })],
     }) },
     { slug: 'seasons', label: t('common.seasons'), html: table({
-      caption: `${t('track.bySeason')} — ${tr.name}`, rows: [...tr.races].reverse(), colsToggle: false,
+      caption: `${t('track.bySeason')} — ${tr.name}`, rows: tr.races.toReversed(), colsToggle: false,
       columns: [
         { label: t('common.season'), type: 'num', sticky: 1, cls: 'c-pos', value: (r) => r.id, html: (r) => seasonTag(r.season) },
         { label: t('common.round'), type: 'num', value: (r) => r.round, html: (r) => `<a href="${href.race(r.id)}">R${r.round}</a>${sprintBadge(r)}` },
@@ -1304,7 +1304,7 @@ export function track(model, code, { tab } = {}) {
 function gridFlow(model, r) {
   const end = r.entries;
   if (end.filter((e) => e.grid).length < 3) return '';
-  const start = [...end].sort((a, b) => (a.grid || 99) - (b.grid || 99));
+  const start = end.toSorted((a, b) => (a.grid || 99) - (b.grid || 99));
   const pic = (e) => { const d = model.driverMap.get(e.driver); return flag(d?.flag, d ? fmt.country(d.flag) || d.country : ''); };
   const i = (e) => end.indexOf(e);
   return section(t('race.flow'), `<div class="grid-flow" style="--rows:${end.length}">
@@ -1397,7 +1397,7 @@ export function hallOfFame(model) {
       <span class="legend-flag">${flag(d?.flag, d ? fmt.country(d.flag) || d.country : '')}</span>
       <span class="legend-name">${driverLink(model, r.name, { flagOn: false })}</span>
       ${stars(r.list.length)}
-      <span class="legend-seasons">${[...r.list].sort((x, y) => x - y).map((n) => seasonTag(n)).join('')}</span>
+      <span class="legend-seasons">${r.list.toSorted((x, y) => x - y).map((n) => seasonTag(n)).join('')}</span>
     </li>`;
   }).join('');
   const others = drivers.slice(3).map((r) => `<li>${driverLink(model, r.name)}${stars(r.list.length)}</li>`).join('');
@@ -1406,7 +1406,7 @@ export function hallOfFame(model) {
       <span class="legend-logo">${teamLogo(r.key, 'tlogo-xl', teamInfo(r.key).name)}</span>
       <span class="legend-name"><a href="${href.team(r.key)}">${esc(teamInfo(r.key).name)}</a></span>
       ${stars(r.list.length)}
-      <span class="legend-seasons">${[...r.list].sort((x, y) => x - y).map((n) => seasonTag(n)).join('')}</span>
+      <span class="legend-seasons">${r.list.toSorted((x, y) => x - y).map((n) => seasonTag(n)).join('')}</span>
     </li>`).join('');
   const teamRow = teams.slice(3).map((r) => `<li style="--team:${colorFor(r.key, teamInfo(r.key).name)}" title="${esc(r.list.map((n) => `S${n}`).join(', '))}">
       <a href="${href.team(r.key)}">${teamLogo(r.key, 'tlogo-sm', teamInfo(r.key).name)}<span>${esc(teamInfo(r.key).name)}</span></a>${stars(r.list.length)}

@@ -175,5 +175,13 @@ for (const lang of ['pl', 'en']) {
 for (const [src, where] of assets) if (!existsSync(file(src.split('?')[0]))) problem(`Brak pliku: ${src}`, where);
 for (const [, f] of app.matchAll(/'((?:hist\/)?\w+\.(?:webp|png|jpg|svg))'/g)) if (!existsSync(file(`assets/teams/${f}`))) problem(`Brak logo: assets/teams/${f}`, 'js/app.js');
 
+// Every country has its flag file, and usual names of countries find it.
+const { FLAGS, TRACK_COUNTRY, countryCode } = await import(file('js/countries.js'));
+for (const iso of [...FLAGS, ...Object.values(TRACK_COUNTRY)]) if (!existsSync(file(`assets/flags/${iso}.svg`))) problem(`Brak flagi: assets/flags/${iso}.svg`, 'js/countries.js');
+for (const [name, iso] of [['Polska', 'pl'], ['England', 'gb-eng'], ['Korea Południowa', 'kr'], ['Czech Republic', 'cz']]) if (countryCode(name) !== iso) problem(`Nie rozpoznano kraju: ${name}`, 'js/countries.js');
+
+// Every file style.css asks for (fonts) exists.
+for (const [, f] of readFileSync(file('css/style.css'), 'utf8').matchAll(/url\(\.\.\/([^)]+)\)/g)) if (!existsSync(file(f))) problem(`Brak pliku: ${f}`, 'css/style.css');
+
 finish();
 console.log(`✓ Wszystko w porządku: ${built} stron (PL i EN), ${links.size} linków, ${assets.size} obrazków.`);

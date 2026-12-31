@@ -177,7 +177,7 @@ export function createStage(canvas, { code, cars = [], area, ambient = false, on
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     if (ambient) return;
 
-    const order = [...state].sort((a, b) => a.off - b.off || (u >= 1 || u <= 0 ? 0 : b.d - a.d) || (u >= 1 ? a.car.rank - b.car.rank : a.car.grid - b.car.grid));
+    const order = state.toSorted((a, b) => a.off - b.off || (u >= 1 || u <= 0 ? 0 : b.d - a.d) || (u >= 1 ? a.car.rank - b.car.rank : a.car.grid - b.car.grid));
     const tag = state.find((x) => x.car.name === picked) || order[0];
     if (tag && u > 0.01) {
       const z = Math.min(2, size), q = on(tag.d, 0), y = q[1] - 46 * z, h = 12 * z, cut = 7 * z; // bigger with the circuit on a large monitor

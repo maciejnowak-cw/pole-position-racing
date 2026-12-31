@@ -62,7 +62,7 @@ W polach `links.rules` (link do regulaminu) i `links.discord` wpisz adresy, któ
 ## Nowy tor, zespół lub kraj
 
 - **Nowy tor:** dodaj go w `TRACK DATA` (nazwa i kod). Flagę kraju dla nowego kodu dopisz w `js/countries.js` (`TRACK_COUNTRY`), a nitkę toru w `js/track-geo.js`, generowanym z otwartego repozytorium [f1-circuits](https://github.com/bacinger/f1-circuits). Bez nitki strona pokazuje zastępczy kafelek.
-- **Nowy kraj kierowcy:** jeśli flaga się nie pojawia, dopisz nazwę kraju w `js/countries.js` (`NAMES`).
+- **Nowy kraj kierowcy:** nic nie trzeba robić. Strona ma flagi wszystkich krajów i rozpoznaje ich polskie i angielskie nazwy, także bez polskich znaków. Jeśli flaga się nie pojawia, w nazwie kraju w arkuszu jest literówka albo nietypowy skrót (skróty można dopisać w `js/countries.js`, `NAMES`).
 - **Nowa nazwa zespołu:** dopisz ją w `js/teams.js` (`ALIASES`), żeby połączyć ją z właściwym zespołem.
 
 ## Podgląd lokalny
@@ -97,5 +97,6 @@ Gdy wszystko jest w porządku, nadaje plikom CSS i JS nowy numer wersji (`?v=…
 ## Licencje i źródła
 
 - Nitki torów: [f1-circuits](https://github.com/bacinger/f1-circuits) © Tomislav Bacinger, licencja MIT.
-- Flagi: [flag-icons](https://github.com/lipis/flag-icons), licencja MIT.
+- Czcionki (`assets/fonts`): [Barlow](https://github.com/jpt/barlow) i Barlow Condensed, licencja SIL OFL 1.1.
+- Flagi (`assets/flags`): [flag-icons](https://github.com/lipis/flag-icons) 7.5.0, licencja MIT.
 - Logotypy zespołów F1 są znakami towarowymi ich właścicieli.

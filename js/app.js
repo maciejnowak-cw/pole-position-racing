@@ -441,21 +441,20 @@ async function refresh() {
   updateBanner();
 }
 
-/* Offline: the service worker keeps every file the page fetches. Flags come from a CDN one country at a time,
-   so fetch the ones the league uses once (in idle time) — then every page shows its flags without internet. */
-const FLAG_URL = 'https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/';
+/* Offline: the service worker keeps every file the page fetches. Flags are fetched one country at a time,
+   so get the ones the league uses once (in idle time) — then every page shows its flags without internet. */
+const FLAG_URL = 'assets/flags/';
 function warmOffline() {
   if (!model || !('caches' in window) || !navigator.onLine) return;
-  const key = 'ppr-flags-warm';
+  const key = 'ppr-flags-own';
   const codes = new Set([...model.drivers.map((d) => d.flag), ...model.tracks.map((tr) => TRACK_COUNTRY[tr.code])].filter(Boolean));
   const sig = [...codes].sort().join(',');
   try { if (localStorage.getItem(key) === sig) return; } catch { /* storage unavailable */ }
-  // Straight into the service worker's CDN cache (works on the first visit, before the worker controls the page).
+  // Straight into the service worker's lasting cache (works on the first visit, before the worker controls the page).
   const run = () => caches.open('ppr-cdn')
-    // no-cors, the same way the flag stylesheet loads them, so the saved copy matches what pages ask for.
     .then((c) => Promise.allSettled([...codes].map((code) => {
       const url = `${FLAG_URL}${code}.svg`;
-      return fetch(url, { mode: 'no-cors' }).then((res) => c.put(url, res));
+      return fetch(url).then((res) => (res.ok ? c.put(url, res) : null));
     })))
     .then(() => { try { localStorage.setItem(key, sig); } catch { /* storage unavailable */ } });
   ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(run);

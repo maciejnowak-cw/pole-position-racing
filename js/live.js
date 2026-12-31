@@ -13,7 +13,7 @@ const raceCars = (race) => race.entries.map((e, i) => ({ name: e.driver, pts: e.
 /** The order on the road next to the circuit; every row slides to its place as the replay goes (initTower). It repeats
     the results table below in pictures, so screen readers and the Tab key skip it. */
 export function tower(model, race) {
-  const cars = raceCars(race), place = [...cars].sort((a, b) => a.grid - b.grid);
+  const cars = raceCars(race), place = cars.toSorted((a, b) => a.grid - b.grid);
   return `<div class="tower" aria-hidden="true">
     <ol style="--n:${cars.length}">${race.entries.map((e, i) => `<li data-car="${esc(e.driver)}" style="--team:${cars[i].color};--at:${place.indexOf(cars[i])}"><b>${place.indexOf(cars[i]) + 1}</b><span class="team">${teamLogo(e.teamKey, '', e.team)}</span>${driverLink(model, e.driver, { flagOn: false }).replace('<a ', '<a tabindex="-1" ')}<small></small></li>`).join('')}</ol>
   </div>`;

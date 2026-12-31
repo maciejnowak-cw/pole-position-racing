@@ -2,9 +2,9 @@
 // The page itself: network first (a fresh publish shows up at once), the saved copy when offline.
 // Scripts and styles of this version (?v=VERSION): saved copy first, their contents never change under that address.
 // Own images (logos): saved copy first, so they never wait for the network; every publish saves them anew.
-// Fonts and flags from CDNs: saved copy first (their addresses never change).
+// Own fonts and flags: saved copy first, kept from one publish to the next (they never change under their address).
 // League data from Google Sheets is not touched here; the page keeps its own copy of it.
-const VERSION = '202612301607'; // set by scripts/release.py on every publish
+const VERSION = '202612311158'; // set by scripts/release.py on every publish
 const CACHE = `ppr-${VERSION}`;
 const SHELL = [
   './', 'index.html', 'config.json', 'manifest.webmanifest', 'css/style.css',
@@ -18,7 +18,6 @@ const SHELL = [
   'assets/teams/hist/alfaromeo.jpg', 'assets/teams/hist/alphatauri.svg', 'assets/teams/hist/kicksauber.webp',
   'assets/teams/hist/racingpoint.svg', 'assets/teams/hist/renault.webp',
 ];
-const CDN = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 
 // While working on the site locally the files change without a new version.
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -31,6 +30,9 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
     .then((keys) => Promise.all(keys.filter((k) => k.startsWith('ppr-') && k !== CACHE && k !== 'ppr-cdn').map((k) => caches.delete(k))))
+    // Fonts and flags saved from the outside servers the site used before.
+    .then(() => caches.open('ppr-cdn'))
+    .then((c) => c.keys().then((reqs) => Promise.all(reqs.filter((r) => !r.url.startsWith(location.origin)).map((r) => c.delete(r)))))
     .then(() => self.clients.claim()));
 });
 
@@ -38,10 +40,10 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin === location.origin && req.destination === 'image') e.respondWith(cacheFirst(req, CACHE));
+  if (url.origin === location.origin && /\/assets\/(flags|fonts)\//.test(url.pathname)) e.respondWith(cacheFirst(req));
+  else if (url.origin === location.origin && req.destination === 'image') e.respondWith(cacheFirst(req, CACHE));
   else if (url.origin === location.origin && !LOCAL && url.searchParams.get('v') === VERSION) e.respondWith(cacheFirst(req, CACHE));
   else if (url.origin === location.origin) e.respondWith(networkFirst(req));
-  else if (CDN.includes(url.hostname)) e.respondWith(cacheFirst(req));
 });
 
 async function networkFirst(req) {

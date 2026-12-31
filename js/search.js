@@ -102,7 +102,7 @@ function draw() {
   results = blank ? recentItems() : find(q);
   recentHead.hidden = !blank || !results.length;
   active = Math.min(active, Math.max(results.length - 1, 0));
-  if (blank && !results.length) { list.innerHTML = ''; input.removeAttribute('aria-activedescendant'); return; }
+  if (blank && !results.length) { list.replaceChildren(); input.removeAttribute('aria-activedescendant'); return; }
   if (!results.length) { list.innerHTML = `<li class="search-empty" role="presentation">${esc(t('search.empty'))}</li>`; input.removeAttribute('aria-activedescendant'); return; }
   list.innerHTML = results.map((r, i) => `<li id="sr-${i}" role="option" aria-selected="${i === active}">
       <a href="${r.url}" tabindex="-1"><span class="search-ico">${r.icon}</span><span class="search-name">${esc(r.name)}</span><span class="search-kind">${esc(t('search.' + r.kind))}${r.meta ? ` · ${esc(r.meta)}` : ''}</span></a>
@@ -145,6 +145,7 @@ export function initSearch(button, modelGetter) {
   getModel = modelGetter;
   dialog = document.createElement('dialog');
   dialog.className = 'search-dialog';
+  dialog.setAttribute('closedby', 'any'); // a click outside closes it
   dialog.innerHTML = `<div class="search-box">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
       <input type="search" role="combobox" aria-expanded="true" aria-controls="search-list" aria-autocomplete="list" autocomplete="off" spellcheck="false">
@@ -182,8 +183,8 @@ export function initSearch(button, modelGetter) {
     e.preventDefault();
     go(results[+li.id.slice(3)]);
   });
-  // Click on the backdrop closes the dialog.
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  // Safari doesn't know closedby yet.
+  if (!('closedBy' in HTMLDialogElement.prototype)) dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 
   // Moving to another page (e.g. the back swipe) closes it.
   for (const ev of ['hashchange', 'popstate']) addEventListener(ev, () => { if (dialog.open) dialog.close(); });

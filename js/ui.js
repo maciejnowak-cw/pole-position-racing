@@ -19,10 +19,11 @@ export const href = {
 };
 
 /* ---------- Atoms ---------- */
+const DRAWN = new Set(['be', 'de', 'ae']); // drawn in style.css, with a lighter black
 export function flag(iso, label) {
   if (!iso) return '<span class="flag flag-empty" aria-hidden="true"></span>';
   const name = label || fmt.country(iso);
-  return `<span class="fi fi-${esc(iso)} flag" role="img" aria-label="${esc(name)}" title="${esc(name)}"></span>`;
+  return `<span class="fi fi-${esc(iso)} flag"${DRAWN.has(iso) ? '' : ` style="background-image:url(assets/flags/${esc(iso)}.svg)"`} role="img" aria-label="${esc(name)}" title="${esc(name)}"></span>`;
 }
 
 // Long nicknames may break after "_" or ")" (e.g. JML_Pawlo_Kubica) when a narrow table needs it.

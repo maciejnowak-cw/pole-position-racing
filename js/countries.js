@@ -1,4 +1,16 @@
-// Country name (as typed in the sheet, English or Polish) -> flag-icons code.
+// Countries with a flag in assets/flags: every one there is.
+export const FLAGS = new Set(`
+  ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bv bw by bz ca cc
+  cd cf cg ch ci ck cl cm cn co cp cr cu cv cw cx cy cz de dg dj dk dm do dz ec ee eg eh er es et eu fi fj fk fm fo fr
+  ga gb gb-eng gb-nir gb-sct gb-wls gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu ic id ie il
+  im in io iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg
+  mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn
+  pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sj sk sl sm sn so sr ss st sv sx sy sz tc td tf tg th tj tk
+  tl tm tn to tr tt tv tw tz ua ug um un us uy uz va vc ve vg vi vn vu wf ws xk ye yt za zm zw
+`.trim().split(/\s+/));
+
+// Other ways of writing a country in the sheet. The usual Polish and English names of every country are known already
+// (from the browser's own list, see countryCode), so a new country needs nothing here.
 const NAMES = {
   'poland': 'pl', 'polska': 'pl',
   'belgium': 'be', 'belgia': 'be',
@@ -52,12 +64,29 @@ const NAMES = {
   'japan': 'jp', 'japonia': 'jp', 'china': 'cn', 'chiny': 'cn',
   'south africa': 'za', 'rpa': 'za',
   'luxembourg': 'lu', 'luksemburg': 'lu', 'monaco': 'mc',
+  'uae': 'ae', 'zea': 'ae', 'emiraty arabskie': 'ae', 'korea': 'kr', 'macedonia': 'mk', 'bosnia': 'ba', 'bośnia': 'ba',
+  'republic of ireland': 'ie', 'vatican': 'va', 'watykan': 'va',
+  'ivory coast': 'ci', 'wybrzeże kości słoniowej': 'ci',
   'iceland': 'is', 'islandia': 'is', 'malta': 'mt',
 };
 
+// Capitals, accents, dots, "the" and extra spaces make no difference.
+const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f.]/g, '').replace(/ł/g, 'l').replace(/&/g, 'and')
+  .replace(/[’'`]/g, '').replace(/^the /, '').replace(/\s+/g, ' ').trim();
+let codes = null; // name -> code, made on first use
+
 export function countryCode(name) {
-  if (!name) return '';
-  return NAMES[name.trim().toLowerCase()] || '';
+  const key = plain(name || '');
+  if (!key) return '';
+  if (!codes) {
+    codes = new Map();
+    for (const lang of ['en', 'pl']) {
+      const names = new Intl.DisplayNames([lang], { type: 'region' });
+      for (const iso of FLAGS) if (iso.length === 2) codes.set(plain(names.of(iso.toUpperCase())), iso);
+    }
+    for (const [n, iso] of Object.entries(NAMES)) codes.set(plain(n), iso);
+  }
+  return codes.get(key) || (FLAGS.has(key) ? key : ''); // the two-letter code itself works too
 }
 
 // Track code from the sheet -> flag-icons code.
